@@ -1008,6 +1008,9 @@ __metadata:
     class-transformer: "npm:0.5.1"
     class-validator: "npm:0.15.1"
     react: "npm:19.3.1"
+  peerDependencies:
+    react-dom: ^19
+    reflect-metadata: ^0.2.2
   languageName: unknown
   linkType: soft
 
