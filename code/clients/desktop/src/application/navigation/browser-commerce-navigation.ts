@@ -1,13 +1,19 @@
 import { CommerceNavigationInterface } from '@module/commerce/navigation';
 
 export class BrowserCommerceNavigation implements CommerceNavigationInterface {
-  go(path: string): void {
-    window.location.assign(path);
+  private navigate: ((href: string) => Promise<void>) | null = null;
+
+  connect(navigate: (href: string) => Promise<void>): () => void {
+    this.navigate = navigate;
+
+    return () => {
+      if (this.navigate === navigate) this.navigate = null;
+    };
   }
 
-  getAccessToken(): string | null {
-    if (typeof window === 'undefined') return null;
+  async to(href: string): Promise<void> {
+    if (!this.navigate) throw new Error('Commerce navigation is not ready.');
 
-    return new URLSearchParams(window.location.hash.slice(1)).get('access');
+    await this.navigate(href);
   }
 }

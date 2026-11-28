@@ -1,12 +1,18 @@
 import { plainToInstance } from 'class-transformer';
 import { validateOrReject } from 'class-validator';
 
-import { Controller, Inject, isHttpException, NotificationServiceInterface } from '@sellgar/app';
+import {
+  Controller,
+  Inject,
+  isHttpException,
+  NotificationServiceInterface,
+  RevalidateServiceInterface,
+} from '@sellgar/app';
 
 import { type OrderEntity, OrderServiceInterface } from '@library/domain';
 
-import { CommerceNavigationInterface } from '../../../../infrastructure/commerce-navigation.interface';
 import { OrderPageEntity } from './domain/order-page.entity';
+import { OrderQueryDto } from './dto/order-query.dto';
 import { OrderControllerInterface } from './order-controller.interface';
 
 @Controller()
@@ -17,19 +23,19 @@ export class OrderController implements OrderControllerInterface {
 
   constructor(
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
-    @Inject(CommerceNavigationInterface) private readonly navigation: CommerceNavigationInterface,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
+    @Inject(RevalidateServiceInterface) private readonly revalidation: RevalidateServiceInterface,
   ) {}
 
   async loader(args: Parameters<OrderControllerInterface['loader']>[0]): Promise<OrderPageEntity> {
-    const accessToken = this.navigation.getAccessToken();
+    const accessToken = await this.access(args.props.searchParams);
 
     try {
       this.current = accessToken
         ? await this.orders.getLinked({ orderUuid: args.params.uuid, accessToken }, args.signal)
         : await this.orders.get(args.params.uuid, args.signal);
 
-      return this.page(this.current, accessToken !== null);
+      return this.page(this.current, accessToken !== undefined);
     } catch (error) {
       if (!args.signal.aborted && isHttpException(error) && error.status === 404) {
         this.current = null;
@@ -47,11 +53,13 @@ export class OrderController implements OrderControllerInterface {
       const commandId = this.commands.get(key) ?? crypto.randomUUID();
 
       this.commands.set(key, commandId);
-      const accessToken = this.navigation.getAccessToken();
+      const accessToken = await this.access(args.props.searchParams);
 
       this.current = accessToken
         ? await this.orders.payLinked({ orderUuid: args.params.uuid, accessToken }, commandId, args.signal)
         : await this.orders.pay(args.params.uuid, commandId, args.signal);
+
+      await this.revalidation.revalidate(OrderControllerInterface, { signal: args.signal });
     } catch (error) {
       if (args.signal.aborted) throw error;
 
@@ -66,34 +74,12 @@ export class OrderController implements OrderControllerInterface {
     }
   }
 
-  observe(revalidate: () => Promise<unknown>): () => void {
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const update = async () => {
-      try {
-        await revalidate();
-      } catch {
-        /* Framework retains the load error and retry action. */
-      }
-      if (!stopped && this.current && this.current.status !== 'draft')
-        timer = setTimeout(
-          () => {
-            void update();
-          },
-          this.current.management.inProcess ||
-            this.current.management.refundPendingAmount !== '0.00' ||
-            ['confirming', 'rejecting', 'ready', 'processing', 'expiring'].includes(this.current.status)
-            ? 3000
-            : 15000,
-        );
-    };
+  private async access(searchParams: Record<string, unknown>): Promise<string | undefined> {
+    const query = plainToInstance(OrderQueryDto, searchParams, { excludeExtraneousValues: true });
 
-    void update();
+    await validateOrReject(query);
 
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
+    return query.access;
   }
 
   private async page(order: OrderEntity | null, hasPersonalLink: boolean): Promise<OrderPageEntity> {

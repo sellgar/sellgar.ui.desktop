@@ -11,7 +11,8 @@ The draft has no expiry; confirmation requires phone and email. Server prices re
 Only ready orders expire after 24 hours. No stock consumption on payment.
 No payment/delivery methods, real bank, email sending or fulfillment.
 Test payments succeed automatically after about 10 seconds on the Payment server;
-the order page observes the resulting Order status without a public success command.
+the resulting Order status is visible after a page refresh, without a public success command.
+Automatic HTTP polling has been removed at the user’s request; client Order sockets are deferred.
 
 ## Ownership and target structure
 
@@ -22,8 +23,8 @@ the order page observes the resulting Order status without a public success comm
   Use response Entity directly, no identical response DTO/mapper. Infrastructure owns HTTP/config.
 - Cart widget remains sole owner of live cart, quantities, socket state and command errors.
 - Modules `cart`, `checkout`, `order`: controllers own selection, commands, navigation and status
-  refresh; views read controllers, use kit and CSS Modules. Route entries only attach modules.
-- Personal link uses a URL fragment, sent to BFF only in POST body. The public response excludes
+  reads; views read controllers, use kit and CSS Modules. Route entries only attach modules.
+- Personal link uses query `access`, available to the standard server loader; the BFF receives it in a POST body. The public response excludes
   owner identifiers. No public `payment.test.result` endpoint.
 
 ## Verification
@@ -63,7 +64,7 @@ linking, email delivery and personal-data consent collection are outside this ex
 Verified for phone: Order build/32 unit tests/18 PostgreSQL tests, Client gateway build/70
 tests, 18 storefront business-test files and typecheck, isolated HTTP smoke and in-app
 browser confirmation. Missing phone blocks form submission; a formatted test number is
-stored in canonical form and shown on the order. The unselected cart row remains intact.
+stored in canonical form for staff; public order responses exclude contact fields. The unselected cart row remains intact.
 The phone migration was exercised up/down/up in a random schema and with a legacy order.
 
 ## Изменения менеджером
@@ -72,11 +73,24 @@ OrderEntity.management — серверный результат коррект�
 Страница показывает текущие суммы строк, исключённые/полученные/возвращённые
 количества и финансовый результат. Исходные цены и snapshot не изменяются;
 frontend не вычисляет суммы возвратов. Внутренняя история сотрудников не приходит.
-После оплаты наблюдение продолжается каждые 15 секунд, во время обработки — каждые
-3 секунды; уход со страницы отменяет таймер. Оплата недоступна во время корректировки.
+Периодический HTTP-опрос удалён по указанию пользователя. Актуальный результат
+виден после обновления страницы; клиентский сокет заказов пока не подключён.
+Оплата недоступна во время корректировки.
 Проверки: бизнес-профиль test:storefront, typecheck, Client Order HTTP boundary,
 изолированный smoke-order-checkout.cjs с управляющими Admin HTTP командами.
 
 Для параллельного изолированного browser smoke watcher можно запустить с
 `NEXT_DEV_DIST_DIR=.next/order-management-preview` и отдельным CLI port. Это
 отделяет dev cache/lock от уже работающего watcher; production использует `.next`.
+
+## Исправления публичного интерфейса
+
+Контакты не возвращаются Client gateway и отсутствуют в frontend OrderEntity/SSR.
+Ввод телефона использует InputPhone2. Controller выполняет штатный framework action и вызывает host-owned CommerceNavigation.
+Host связывает CommerceNavigation со штатным Next useRouter/React transition,
+без расширения framework и window.location; action ожидает завершение перехода.
+OrderModule загружается стандартным серверным loader с query access; браузер
+восстанавливает snapshot без повторного начального запроса.
+OrderObservationProvider и таймеры удалены. View не загружает начальный заказ
+и не выполняет revalidation самостоятельно; после локальной команды оплаты
+controller сохраняет обычную framework revalidation.

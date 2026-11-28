@@ -16,7 +16,10 @@ export class DesktopBindings implements BindingModuleInterface {
   constructor(private readonly context?: ApplicationFactoryContext) {}
 
   register(registry: BindingRegistryInterface): void {
-    registry.bind(CommerceNavigationInterface).toConstantValue(new BrowserCommerceNavigation());
+    const navigation = new BrowserCommerceNavigation();
+
+    registry.bind(BrowserCommerceNavigation).toConstantValue(navigation);
+    registry.bind(CommerceNavigationInterface).toConstantValue(navigation);
     const config = this.context?.snapshot
       ? StorefrontConfigState.deserialize(this.context.snapshot[StorefrontConfigState.key])
       : readStorefrontConfig();

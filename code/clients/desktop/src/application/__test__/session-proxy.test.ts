@@ -54,6 +54,7 @@ test('prepares a guest for the same SSR request and preserves every gateway cook
   assert.ok(issuedCookies.some((cookie) => cookie.startsWith('session=issued-secret;')));
   assert.ok(issuedCookies.some((cookie) => cookie.startsWith('refresh=issued-refresh;')));
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
 });
 
 test('keeps the existing device and rejects an unavailable session before rendering a personal page', async () => {

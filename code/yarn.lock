@@ -1001,6 +1001,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@module/commerce@workspace:modules/commerce"
   dependencies:
+    "@library/design": "workspace:*"
     "@library/domain": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"

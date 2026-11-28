@@ -28,6 +28,8 @@ export class CheckoutController implements CheckoutControllerInterface {
   }
 
   async action(args: Parameters<CheckoutControllerInterface['action']>[0]): Promise<void> {
+    let destination: string;
+
     try {
       const email = args.payload.email.trim();
       const phone = args.payload.phone.replace(/[\s()-]/g, '');
@@ -47,7 +49,7 @@ export class CheckoutController implements CheckoutControllerInterface {
       );
 
       args.signal.throwIfAborted();
-      this.navigation.go(`/orders/${result.order.uuid}#access=${result.accessToken}`);
+      destination = `/orders/${result.order.uuid}?access=${encodeURIComponent(result.accessToken)}`;
     } catch (error) {
       if (args.signal.aborted) throw error;
 
@@ -60,5 +62,7 @@ export class CheckoutController implements CheckoutControllerInterface {
       });
       throw error;
     }
+
+    await this.navigation.to(destination);
   }
 }

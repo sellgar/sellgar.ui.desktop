@@ -3,7 +3,7 @@
 import cn from 'classnames';
 import React from 'react';
 
-import { Link, useController, useLoaderData, useModuleReady, useRevalidate, useSubmit } from '@sellgar/app/next';
+import { Link, useLoaderData, useSubmit } from '@sellgar/app/next';
 import { Button, Typography } from '@sellgar/kit';
 
 import { formatMoney } from '../../presentation/format-money';
@@ -15,11 +15,7 @@ import { OrderFinances } from './order-finances';
 
 export const ModuleView: React.FC = () => {
   const { order, hasPersonalLink } = useLoaderData(OrderControllerInterface);
-  const ready = useModuleReady();
-  const controller = useController(OrderControllerInterface);
-  const revalidate = useRevalidate(OrderControllerInterface);
   const submit = useSubmit(OrderControllerInterface);
-  const revalidation = React.useRef(revalidate);
   const summaryClassName = cn(s.panel, s.summary);
   const hasFinances =
     order !== null &&
@@ -28,13 +24,6 @@ export const ModuleView: React.FC = () => {
       order.management.refundedAmount !== '0.00' ||
       order.management.refundPendingAmount !== '0.00' ||
       order.management.refundDueAmount !== '0.00');
-
-  React.useEffect(() => {
-    revalidation.current = revalidate;
-  }, [revalidate]);
-  React.useEffect(() => {
-    if (ready) return controller.observe(() => revalidation.current());
-  }, [controller, ready]);
 
   return (
     <div className={s.page}>
@@ -59,16 +48,6 @@ export const ModuleView: React.FC = () => {
               <p className={s.secondary}>№ {order.uuid}</p>
             </Typography>
             <OrderItems order={order} />
-            {order.phone ? (
-              <Typography size="caption-l" weight="regular">
-                <p className={s.secondary}>Телефон: {order.phone}</p>
-              </Typography>
-            ) : null}
-            {order.email ? (
-              <Typography size="caption-l" weight="regular">
-                <p className={s.secondary}>Email: {order.email}</p>
-              </Typography>
-            ) : null}
           </section>
           <aside className={summaryClassName}>
             <div role="status" aria-live="polite">
@@ -88,7 +67,7 @@ export const ModuleView: React.FC = () => {
             {order.management.inProcess ? (
               <Typography size="caption-l" weight="regular">
                 <p className={s.secondary} role="status">
-                  Обновляем заказ. Актуальные данные появятся автоматически.
+                  Заказ обрабатывается. Обновите страницу, чтобы увидеть актуальное состояние.
                 </p>
               </Typography>
             ) : null}
@@ -111,11 +90,9 @@ export const ModuleView: React.FC = () => {
                   type="button"
                   target="info"
                   inProcess={submit.inProcess}
-                  disabled={!ready || order.management.inProcess}
+                  disabled={order.management.inProcess}
                   onClick={() => {
-                    void submit()
-                      .then(() => revalidate())
-                      .catch(() => undefined);
+                    void submit().catch(() => undefined);
                   }}
                 >
                   Начать тестовую оплату
@@ -125,7 +102,8 @@ export const ModuleView: React.FC = () => {
             {order.status === 'processing' ? (
               <Typography size="caption-l" weight="regular">
                 <p className={s.secondary}>
-                  Тестовая оплата подтвердится автоматически примерно через 10 секунд. Реальные деньги не списываются.
+                  Тестовая оплата подтвердится примерно через 10 секунд. Обновите страницу, чтобы увидеть результат.
+                  Реальные деньги не списываются.
                 </p>
               </Typography>
             ) : null}

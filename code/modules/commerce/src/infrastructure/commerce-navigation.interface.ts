@@ -1,5 +1,3 @@
 export abstract class CommerceNavigationInterface {
-  abstract go(path: string): void;
-
-  abstract getAccessToken(): string | null;
+  abstract to(href: string): Promise<void>;
 }

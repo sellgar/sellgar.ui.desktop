@@ -117,8 +117,8 @@
 ## Checkout
 
 - Для подтверждения требуются телефон с кодом страны и email. Телефон — для связи
-  менеджера, email — для ссылки и чека. Контакты приходят в OrderEntity; телефон
-  отображается на странице заказа. Проверка принадлежности и привязка к User не добавлены.
+  менеджера, email — для ссылки и чека. Контакты остаются на backend и доступны сотрудникам; публичный
+  OrderEntity и страница заказа не содержат телефон и email. Проверка принадлежности и привязка к User не добавлены.
 - `@module/commerce` содержит три framework-единицы: CartModule, CheckoutModule, OrderModule.
   Route entries: `/cart`, `/checkout/[uuid]`, `/orders/[uuid]`. Proxy готовит сессию для всех них.
 - Cart widget остаётся единственным владельцем live Cart. Экран передаёт только выбранные
@@ -127,15 +127,27 @@
   статуса. Перед вызовом controller из effect проверять useModuleReady().
 - Domain Order: Entity, abstract Service/Gateway, приватные request DTO и DI binding.
   Деньги не пересчитывать и FSM сервера не дублировать. Одинаковые response DTO запрещены.
-- Personal-link token читается host navigation из fragment и передаётся только в POST body.
+- Personal-link token передаётся в query `access`; Order loader/action читают props.searchParams и передают ключ BFF в POST body. В публичном OrderEntity контактов нет.
   Его нет в SSR loader data; уведомления и screenshots не содержат токен.
 - Тестовая оплата подтверждается Payment автоматически примерно через 10 секунд;
-  frontend только перечитывает статус. Публичного endpoint успеха нет.
+  для просмотра результата нужно обновить страницу. Публичного endpoint успеха нет.
   Бизнес-тесты — controllers/контракты; UI проверять вручную, без component-тестов.
 - Реализация, проверки и ограничения: `docs/checkout-implementation.md`.
 
 - `OrderEntity.management` — обязательный серверный результат изменений менеджером:
   текущие суммы/количества, исполнение и возвраты. Snapshot и исходные цены сохраняются.
   UI только форматирует полученные суммы; не пересчитывает финансовые итоги.
-  После оплаты OrderController продолжает наблюдение (15 секунд; при обработке 3),
-  очищает timer при уходе со страницы и показывает изменения без перезагрузки.
+  Периодического HTTP-опроса заказа нет; OrderObservationProvider удалён.
+  Сокет заказов для клиента в этой задаче не подключён.
+
+- Переходы после commerce actions принадлежат CommerceNavigationInterface приложения.
+  Host реализует его штатным Next useRouter в React transition после успешной команды;
+  window.location и новые публичные API framework не используются. Promise перехода
+  завершается после подготовки Next destination; кнопка сохраняет
+  processing до смены страницы. UI не дублирует успешные последствия action.
+- OrderModule использует стандартный SSR snapshot без дополнительных hydration modes.
+  Query валидируется loader/action; начальный запрос при гидратации не повторяется.
+  Referrer-Policy=no-referrer и private/no-store;
+  Next не журналирует адреса заказов.
+- Телефон оформления — InputPhone2 из кита; его raw digits преобразуются в E.164
+  при отправке, проверяются controller и backend. Контакты не сериализуются в OrderEntity.

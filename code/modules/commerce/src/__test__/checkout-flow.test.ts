@@ -2,7 +2,6 @@ import 'reflect-metadata';
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { setImmediate } from 'node:timers/promises';
 
 import { NotFoundException } from '@sellgar/app';
 
@@ -11,7 +10,19 @@ import type { ConfirmOrderInput, CreateOrderDraftInput } from '@library/domain';
 import { CartController } from '../cart/classes/controller/cart/cart.controller';
 import { CheckoutController } from '../checkout/classes/controller/checkout/checkout.controller';
 import { OrderController } from '../order/classes/controller/order/order.controller';
-import { carts, item, navigation, notifications, order, orders, other, signal, token, uuid } from './commerce.fixture';
+import {
+  carts,
+  item,
+  navigation,
+  notifications,
+  order,
+  orders,
+  other,
+  revalidation,
+  signal,
+  token,
+  uuid,
+} from './commerce.fixture';
 
 test('checkout selects whole current rows only; request retry preserves command ID, changed selection gets a new ID', async () => {
   const service = orders(),
@@ -27,7 +38,7 @@ test('checkout selects whole current rows only; request retry preserves command 
 
     return order();
   };
-  nav.go = (path) => {
+  nav.to = async (path) => {
     destinations.push(path);
   };
   const controller = new CartController(carts([first, second]), service, nav, notifications);
@@ -69,7 +80,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   const inputs: ConfirmOrderInput[] = [];
   let destination = '';
 
-  nav.go = (path) => {
+  nav.to = async (path) => {
     destination = path;
   };
   service.confirm = async (_uuid, input) => {
@@ -93,7 +104,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
     email: 'buyer@example.org',
     phone: '+79991234567',
   });
-  assert.equal(destination, `/orders/${uuid}#access=${token}`);
+  assert.equal(destination, `/orders/${uuid}?access=${token}`);
   const before = inputs.length;
 
   await assert.rejects(controller.action({ ...args, payload: { ...args.payload, email: 'wrong' } }));
@@ -102,20 +113,18 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   assert.equal(inputs.length, before);
   await controller.action({ ...args, payload: { ...args.payload, phone: '+79991234568' } });
   assert.notEqual(inputs[1].commandId, inputs[2].commandId);
-  const snapshot = await controller.loader({ signal: signal(), params: { uuid } });
+  const snapshot = await controller.loader({ signal: signal(), params: { uuid }, props: { searchParams: {} } });
 
   assert.equal(Object.getPrototypeOf(snapshot), Object.prototype);
   assert.equal(Object.getPrototypeOf(snapshot.snapshot.items[0]), Object.prototype);
 });
 
 test('linked order read and payment use the capability, not a browser-supplied owner; failed payment retry gets a new operation', async () => {
-  const service = orders(),
-    nav = navigation();
+  const service = orders();
   const operations: string[] = [];
   let current = order('ready');
   let ownReads = 0;
 
-  nav.getAccessToken = () => token;
   service.get = async () => {
     ownReads++;
 
@@ -133,8 +142,8 @@ test('linked order read and payment use the capability, not a browser-supplied o
 
     return order('processing');
   };
-  const controller = new OrderController(service, nav, notifications),
-    args = { signal: signal(), params: { uuid } };
+  const controller = new OrderController(service, notifications, revalidation),
+    args = { signal: signal(), params: { uuid }, props: { searchParams: { access: token } } };
   const page = await controller.loader(args);
 
   assert.equal(page.hasPersonalLink, true);
@@ -149,66 +158,25 @@ test('linked order read and payment use the capability, not a browser-supplied o
   assert.equal(ownReads, 0);
 });
 
-test('404 is a missing order; transport failure propagates, and missing personal links are not polled endlessly', async () => {
+test('404 is a missing order; transport failure propagates', async () => {
   const service = orders();
 
   service.get = async () => {
     throw new NotFoundException('missing');
   };
-  const controller = new OrderController(service, navigation(), notifications);
+  const controller = new OrderController(service, notifications, revalidation);
 
-  assert.deepEqual(await controller.loader({ signal: signal(), params: { uuid } }), {
+  assert.deepEqual(await controller.loader({ signal: signal(), params: { uuid }, props: { searchParams: {} } }), {
     order: null,
     hasPersonalLink: false,
   });
-  let updates = 0;
-  const stop = controller.observe(async () => {
-    updates++;
-  });
-
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  stop();
-  assert.equal(updates, 1);
   service.get = async () => {
     throw new Error('Unavailable');
   };
-  await assert.rejects(controller.loader({ signal: signal(), params: { uuid } }), /Unavailable/);
-});
-
-test('paid orders continue observing manager changes and refund processing, with cleanup', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
-  const service = orders();
-  let current = order('paid');
-  let updates = 0;
-
-  service.get = async () => current;
-  const controller = new OrderController(service, navigation(), notifications);
-  const args = { signal: signal(), params: { uuid } };
-
-  await controller.loader(args);
-  const stop = controller.observe(async () => {
-    updates++;
-    await controller.loader(args);
-  });
-
-  await setImmediate();
-  assert.equal(updates, 1);
-
-  current = {
-    ...current,
-    status: 'cancelled',
-    management: { ...current.management, currentTotal: '0.00', refundPendingAmount: '199.00' },
-  };
-  context.mock.timers.tick(15000);
-  await setImmediate();
-  assert.equal(updates, 2);
-  context.mock.timers.tick(3000);
-  await setImmediate();
-  assert.equal(updates, 3);
-  stop();
-  context.mock.timers.tick(30000);
-  await setImmediate();
-  assert.equal(updates, 3);
+  await assert.rejects(
+    controller.loader({ signal: signal(), params: { uuid }, props: { searchParams: {} } }),
+    /Unavailable/,
+  );
 });
 
 test('checkout notifications retain selection guidance but never display internal transport details', async () => {
@@ -231,4 +199,24 @@ test('checkout notifications retain selection guidance but never display interna
   assert.equal(descriptions[0], 'Выберите товары для оформления.');
   await assert.rejects(controller.action({ signal: signal(), payload: { recordUuids: [uuid] } }));
   assert.equal(descriptions[1], 'Проверьте выбранные товары и попробуйте ещё раз.');
+});
+
+test('order query rejects malformed or repeated access keys before any request', async () => {
+  const service = orders();
+  let calls = 0;
+
+  service.get = service.getLinked = async () => {
+    calls++;
+
+    return order('ready');
+  };
+  const controller = new OrderController(service, notifications, revalidation);
+
+  for (const access of ['', 'invalid', [token, token], null]) {
+    const args = { signal: signal(), params: { uuid }, props: { searchParams: { access } } };
+
+    await assert.rejects(controller.loader(args));
+    await assert.rejects(controller.action(args));
+  }
+  assert.equal(calls, 0);
 });

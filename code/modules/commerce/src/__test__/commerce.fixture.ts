@@ -1,4 +1,4 @@
-import type { NotificationServiceInterface } from '@sellgar/app';
+import type { NotificationServiceInterface, RevalidateServiceInterface } from '@sellgar/app';
 
 import { CartEntity, CartItemEntity, OrderEntity, type OrderServiceInterface } from '@library/domain';
 import type { CartWidgetServiceInterface } from '@widget/cart';
@@ -36,8 +36,6 @@ export const order = (status = 'draft'): OrderEntity =>
         },
       ],
     },
-    email: null,
-    phone: null,
     management: {
       items: [
         {
@@ -73,8 +71,7 @@ export const orders = (): OrderServiceInterface => ({
   payLinked: async () => order('processing'),
 });
 export const navigation = (): CommerceNavigationInterface => ({
-  go: () => undefined,
-  getAccessToken: () => null,
+  to: async () => undefined,
 });
 export const notifications: NotificationServiceInterface = { show: () => ({ id: 'test', close: () => undefined }) };
 export const item = (recordUuid: string, quantity = 1, version = '1', canCheckout = true): CartItemEntity =>
@@ -92,3 +89,5 @@ export const carts = (items: CartItemEntity[]): CartWidgetServiceInterface => ({
   subscribe: () => () => undefined,
   setQuantity: async () => undefined,
 });
+
+export const revalidation: RevalidateServiceInterface = { revalidate: async () => {} };

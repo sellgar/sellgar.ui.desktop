@@ -52,6 +52,7 @@ export async function proxy(request: NextRequest) {
   });
   for (const cookie of issuedCookies) response.headers.append('set-cookie', cookie);
   response.headers.set('Cache-Control', 'private, no-store');
+  response.headers.set('Referrer-Policy', 'no-referrer');
 
   return response;
 }

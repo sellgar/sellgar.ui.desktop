@@ -11,6 +11,7 @@
     "./navigation": "./src/infrastructure/commerce-navigation.interface.ts"
   },
   "dependencies": {
+    "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
     "@sellgar/app": "workspace:*",
     "@sellgar/kit": "workspace:*",

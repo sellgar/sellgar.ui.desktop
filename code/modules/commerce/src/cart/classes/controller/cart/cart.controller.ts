@@ -21,6 +21,8 @@ export class CartController implements CartControllerInterface {
   ) {}
 
   async action(args: Parameters<CartControllerInterface['action']>[0]): Promise<void> {
+    let destination: string;
+
     try {
       const state = this.carts.getSnapshot();
 
@@ -53,7 +55,7 @@ export class CartController implements CartControllerInterface {
       const draft = await this.orders.createDraft(this.pending, args.signal);
 
       args.signal.throwIfAborted();
-      this.navigation.go(`/checkout/${draft.uuid}`);
+      destination = `/checkout/${draft.uuid}`;
     } catch (error) {
       if (args.signal.aborted) throw error;
 
@@ -67,5 +69,7 @@ export class CartController implements CartControllerInterface {
       });
       throw error;
     }
+
+    await this.navigation.to(destination);
   }
 }
