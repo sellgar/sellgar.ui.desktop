@@ -2,6 +2,7 @@ import 'reflect-metadata';
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 
 import { NotFoundException } from '@sellgar/app';
 
@@ -172,6 +173,42 @@ test('404 is a missing order; transport failure propagates, and missing personal
     throw new Error('Unavailable');
   };
   await assert.rejects(controller.loader({ signal: signal(), params: { uuid } }), /Unavailable/);
+});
+
+test('paid orders continue observing manager changes and refund processing, with cleanup', async (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const service = orders();
+  let current = order('paid');
+  let updates = 0;
+
+  service.get = async () => current;
+  const controller = new OrderController(service, navigation(), notifications);
+  const args = { signal: signal(), params: { uuid } };
+
+  await controller.loader(args);
+  const stop = controller.observe(async () => {
+    updates++;
+    await controller.loader(args);
+  });
+
+  await setImmediate();
+  assert.equal(updates, 1);
+
+  current = {
+    ...current,
+    status: 'cancelled',
+    management: { ...current.management, currentTotal: '0.00', refundPendingAmount: '199.00' },
+  };
+  context.mock.timers.tick(15000);
+  await setImmediate();
+  assert.equal(updates, 2);
+  context.mock.timers.tick(3000);
+  await setImmediate();
+  assert.equal(updates, 3);
+  stop();
+  context.mock.timers.tick(30000);
+  await setImmediate();
+  assert.equal(updates, 3);
 });
 
 test('checkout notifications retain selection guidance but never display internal transport details', async () => {

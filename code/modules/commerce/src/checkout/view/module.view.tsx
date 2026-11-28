@@ -49,7 +49,7 @@ export const ModuleView: React.FC = () => {
             <Typography size="h6" weight="semi-bold">
               <h2>Проверьте состав</h2>
             </Typography>
-            <OrderItems snapshot={order.snapshot} />
+            <OrderItems order={order} />
             <div className={s.field}>
               <Typography size="caption-l" weight="medium">
                 <label htmlFor="checkout-phone">Телефон</label>

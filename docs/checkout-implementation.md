@@ -65,3 +65,18 @@ tests, 18 storefront business-test files and typecheck, isolated HTTP smoke and 
 browser confirmation. Missing phone blocks form submission; a formatted test number is
 stored in canonical form and shown on the order. The unselected cart row remains intact.
 The phone migration was exercised up/down/up in a random schema and with a legacy order.
+
+## Изменения менеджером
+
+OrderEntity.management — серверный результат корректировок, исполнения и возвратов.
+Страница показывает текущие суммы строк, исключённые/полученные/возвращённые
+количества и финансовый результат. Исходные цены и snapshot не изменяются;
+frontend не вычисляет суммы возвратов. Внутренняя история сотрудников не приходит.
+После оплаты наблюдение продолжается каждые 15 секунд, во время обработки — каждые
+3 секунды; уход со страницы отменяет таймер. Оплата недоступна во время корректировки.
+Проверки: бизнес-профиль test:storefront, typecheck, Client Order HTTP boundary,
+изолированный smoke-order-checkout.cjs с управляющими Admin HTTP командами.
+
+Для параллельного изолированного browser smoke watcher можно запустить с
+`NEXT_DEV_DIST_DIR=.next/order-management-preview` и отдельным CLI port. Это
+отделяет dev cache/lock от уже работающего watcher; production использует `.next`.

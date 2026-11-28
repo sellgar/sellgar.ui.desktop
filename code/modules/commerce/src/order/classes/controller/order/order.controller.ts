@@ -75,14 +75,17 @@ export class OrderController implements OrderControllerInterface {
       } catch {
         /* Framework retains the load error and retry action. */
       }
-      if (
-        !stopped &&
-        this.current &&
-        ['confirming', 'rejecting', 'ready', 'processing', 'expiring'].includes(this.current.status)
-      )
-        timer = setTimeout(() => {
-          void update();
-        }, 3000);
+      if (!stopped && this.current && this.current.status !== 'draft')
+        timer = setTimeout(
+          () => {
+            void update();
+          },
+          this.current.management.inProcess ||
+            this.current.management.refundPendingAmount !== '0.00' ||
+            ['confirming', 'rejecting', 'ready', 'processing', 'expiring'].includes(this.current.status)
+            ? 3000
+            : 15000,
+        );
     };
 
     void update();

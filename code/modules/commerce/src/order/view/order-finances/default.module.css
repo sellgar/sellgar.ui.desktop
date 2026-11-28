@@ -1,0 +1,13 @@
+.finances {
+  display: grid;
+  gap: var(--numbers-12);
+  color: var(--text-base-secondary);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--numbers-8);
+  font-variant-numeric: tabular-nums;
+}

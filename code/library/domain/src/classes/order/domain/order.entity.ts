@@ -15,6 +15,7 @@ import {
 
 import { Entity } from '@sellgar/app';
 
+import { OrderManagementEntity } from './order-management.entity.ts';
 import { OrderSnapshotEntity } from './order-snapshot.entity.ts';
 
 @Entity({ identity: 'uuid' })
@@ -29,7 +30,19 @@ export class OrderEntity {
   version: string;
 
   @Expose()
-  @IsIn(['draft', 'confirming', 'rejecting', 'rejected', 'ready', 'processing', 'paid', 'expiring', 'expired'])
+  @IsIn([
+    'draft',
+    'confirming',
+    'rejecting',
+    'rejected',
+    'ready',
+    'processing',
+    'paid',
+    'expiring',
+    'expired',
+    'cancelled',
+    'completed',
+  ])
   status: string;
 
   @Expose()
@@ -41,6 +54,12 @@ export class OrderEntity {
   @ValidateNested()
   @Type(() => OrderSnapshotEntity)
   snapshot: OrderSnapshotEntity;
+
+  @Expose()
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => OrderManagementEntity)
+  management: OrderManagementEntity;
 
   @Expose()
   @ValidateIf((_object, value) => value !== null)

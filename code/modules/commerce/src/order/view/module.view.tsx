@@ -1,5 +1,6 @@
 'use client';
 
+import cn from 'classnames';
 import React from 'react';
 
 import { Link, useController, useLoaderData, useModuleReady, useRevalidate, useSubmit } from '@sellgar/app/next';
@@ -10,6 +11,7 @@ import { OrderItems } from '../../presentation/order-items';
 import { orderStatus } from '../../presentation/order-status';
 import { OrderControllerInterface } from '../classes/controller/order/order-controller.interface';
 import s from './default.module.css';
+import { OrderFinances } from './order-finances';
 
 export const ModuleView: React.FC = () => {
   const { order, hasPersonalLink } = useLoaderData(OrderControllerInterface);
@@ -18,6 +20,14 @@ export const ModuleView: React.FC = () => {
   const revalidate = useRevalidate(OrderControllerInterface);
   const submit = useSubmit(OrderControllerInterface);
   const revalidation = React.useRef(revalidate);
+  const summaryClassName = cn(s.panel, s.summary);
+  const hasFinances =
+    order !== null &&
+    (order.management.currentTotal !== order.snapshot.itemsTotal ||
+      order.management.paidAmount !== '0.00' ||
+      order.management.refundedAmount !== '0.00' ||
+      order.management.refundPendingAmount !== '0.00' ||
+      order.management.refundDueAmount !== '0.00');
 
   React.useEffect(() => {
     revalidation.current = revalidate;
@@ -48,7 +58,7 @@ export const ModuleView: React.FC = () => {
             <Typography size="caption-l" weight="regular">
               <p className={s.secondary}>№ {order.uuid}</p>
             </Typography>
-            <OrderItems snapshot={order.snapshot} />
+            <OrderItems order={order} />
             {order.phone ? (
               <Typography size="caption-l" weight="regular">
                 <p className={s.secondary}>Телефон: {order.phone}</p>
@@ -60,7 +70,7 @@ export const ModuleView: React.FC = () => {
               </Typography>
             ) : null}
           </section>
-          <aside className={`${s.panel} ${s.summary}`}>
+          <aside className={summaryClassName}>
             <div role="status" aria-live="polite">
               <Typography size="h6" weight="semi-bold">
                 <h2>{orderStatus(order.status)}</h2>
@@ -71,9 +81,17 @@ export const ModuleView: React.FC = () => {
                 <span>Итого</span>
               </Typography>
               <Typography size="h6" weight="semi-bold">
-                <span>{formatMoney(order.snapshot.itemsTotal, order.snapshot.currencyCode)}</span>
+                <span>{formatMoney(order.management.currentTotal, order.snapshot.currencyCode)}</span>
               </Typography>
             </div>
+            {hasFinances ? <OrderFinances /> : null}
+            {order.management.inProcess ? (
+              <Typography size="caption-l" weight="regular">
+                <p className={s.secondary} role="status">
+                  Обновляем заказ. Актуальные данные появятся автоматически.
+                </p>
+              </Typography>
+            ) : null}
             {order.status === 'ready' ? (
               <>
                 {order.paymentDueAt ? (
@@ -93,7 +111,7 @@ export const ModuleView: React.FC = () => {
                   type="button"
                   target="info"
                   inProcess={submit.inProcess}
-                  disabled={!ready}
+                  disabled={!ready || order.management.inProcess}
                   onClick={() => {
                     void submit()
                       .then(() => revalidate())

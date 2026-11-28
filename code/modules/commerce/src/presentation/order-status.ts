@@ -18,6 +18,10 @@ export function orderStatus(status: string): string {
       return 'Завершаем срок оплаты';
     case 'expired':
       return 'Срок оплаты истёк';
+    case 'cancelled':
+      return 'Заказ отменён';
+    case 'completed':
+      return 'Заказ завершён';
     default:
       return 'Обновляем состояние заказа';
   }
