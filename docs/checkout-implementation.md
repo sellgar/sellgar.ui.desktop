@@ -44,3 +44,8 @@ The current journey remains Cart → Checkout → Order → start test payment, 
 manual testing. Choosing a payment method during checkout and entering payment directly
 after confirmation are deferred. No real bank, delivery method configuration, email or receipts.
 The browser fixture does not provide catalog or Socket gateway; it is a checkout-only contour.
+
+Entry-path verification: open the header mini-cart, follow «Перейти в корзину» in its
+footer below the total, then «Перейти к оформлению» for the selected rows. Verified in
+the in-app browser at desktop and 390×844: the saved draft opens with its composition,
+amount and required email. The mini-cart footer remains outside the scrollable item list.

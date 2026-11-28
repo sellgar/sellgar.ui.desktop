@@ -3,8 +3,8 @@
 import React from 'react';
 
 import { Link, useApplicationState } from '@sellgar/app/next';
-import { Button, Scrollbar } from '@sellgar/kit';
-import { CloseLineIcon } from '@sellgar/kit/icons';
+import { Button, LinkTypography, Scrollbar, Typography } from '@sellgar/kit';
+import { ArrowRightLineIcon, CloseLineIcon } from '@sellgar/kit/icons';
 
 import { CartApplicationState } from '../../../cart.state';
 import { formatMoney } from '../formatter/cart.formatter';
@@ -70,12 +70,19 @@ export const Content: React.FC<IProps> = (props) => {
               ))}
             </ul>
           </Scrollbar>
-          <Link className={s.link} href="/cart" onClick={props.onClose}>
-            Открыть корзину и оформить заказ
-          </Link>
-          <div className={s.total}>
-            <span>Итого за товары</span>
-            <strong className={s.amount}>{formatMoney(cart.itemsTotal, cart.currencyCode)}</strong>
+          <div className={s.footer}>
+            <div className={s.total}>
+              <span>Итого за товары</span>
+              <strong className={s.amount}>{formatMoney(cart.itemsTotal, cart.currencyCode)}</strong>
+            </div>
+            <LinkTypography>
+              <Link className={s.checkout} href="/cart" onClick={props.onClose}>
+                <Typography size="caption-l" weight="medium">
+                  <span>Перейти в корзину</span>
+                </Typography>
+                <ArrowRightLineIcon aria-hidden="true" />
+              </Link>
+            </LinkTypography>
           </div>
         </div>
       )}
