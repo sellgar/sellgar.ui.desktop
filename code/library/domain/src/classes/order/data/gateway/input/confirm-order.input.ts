@@ -1,0 +1,4 @@
+export interface ConfirmOrderInput {
+  commandId: string;
+  email: string;
+}

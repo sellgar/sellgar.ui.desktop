@@ -16,4 +16,5 @@
 - CartGateway владеет /v1/cart и /v1/cart/items. Публичные команды передают recordUuid, quantity и version; владелец, магазин и idempotencyKey определяются backend gateway. Ответы валидируются в CartEntity/CartItemMutationEntity, деньги сохраняются строками.
 - Изображение позиции Cart берётся из `imageUuid` проекции сервиса. CartGateway и socket-адаптер подготавливают `imageUrl` через единый Config.getImageUrl перед публикацией снимка. При заданном CDN используется его адрес; без CDN сохраняется публичный `/v1/files/:uuid`. URL сохраняется при SSR-гидратации. Карточки Offer для миниатюр не запрашиваются.
 - DeviceServiceInterface — технический порт; DomainBinding получает реализацию от host. HttpClient добавляет X-Device-Id и credentials для session-запросов. Сессия хранится только в HttpOnly cookie.
-- Заказы, изменение складских остатков и admin-only auth/CRUD находятся вне текущего контракта.
+- OrderService владеет storefront-контрактами черновика, подтверждения, чтения и запуска оплаты. Entity описывают сохранённый снимок соглашения; обновляемые Product/Store-проекции в Order не добавлять. DTO запросов приватны, одинаковые response DTO и Mapper не создавать.
+- Цены, резерв и FSM остаются в backend. Domain не содержит UI flags, navigation, polling или имитацию успешной оплаты. Изменение складских остатков и admin-only auth/CRUD вне frontend-контракта.

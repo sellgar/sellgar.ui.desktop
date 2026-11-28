@@ -113,3 +113,19 @@
 - Отдельный Docker target `tests` и job `unit` обязательны; сборка и деплой зависят от успешных юнит-тестов.
 - Миграционного образа и job нет.
 - CI/CD и конфигурация описаны в разделе «CI и доставка» README. Python/smoke wrappers удалены; команды Helm/kubectl видны в общих workflows.
+
+## Checkout
+
+- `@module/commerce` содержит три framework-единицы: CartModule, CheckoutModule, OrderModule.
+  Route entries: `/cart`, `/checkout/[uuid]`, `/orders/[uuid]`. Proxy готовит сессию для всех них.
+- Cart widget остаётся единственным владельцем live Cart. Экран передаёт только выбранные
+  целые строки с текущими количеством/версией; сервер создаёт сохранённый черновик.
+- Controllers владеют командами, стабильными commandId на повторе, navigation и обновлением
+  статуса. Перед вызовом controller из effect проверять useModuleReady().
+- Domain Order: Entity, abstract Service/Gateway, приватные request DTO и DI binding.
+  Деньги не пересчитывать и FSM сервера не дублировать. Одинаковые response DTO запрещены.
+- Personal-link token читается host navigation из fragment и передаётся только в POST body.
+  Его нет в SSR loader data; уведомления и screenshots не содержат токен.
+- Тестовая оплата не завершается автоматически и не имеет публичного endpoint успеха.
+  Бизнес-тесты — controllers/контракты; UI проверять вручную, без component-тестов.
+- Реализация, проверки и ограничения: `docs/checkout-implementation.md`.

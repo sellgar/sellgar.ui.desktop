@@ -1,0 +1,36 @@
+import { Inject, Injectable } from '@sellgar/app';
+
+import type { ConfirmOrderInput } from '../data/gateway/input/confirm-order.input.ts';
+import type { CreateOrderDraftInput } from '../data/gateway/input/create-order-draft.input.ts';
+import type { OrderLinkInput } from '../data/gateway/input/order-link.input.ts';
+import { OrderGatewayInterface } from '../data/gateway/order-gateway.interface.ts';
+import { OrderServiceInterface } from './order-service.interface.ts';
+
+@Injectable()
+export class OrderService implements OrderServiceInterface {
+  constructor(@Inject(OrderGatewayInterface) private readonly gateway: OrderGatewayInterface) {}
+
+  createDraft(input: CreateOrderDraftInput, signal?: AbortSignal) {
+    return this.gateway.createDraft(input, signal);
+  }
+
+  get(orderUuid: string, signal?: AbortSignal) {
+    return this.gateway.get(orderUuid, signal);
+  }
+
+  confirm(orderUuid: string, input: ConfirmOrderInput, signal?: AbortSignal) {
+    return this.gateway.confirm(orderUuid, input, signal);
+  }
+
+  pay(orderUuid: string, commandId: string, signal?: AbortSignal) {
+    return this.gateway.pay(orderUuid, commandId, signal);
+  }
+
+  getLinked(input: OrderLinkInput, signal?: AbortSignal) {
+    return this.gateway.getLinked(input, signal);
+  }
+
+  payLinked(input: OrderLinkInput, commandId: string, signal?: AbortSignal) {
+    return this.gateway.payLinked(input, commandId, signal);
+  }
+}

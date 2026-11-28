@@ -1,0 +1,46 @@
+# Checkout implementation
+
+Status: implemented and locally verified, 2026-11-28. Publication authorized by user.
+
+## Scope and acceptance
+
+Client gateway and storefront, branch development. Implement `/cart`, `/checkout/:uuid`,
+`/orders/:uuid` using the deployed Cart → Order → Store → test Payment contracts.
+The cart is never converted wholesale: only selected whole rows enter the saved draft.
+The draft has no expiry; confirmation requires email. Server prices remain authoritative.
+Only ready orders expire after 24 hours. No stock consumption on payment.
+No payment/delivery methods, real bank, automatic test success, email sending or fulfillment.
+
+## Ownership and target structure
+
+- Client gateway `src/api/order_srv/v1/{presentation,application,data,domain}`: session-derived
+  owner/shop, validated requests/responses, personal-link capability, no commerce rules.
+- Domain `src/classes/order/{domain,application,data/gateway}`: one Entity/Input/DTO per file;
+  abstract Service/Gateway ports, private HTTP adapters and DTOs; OrderBinding connects DI.
+  Use response Entity directly, no identical response DTO/mapper. Infrastructure owns HTTP/config.
+- Cart widget remains sole owner of live cart, quantities, socket state and command errors.
+- Modules `cart`, `checkout`, `order`: controllers own selection, commands, navigation and status
+  refresh; views read controllers, use kit and CSS Modules. Route entries only attach modules.
+- Personal link uses a URL fragment, sent to BFF only in POST body. The public response excludes
+  owner identifiers. No public `payment.test.result` endpoint.
+
+## Verification
+
+Gateway authorization/validation tests; domain/controller business tests, no UI tests.
+Typecheck, lint, production build. Isolated gateway → real services smoke; browser desktop/mobile
+verification of the three screens. Do not treat build as proof of checkout behavior.
+
+Verified locally: gateway build and 70 unit tests; storefront typecheck, 18 business-test
+files and production build including all three routes. Full lint has 11 existing findings
+outside the changed checkout files; the changed files pass ESLint.
+
+The isolated HTTP smoke runs the real Cart, Order, Store and test Payment services with
+private schemas/queues and an Identity session fixture. In-app browser verification covered
+selected-row checkout, email confirmation, retained unselected cart row, failed payment,
+retry, paid result, personal-link reload/copy and a 390×844 viewport without horizontal overflow.
+UI component tests were not added: automated coverage targets business logic and contracts.
+
+The current journey remains Cart → Checkout → Order → start test payment, as approved for
+manual testing. Choosing a payment method during checkout and entering payment directly
+after confirmation are deferred. No real bank, delivery method configuration, email or receipts.
+The browser fixture does not provide catalog or Socket gateway; it is a checkout-only contour.

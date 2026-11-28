@@ -310,6 +310,7 @@ __metadata:
     "@library/session": "workspace:*"
     "@library/socket-io": "workspace:*"
     "@module/catalog": "npm:0.0.1"
+    "@module/commerce": "workspace:*"
     "@module/offer-details": "npm:0.0.1"
     "@sellgar/app": "npm:0.0.1"
     "@sellgar/kit": "npm:0.0.1"
@@ -993,6 +994,20 @@ __metadata:
     class-validator: ^0.15.1
     react-dom: ^19
     reflect-metadata: ^0.2.2
+  languageName: unknown
+  linkType: soft
+
+"@module/commerce@workspace:*, @module/commerce@workspace:modules/commerce":
+  version: 0.0.0-use.local
+  resolution: "@module/commerce@workspace:modules/commerce"
+  dependencies:
+    "@library/domain": "workspace:*"
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    "@widget/cart": "workspace:*"
+    class-transformer: "npm:0.5.1"
+    class-validator: "npm:0.15.1"
+    react: "npm:19.3.1"
   languageName: unknown
   linkType: soft
 

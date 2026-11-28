@@ -14,6 +14,7 @@
     "@library/session": "workspace:*",
     "@library/socket-io": "workspace:*",
     "@module/catalog": "0.0.1",
+    "@module/commerce": "workspace:*",
     "@module/offer-details": "0.0.1",
     "@sellgar/app": "0.0.1",
     "@sellgar/kit": "0.0.1",

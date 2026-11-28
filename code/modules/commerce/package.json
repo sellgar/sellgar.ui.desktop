@@ -1,0 +1,26 @@
+{
+  "name": "@module/commerce",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cart": "./src/cart/index.ts",
+    "./checkout": "./src/checkout/index.ts",
+    "./order": "./src/order/index.ts",
+    "./navigation": "./src/infrastructure/commerce-navigation.interface.ts"
+  },
+  "dependencies": {
+    "@library/domain": "workspace:*",
+    "@sellgar/app": "workspace:*",
+    "@sellgar/kit": "workspace:*",
+    "@widget/cart": "workspace:*",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "react": "19.3.1"
+  },
+  "peerDependencies": {
+    "react-dom": "^19",
+    "reflect-metadata": "^0.2.2"
+  }
+}

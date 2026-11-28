@@ -70,6 +70,9 @@ export const Content: React.FC<IProps> = (props) => {
               ))}
             </ul>
           </Scrollbar>
+          <Link className={s.link} href="/cart" onClick={props.onClose}>
+            Открыть корзину и оформить заказ
+          </Link>
           <div className={s.total}>
             <span>Итого за товары</span>
             <strong className={s.amount}>{formatMoney(cart.itemsTotal, cart.currencyCode)}</strong>

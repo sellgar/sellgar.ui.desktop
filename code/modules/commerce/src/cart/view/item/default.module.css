@@ -1,0 +1,8 @@
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--numbers-16); padding-block: var(--numbers-20); }
+.item + .item { border-top: var(--numbers-1) solid var(--border-base-divider); }
+.details { display: grid; gap: var(--numbers-8); overflow-wrap: anywhere; }
+.purchase { display: grid; justify-items: end; gap: var(--numbers-12); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.secondary { color: var(--text-base-secondary); }
+.link { color: inherit; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+@media (max-width: 480px) { .purchase { grid-column: 2; justify-items: start; } }

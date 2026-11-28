@@ -1,0 +1,90 @@
+import { type ClassConstructor, plainToInstance } from 'class-transformer';
+import { isUUID, validateOrReject } from 'class-validator';
+
+import { Inject, Injectable, RequestExecutorInterface } from '@sellgar/app';
+
+import { resolveGatewayUrl } from '@library/domain/gateway-url';
+
+import { ConfigInterface } from '../../../../infrastructure/config/config.interface.ts';
+import { HttpClientInterface } from '../../../../infrastructure/http-client/http-client.interface.ts';
+import { OrderEntity } from '../../domain/order.entity.ts';
+import { OrderConfirmationEntity } from '../../domain/order-confirmation.entity.ts';
+import { ConfirmOrderDto } from './dto/confirm-order.dto.ts';
+import { CreateDraftDto } from './dto/create-draft.dto.ts';
+import { OrderCommandDto } from './dto/order-command.dto.ts';
+import { OrderLinkDto } from './dto/order-link.dto.ts';
+import type { ConfirmOrderInput } from './input/confirm-order.input.ts';
+import type { CreateOrderDraftInput } from './input/create-order-draft.input.ts';
+import type { OrderLinkInput } from './input/order-link.input.ts';
+import { OrderGatewayInterface } from './order-gateway.interface.ts';
+
+@Injectable()
+export class OrderGateway implements OrderGatewayInterface {
+  constructor(
+    @Inject(ConfigInterface) private readonly config: ConfigInterface,
+    @Inject(HttpClientInterface) private readonly http: HttpClientInterface,
+    @Inject(RequestExecutorInterface) private readonly requests: RequestExecutorInterface,
+  ) {}
+
+  async createDraft(input: CreateOrderDraftInput, signal?: AbortSignal): Promise<OrderEntity> {
+    const body = await this.entity(CreateDraftDto, input);
+
+    return this.entity(OrderEntity, await this.request('/v1/orders/drafts', body, signal));
+  }
+
+  async get(orderUuid: string, signal?: AbortSignal): Promise<OrderEntity> {
+    this.checkUuid(orderUuid);
+
+    return this.entity(OrderEntity, await this.request(`/v1/orders/${orderUuid}`, undefined, signal));
+  }
+
+  async confirm(orderUuid: string, input: ConfirmOrderInput, signal?: AbortSignal): Promise<OrderConfirmationEntity> {
+    this.checkUuid(orderUuid);
+    const body = await this.entity(ConfirmOrderDto, input);
+
+    return this.entity(OrderConfirmationEntity, await this.request(`/v1/orders/${orderUuid}/confirm`, body, signal));
+  }
+
+  async pay(orderUuid: string, commandId: string, signal?: AbortSignal): Promise<OrderEntity> {
+    this.checkUuid(orderUuid);
+    const body = await this.entity(OrderCommandDto, { commandId });
+
+    return this.entity(OrderEntity, await this.request(`/v1/orders/${orderUuid}/pay`, body, signal));
+  }
+
+  async getLinked(input: OrderLinkInput, signal?: AbortSignal): Promise<OrderEntity> {
+    const body = await this.entity(OrderLinkDto, input);
+
+    return this.entity(OrderEntity, await this.request('/v1/order-links/resolve', body, signal));
+  }
+
+  async payLinked(input: OrderLinkInput, commandId: string, signal?: AbortSignal): Promise<OrderEntity> {
+    const link = await this.entity(OrderLinkDto, input);
+    const command = await this.entity(OrderCommandDto, { commandId });
+
+    return this.entity(OrderEntity, await this.request('/v1/order-links/pay', { ...link, ...command }, signal));
+  }
+
+  private request(path: string, body: object | undefined, signal?: AbortSignal): Promise<unknown> {
+    return this.requests.run({ scope: `order:${path}` }, (request) =>
+      this.http.request(resolveGatewayUrl(path, this.config.getGatewayUrl()), {
+        method: body ? 'POST' : 'GET',
+        body,
+        withSession: true,
+        signal: signal ? AbortSignal.any([signal, request.signal]) : request.signal,
+      }),
+    );
+  }
+
+  private checkUuid(value: string): void {
+    if (!isUUID(value)) throw new Error('Не задан идентификатор заказа');
+  }
+
+  private async entity<T extends object>(type: ClassConstructor<T>, value: unknown): Promise<T> {
+    const entity = plainToInstance(type, value, { excludeExtraneousValues: true });
+
+    await validateOrReject(entity);
+
+    return entity;
+  }
+}

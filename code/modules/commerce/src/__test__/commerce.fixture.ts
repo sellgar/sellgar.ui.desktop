@@ -1,0 +1,75 @@
+import type { NotificationServiceInterface } from '@sellgar/app';
+
+import { CartEntity, CartItemEntity, OrderEntity, type OrderServiceInterface } from '@library/domain';
+import type { CartWidgetServiceInterface } from '@widget/cart';
+
+import type { CommerceNavigationInterface } from '../infrastructure/commerce-navigation.interface';
+
+export const uuid = '00000000-0000-4000-8000-000000000001';
+export const other = '00000000-0000-4000-8000-000000000002';
+export const token = 'a'.repeat(43);
+export const signal = () => new AbortController().signal;
+export const order = (status = 'draft'): OrderEntity =>
+  Object.assign(new OrderEntity(), {
+    uuid,
+    version: '1',
+    status,
+    snapshotVersion: 1,
+    snapshot: {
+      shop: { uuid, name: 'Магазин' },
+      currencyCode: 'RUB',
+      itemsTotal: '199.00',
+      items: [
+        {
+          recordUuid: uuid,
+          offerUuid: uuid,
+          productUuid: uuid,
+          variantUuid: uuid,
+          productName: 'Тарелка',
+          variantName: 'Белая',
+          article: null,
+          clarifications: [],
+          imageUuid: null,
+          quantity: 1,
+          unitPrice: { uuid, value: '199.00', currencyCode: 'RUB' },
+          subtotal: '199.00',
+        },
+      ],
+    },
+    email: null,
+    paymentUuid: null,
+    paymentProvider: null,
+    paymentDueAt: null,
+    failureCode: null,
+    createdAt: '2026-11-28T10:00:00Z',
+    updatedAt: '2026-11-28T10:00:00Z',
+  });
+export const orders = (): OrderServiceInterface => ({
+  createDraft: async () => order(),
+  get: async () => order(),
+  confirm: async () => ({ order: order('confirming'), accessToken: token }),
+  pay: async () => order('processing'),
+  getLinked: async () => order('ready'),
+  payLinked: async () => order('processing'),
+});
+export const navigation = (): CommerceNavigationInterface => ({
+  go: () => undefined,
+  getAccessToken: () => null,
+  copyOrderLink: async () => undefined,
+});
+export const notifications: NotificationServiceInterface = { show: () => ({ id: 'test', close: () => undefined }) };
+export const item = (recordUuid: string, quantity = 1, version = '1', canCheckout = true): CartItemEntity =>
+  Object.assign(new CartItemEntity(), { recordUuid, quantity, version, canCheckout });
+export const carts = (items: CartItemEntity[]): CartWidgetServiceInterface => ({
+  getSnapshot: () => ({
+    cart: Object.assign(new CartEntity(), { uuid, items }),
+    busy: false,
+    loaded: true,
+    failedToLoad: false,
+    pendingAction: null,
+    activeRecordUuid: null,
+    error: null,
+  }),
+  subscribe: () => () => undefined,
+  setQuantity: async () => undefined,
+});
