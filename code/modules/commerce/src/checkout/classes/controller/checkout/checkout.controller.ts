@@ -1,4 +1,4 @@
-import { isEmail } from 'class-validator';
+import { isEmail, isPhoneNumber } from 'class-validator';
 
 import { Controller, Inject, NotificationServiceInterface } from '@sellgar/app';
 
@@ -12,6 +12,8 @@ export class CheckoutController implements CheckoutControllerInterface {
   private commandId = crypto.randomUUID();
 
   private email: string | null = null;
+
+  private phone: string | null = null;
 
   constructor(
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
@@ -28,13 +30,21 @@ export class CheckoutController implements CheckoutControllerInterface {
   async action(args: Parameters<CheckoutControllerInterface['action']>[0]): Promise<void> {
     try {
       const email = args.payload.email.trim();
+      const phone = args.payload.phone.replace(/[\s()-]/g, '');
 
       if (!isEmail(email) || email.length > 254) throw new Error('Укажите корректный email.');
 
-      if (this.email !== null && this.email !== email) this.commandId = crypto.randomUUID();
+      if (!isPhoneNumber(phone) || phone.length > 16) throw new Error('Укажите корректный телефон.');
+
+      if (this.email !== null && (this.email !== email || this.phone !== phone)) this.commandId = crypto.randomUUID();
 
       this.email = email;
-      const result = await this.orders.confirm(args.params.uuid, { commandId: this.commandId, email }, args.signal);
+      this.phone = phone;
+      const result = await this.orders.confirm(
+        args.params.uuid,
+        { commandId: this.commandId, email, phone },
+        args.signal,
+      );
 
       args.signal.throwIfAborted();
       this.navigation.go(`/orders/${result.order.uuid}#access=${result.accessToken}`);
@@ -46,7 +56,7 @@ export class CheckoutController implements CheckoutControllerInterface {
         placement: 'top-center',
         autoClose: true,
         title: 'Не удалось подтвердить заказ',
-        description: 'Проверьте email и попробуйте ещё раз. При повторе заказ не создаётся заново.',
+        description: 'Проверьте телефон и email и попробуйте ещё раз. При повторе заказ не создаётся заново.',
       });
       throw error;
     }

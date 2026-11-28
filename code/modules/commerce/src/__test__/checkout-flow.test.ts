@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { NotFoundException } from '@sellgar/app';
 
-import type { CreateOrderDraftInput } from '@library/domain';
+import type { ConfirmOrderInput, CreateOrderDraftInput } from '@library/domain';
 
 import { CartController } from '../cart/classes/controller/cart/cart.controller';
 import { CheckoutController } from '../checkout/classes/controller/checkout/checkout.controller';
@@ -62,10 +62,10 @@ test('empty, missing, unavailable rows and a busy cart cannot create a draft', a
   assert.equal(called, false);
 });
 
-test('confirmation preserves email and operation on retry, then navigates to a personal order link', async () => {
+test('confirmation preserves contacts and operation on retry, then navigates to a personal order link', async () => {
   const service = orders(),
     nav = navigation();
-  const inputs: unknown[] = [];
+  const inputs: ConfirmOrderInput[] = [];
   let destination = '';
 
   nav.go = (path) => {
@@ -78,16 +78,29 @@ test('confirmation preserves email and operation on retry, then navigates to a p
     return { order: order('confirming'), accessToken: token };
   };
   const controller = new CheckoutController(service, nav, notifications);
-  const args = { signal: signal(), params: { uuid }, payload: { email: ' buyer@example.org ' } };
+  const args = {
+    signal: signal(),
+    params: { uuid },
+    payload: { email: ' buyer@example.org ', phone: ' +7 (999) 123-45-67 ' },
+  };
 
   await assert.rejects(controller.action(args));
   await controller.action(args);
   assert.deepEqual(inputs[0], inputs[1]);
+  assert.deepEqual(inputs[0], {
+    commandId: inputs[0].commandId,
+    email: 'buyer@example.org',
+    phone: '+79991234567',
+  });
   assert.equal(destination, `/orders/${uuid}#access=${token}`);
   const before = inputs.length;
 
-  await assert.rejects(controller.action({ ...args, payload: { email: 'wrong' } }));
+  await assert.rejects(controller.action({ ...args, payload: { ...args.payload, email: 'wrong' } }));
+  for (const phone of ['', '12345', 'not a phone'])
+    await assert.rejects(controller.action({ ...args, payload: { ...args.payload, phone } }));
   assert.equal(inputs.length, before);
+  await controller.action({ ...args, payload: { ...args.payload, phone: '+79991234568' } });
+  assert.notEqual(inputs[1].commandId, inputs[2].commandId);
   const snapshot = await controller.loader({ signal: signal(), params: { uuid } });
 
   assert.equal(Object.getPrototypeOf(snapshot), Object.prototype);

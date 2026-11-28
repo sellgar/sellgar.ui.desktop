@@ -49,6 +49,11 @@ export const ModuleView: React.FC = () => {
               <p className={s.secondary}>№ {order.uuid}</p>
             </Typography>
             <OrderItems snapshot={order.snapshot} />
+            {order.phone ? (
+              <Typography size="caption-l" weight="regular">
+                <p className={s.secondary}>Телефон: {order.phone}</p>
+              </Typography>
+            ) : null}
             {order.email ? (
               <Typography size="caption-l" weight="regular">
                 <p className={s.secondary}>Email: {order.email}</p>
@@ -102,8 +107,7 @@ export const ModuleView: React.FC = () => {
             {order.status === 'processing' ? (
               <Typography size="caption-l" weight="regular">
                 <p className={s.secondary}>
-                  Тестовый платёж обрабатывается. Его результат появится автоматически после ответа тестовой интеграции.
-                  Реальные деньги не списываются.
+                  Тестовая оплата подтвердится автоматически примерно через 10 секунд. Реальные деньги не списываются.
                 </p>
               </Typography>
             ) : null}
@@ -128,18 +132,6 @@ export const ModuleView: React.FC = () => {
               <Link className={s.link} href={`/checkout/${order.uuid}`}>
                 Продолжить оформление
               </Link>
-            ) : null}
-            {hasPersonalLink ? (
-              <Button
-                type="button"
-                style="secondary"
-                disabled={!ready}
-                onClick={() => {
-                  void controller.copyLink(order.uuid);
-                }}
-              >
-                Скопировать ссылку на заказ
-              </Button>
             ) : null}
             {hasPersonalLink ? (
               <Typography size="caption-l" weight="regular">

@@ -7,9 +7,11 @@ Status: implemented and locally verified, 2026-11-28. Publication authorized by 
 Client gateway and storefront, branch development. Implement `/cart`, `/checkout/:uuid`,
 `/orders/:uuid` using the deployed Cart → Order → Store → test Payment contracts.
 The cart is never converted wholesale: only selected whole rows enter the saved draft.
-The draft has no expiry; confirmation requires email. Server prices remain authoritative.
+The draft has no expiry; confirmation requires phone and email. Server prices remain authoritative.
 Only ready orders expire after 24 hours. No stock consumption on payment.
-No payment/delivery methods, real bank, automatic test success, email sending or fulfillment.
+No payment/delivery methods, real bank, email sending or fulfillment.
+Test payments succeed automatically after about 10 seconds on the Payment server;
+the order page observes the resulting Order status without a public success command.
 
 ## Ownership and target structure
 
@@ -37,7 +39,8 @@ outside the changed checkout files; the changed files pass ESLint.
 The isolated HTTP smoke runs the real Cart, Order, Store and test Payment services with
 private schemas/queues and an Identity session fixture. In-app browser verification covered
 selected-row checkout, email confirmation, retained unselected cart row, failed payment,
-retry, paid result, personal-link reload/copy and a 390×844 viewport without horizontal overflow.
+retry, paid result, personal-link reload and a 390×844 viewport without horizontal overflow.
+The order page has no copy-link button; the personal URL remains available in the browser.
 UI component tests were not added: automated coverage targets business logic and contracts.
 
 The current journey remains Cart → Checkout → Order → start test payment, as approved for
@@ -49,3 +52,16 @@ Entry-path verification: open the header mini-cart, follow «Перейти в �
 footer below the total, then «Перейти к оформлению» for the selected rows. Verified in
 the in-app browser at desktop and 390×844: the saved draft opens with its composition,
 amount and required email. The mini-cart footer remains outside the scrollable item list.
+
+Phone contact extension: new confirmations require a valid international phone number
+and email. Spaces, parentheses and hyphens in phone input are normalized before validation.
+The manager uses phone to confirm the order; email is intended for its link and receipt.
+Order persists both contacts atomically with confirmation; changed contacts change the retry
+intent. Existing agreements keep a null phone. Phone ownership verification, automatic User
+linking, email delivery and personal-data consent collection are outside this extension.
+
+Verified for phone: Order build/32 unit tests/18 PostgreSQL tests, Client gateway build/70
+tests, 18 storefront business-test files and typecheck, isolated HTTP smoke and in-app
+browser confirmation. Missing phone blocks form submission; a formatted test number is
+stored in canonical form and shown on the order. The unselected cart row remains intact.
+The phone migration was exercised up/down/up in a random schema and with a legacy order.

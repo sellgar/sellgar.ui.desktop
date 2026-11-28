@@ -37,9 +37,12 @@ export const ModuleView: React.FC = () => {
           className={s.layout}
           onSubmit={(event) => {
             event.preventDefault();
-            const email = new FormData(event.currentTarget).get('email');
+            const data = new FormData(event.currentTarget);
+            const email = data.get('email');
+            const phone = data.get('phone');
 
-            if (typeof email === 'string') void submit({ email }).catch(() => undefined);
+            if (typeof email === 'string' && typeof phone === 'string')
+              void submit({ email, phone }).catch(() => undefined);
           }}
         >
           <section className={s.panel}>
@@ -47,6 +50,27 @@ export const ModuleView: React.FC = () => {
               <h2>Проверьте состав</h2>
             </Typography>
             <OrderItems snapshot={order.snapshot} />
+            <div className={s.field}>
+              <Typography size="caption-l" weight="medium">
+                <label htmlFor="checkout-phone">Телефон</label>
+              </Typography>
+              <Input
+                id="checkout-phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                required={true}
+                maxLength={32}
+                placeholder="+7 999 123-45-67"
+                aria-describedby="checkout-phone-hint"
+                disabled={submit.inProcess}
+              />
+              <Typography size="caption-l" weight="regular">
+                <p id="checkout-phone-hint" className={s.secondary}>
+                  Для связи с менеджером и подтверждения заказа. Укажите номер с кодом страны.
+                </p>
+              </Typography>
+            </div>
             <div className={s.field}>
               <Typography size="caption-l" weight="medium">
                 <label htmlFor="checkout-email">Email</label>
@@ -59,10 +83,13 @@ export const ModuleView: React.FC = () => {
                 required={true}
                 maxLength={254}
                 placeholder="name@example.ru"
+                aria-describedby="checkout-email-hint"
                 disabled={submit.inProcess}
               />
               <Typography size="caption-l" weight="regular">
-                <p className={s.secondary}>Для связи по заказу.</p>
+                <p id="checkout-email-hint" className={s.secondary}>
+                  Для ссылки на заказ и электронного чека.
+                </p>
               </Typography>
             </div>
           </section>

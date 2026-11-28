@@ -37,6 +37,7 @@ export const order = (status = 'draft'): OrderEntity =>
       ],
     },
     email: null,
+    phone: null,
     paymentUuid: null,
     paymentProvider: null,
     paymentDueAt: null,
@@ -55,7 +56,6 @@ export const orders = (): OrderServiceInterface => ({
 export const navigation = (): CommerceNavigationInterface => ({
   go: () => undefined,
   getAccessToken: () => null,
-  copyOrderLink: async () => undefined,
 });
 export const notifications: NotificationServiceInterface = { show: () => ({ id: 'test', close: () => undefined }) };
 export const item = (recordUuid: string, quantity = 1, version = '1', canCheckout = true): CartItemEntity =>

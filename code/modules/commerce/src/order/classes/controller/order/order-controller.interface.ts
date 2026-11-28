@@ -8,6 +8,4 @@ export abstract class OrderControllerInterface {
   abstract action(args: ControllerArgs<WithParams<{ uuid: string }>>): Promise<void>;
 
   abstract observe(revalidate: () => Promise<unknown>): () => void;
-
-  abstract copyLink(orderUuid: string): Promise<void>;
 }

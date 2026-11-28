@@ -100,25 +100,4 @@ export class OrderController implements OrderControllerInterface {
 
     return structuredClone(page);
   }
-
-  async copyLink(orderUuid: string): Promise<void> {
-    try {
-      await this.navigation.copyOrderLink(orderUuid);
-      this.notifications.show({
-        status: 'success',
-        placement: 'top-center',
-        autoClose: true,
-        title: 'Ссылка скопирована',
-        description: 'Сохраните её: по ней можно вернуться к заказу.',
-      });
-    } catch {
-      this.notifications.show({
-        status: 'destructive',
-        placement: 'top-center',
-        autoClose: true,
-        title: 'Не удалось скопировать ссылку',
-        description: 'Скопируйте адрес страницы из браузера.',
-      });
-    }
-  }
 }
