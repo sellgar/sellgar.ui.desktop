@@ -11,6 +11,7 @@
     "./navigation": "./src/infrastructure/commerce-navigation.interface.ts"
   },
   "dependencies": {
+    "@hookform/resolvers": "6.0.0",
     "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
     "@sellgar/app": "workspace:*",
@@ -18,7 +19,9 @@
     "@widget/cart": "workspace:*",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
-    "react": "19.3.1"
+    "react": "19.3.1",
+    "react-hook-form": "7.90.0",
+    "yup": "1.7.1"
   },
   "peerDependencies": {
     "react-dom": "^19",

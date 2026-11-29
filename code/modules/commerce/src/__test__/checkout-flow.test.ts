@@ -45,6 +45,7 @@ test('checkout selects whole current rows only; request retry preserves command 
   const args = { signal: signal(), payload: { recordUuids: [uuid] } };
 
   await assert.rejects(controller.action(args));
+  assert.deepEqual(destinations, []);
   await controller.action(args);
   assert.deepEqual(received[0], received[1]);
   assert.deepEqual(received[1].items, [{ recordUuid: uuid, quantity: 2, expectedItemVersion: '9' }]);
@@ -87,7 +88,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
     inputs.push(input);
     if (inputs.length === 1) throw new Error('Timeout');
 
-    return { order: order('confirming'), accessToken: token };
+    return { order: order('ready'), accessToken: token };
   };
   const controller = new CheckoutController(service, nav, notifications);
   const args = {
@@ -97,6 +98,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   };
 
   await assert.rejects(controller.action(args));
+  assert.equal(destination, '');
   await controller.action(args);
   assert.deepEqual(inputs[0], inputs[1]);
   assert.deepEqual(inputs[0], {

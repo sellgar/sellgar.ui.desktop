@@ -8,6 +8,10 @@ Client gateway and storefront, branch development. Implement `/cart`, `/checkout
 `/orders/:uuid` using the deployed Cart → Order → Store → test Payment contracts.
 The cart is never converted wholesale: only selected whole rows enter the saved draft.
 The draft has no expiry; confirmation requires phone and email. Server prices remain authoritative.
+Confirmation returns the personal payment link only after Cart preparation and full Store reservation.
+Pending or failed confirmation stays on checkout; opening an accepted order or starting payment
+does not recheck free inventory. A refresh of an unfinished checkout offers a manual status refresh,
+without automatic polling or a premature link to the order page.
 Only ready orders expire after 24 hours. No stock consumption on payment.
 No payment/delivery methods, real bank, email sending or fulfillment.
 Test payments succeed automatically after about 10 seconds on the Payment server;

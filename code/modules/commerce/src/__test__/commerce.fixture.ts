@@ -57,7 +57,7 @@ export const order = (status = 'draft'): OrderEntity =>
     },
     paymentUuid: null,
     paymentProvider: null,
-    paymentDueAt: null,
+    paymentDueAt: ['draft', 'confirming', 'rejecting', 'rejected'].includes(status) ? null : '2026-11-29T10:00:00Z',
     failureCode: null,
     createdAt: '2026-11-28T10:00:00Z',
     updatedAt: '2026-11-28T10:00:00Z',
@@ -65,7 +65,7 @@ export const order = (status = 'draft'): OrderEntity =>
 export const orders = (): OrderServiceInterface => ({
   createDraft: async () => order(),
   get: async () => order(),
-  confirm: async () => ({ order: order('confirming'), accessToken: token }),
+  confirm: async () => ({ order: order('ready'), accessToken: token }),
   pay: async () => order('processing'),
   getLinked: async () => order('ready'),
   payLinked: async () => order('processing'),

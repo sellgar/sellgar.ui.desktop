@@ -58,7 +58,8 @@ export class CheckoutController implements CheckoutControllerInterface {
         placement: 'top-center',
         autoClose: true,
         title: 'Не удалось подтвердить заказ',
-        description: 'Проверьте телефон и email и попробуйте ещё раз. При повторе заказ не создаётся заново.',
+        description:
+          'Оформление не завершено. Проверьте доступность товаров в корзине или повторите попытку. Повтор не создаст второй заказ.',
       });
       throw error;
     }
