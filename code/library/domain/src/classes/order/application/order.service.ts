@@ -14,16 +14,16 @@ export class OrderService implements OrderServiceInterface {
     return this.gateway.createDraft(input, signal);
   }
 
-  get(orderUuid: string, signal?: AbortSignal) {
-    return this.gateway.get(orderUuid, signal);
+  get(externalUuid: string, signal?: AbortSignal) {
+    return this.gateway.get(externalUuid, signal);
   }
 
-  confirm(orderUuid: string, input: ConfirmOrderInput, signal?: AbortSignal) {
-    return this.gateway.confirm(orderUuid, input, signal);
+  confirm(externalUuid: string, input: ConfirmOrderInput, signal?: AbortSignal) {
+    return this.gateway.confirm(externalUuid, input, signal);
   }
 
-  pay(orderUuid: string, commandId: string, signal?: AbortSignal) {
-    return this.gateway.pay(orderUuid, commandId, signal);
+  pay(externalUuid: string, commandId: string, signal?: AbortSignal) {
+    return this.gateway.pay(externalUuid, commandId, signal);
   }
 
   getLinked(input: OrderLinkInput, signal?: AbortSignal) {

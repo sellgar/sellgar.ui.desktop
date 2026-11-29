@@ -1,4 +1,4 @@
 export interface OrderLinkInput {
-  orderUuid: string;
+  externalUuid: string;
   accessToken: string;
 }

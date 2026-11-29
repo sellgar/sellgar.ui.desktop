@@ -32,8 +32,8 @@ export class OrderController implements OrderControllerInterface {
 
     try {
       this.current = accessToken
-        ? await this.orders.getLinked({ orderUuid: args.params.uuid, accessToken }, args.signal)
-        : await this.orders.get(args.params.uuid, args.signal);
+        ? await this.orders.getLinked({ externalUuid: args.params.externalUuid, accessToken }, args.signal)
+        : await this.orders.get(args.params.externalUuid, args.signal);
 
       return this.page(this.current, accessToken !== undefined);
     } catch (error) {
@@ -49,15 +49,15 @@ export class OrderController implements OrderControllerInterface {
 
   async action(args: Parameters<OrderControllerInterface['action']>[0]): Promise<void> {
     try {
-      const key = `${args.params.uuid}:${this.current?.paymentUuid ?? 'initial'}`;
+      const key = `${args.params.externalUuid}:${this.current?.paymentUuid ?? 'initial'}`;
       const commandId = this.commands.get(key) ?? crypto.randomUUID();
 
       this.commands.set(key, commandId);
       const accessToken = await this.access(args.props.searchParams);
 
       this.current = accessToken
-        ? await this.orders.payLinked({ orderUuid: args.params.uuid, accessToken }, commandId, args.signal)
-        : await this.orders.pay(args.params.uuid, commandId, args.signal);
+        ? await this.orders.payLinked({ externalUuid: args.params.externalUuid, accessToken }, commandId, args.signal)
+        : await this.orders.pay(args.params.externalUuid, commandId, args.signal);
 
       await this.revalidation.revalidate(OrderControllerInterface, { signal: args.signal });
     } catch (error) {

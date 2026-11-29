@@ -1,11 +1,9 @@
 import { Expose } from 'class-transformer';
-import { IsString, IsUUID, Matches } from 'class-validator';
+import { IsString, Matches } from 'class-validator';
 
-export class OrderLinkDto {
-  @Expose()
-  @IsUUID()
-  orderUuid: string;
+import { OrderReferenceDto } from './order-reference.dto.ts';
 
+export class OrderLinkDto extends OrderReferenceDto {
   @Expose()
   @IsString()
   @Matches(/^[A-Za-z0-9_-]{43}$/)

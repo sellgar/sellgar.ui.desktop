@@ -5,8 +5,10 @@ import type { OrderPropsInput } from './input/order-props.input';
 
 export abstract class OrderControllerInterface {
   abstract loader(
-    args: ControllerArgs<WithParams<{ uuid: string }, WithProps<OrderPropsInput>>>,
+    args: ControllerArgs<WithParams<{ externalUuid: string }, WithProps<OrderPropsInput>>>,
   ): Promise<OrderPageEntity>;
 
-  abstract action(args: ControllerArgs<WithParams<{ uuid: string }, WithProps<OrderPropsInput>>>): Promise<void>;
+  abstract action(
+    args: ControllerArgs<WithParams<{ externalUuid: string }, WithProps<OrderPropsInput>>>,
+  ): Promise<void>;
 }

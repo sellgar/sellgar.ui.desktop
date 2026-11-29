@@ -5,9 +5,9 @@ import type { OrderEntity } from '@library/domain';
 import type { CheckoutConfirmationInput } from './input/checkout-confirmation.input';
 
 export abstract class CheckoutControllerInterface {
-  abstract loader(args: ControllerArgs<WithParams<{ uuid: string }>>): Promise<OrderEntity>;
+  abstract loader(args: ControllerArgs<WithParams<{ externalUuid: string }>>): Promise<OrderEntity>;
 
   abstract action(
-    args: ControllerArgs<WithParams<{ uuid: string }, WithPayload<CheckoutConfirmationInput>>>,
+    args: ControllerArgs<WithParams<{ externalUuid: string }, WithPayload<CheckoutConfirmationInput>>>,
   ): Promise<void>;
 }

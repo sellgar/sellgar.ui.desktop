@@ -6,12 +6,13 @@ import type { CartWidgetServiceInterface } from '@widget/cart';
 import type { CommerceNavigationInterface } from '../infrastructure/commerce-navigation.interface';
 
 export const uuid = '00000000-0000-4000-8000-000000000001';
+export const externalUuid = '7K3M-9R2D';
 export const other = '00000000-0000-4000-8000-000000000002';
 export const token = 'a'.repeat(43);
 export const signal = () => new AbortController().signal;
 export const order = (status = 'draft'): OrderEntity =>
   Object.assign(new OrderEntity(), {
-    uuid,
+    externalUuid,
     version: '1',
     status,
     snapshotVersion: 1,

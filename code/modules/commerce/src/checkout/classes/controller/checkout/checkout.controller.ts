@@ -22,7 +22,7 @@ export class CheckoutController implements CheckoutControllerInterface {
   ) {}
 
   async loader(args: Parameters<CheckoutControllerInterface['loader']>[0]): Promise<OrderEntity> {
-    const order = await this.orders.get(args.params.uuid, args.signal);
+    const order = await this.orders.get(args.params.externalUuid, args.signal);
 
     return structuredClone(order);
   }
@@ -43,13 +43,13 @@ export class CheckoutController implements CheckoutControllerInterface {
       this.email = email;
       this.phone = phone;
       const result = await this.orders.confirm(
-        args.params.uuid,
+        args.params.externalUuid,
         { commandId: this.commandId, email, phone },
         args.signal,
       );
 
       args.signal.throwIfAborted();
-      destination = `/orders/${result.order.uuid}?access=${encodeURIComponent(result.accessToken)}`;
+      destination = `/orders/${result.order.externalUuid}?access=${encodeURIComponent(result.accessToken)}`;
     } catch (error) {
       if (args.signal.aborted) throw error;
 

@@ -16,11 +16,12 @@ import { Entity } from '@sellgar/app';
 import { OrderManagementEntity } from './order-management.entity.ts';
 import { OrderSnapshotEntity } from './order-snapshot.entity.ts';
 
-@Entity({ identity: 'uuid' })
+@Entity({ identity: 'externalUuid' })
 export class OrderEntity {
   @Expose()
-  @IsUUID()
-  uuid: string;
+  @IsString()
+  @Matches(/^[0123456789ABCDEFGHJKMNPQRSTVWXYZ]{4}-[0123456789ABCDEFGHJKMNPQRSTVWXYZ]{4}$/)
+  externalUuid: string;
 
   @Expose()
   @IsString()

@@ -12,6 +12,7 @@ import { CheckoutController } from '../checkout/classes/controller/checkout/chec
 import { OrderController } from '../order/classes/controller/order/order.controller';
 import {
   carts,
+  externalUuid,
   item,
   navigation,
   notifications,
@@ -49,11 +50,31 @@ test('checkout selects whole current rows only; request retry preserves command 
   await controller.action(args);
   assert.deepEqual(received[0], received[1]);
   assert.deepEqual(received[1].items, [{ recordUuid: uuid, quantity: 2, expectedItemVersion: '9' }]);
-  assert.equal(destinations[0], `/checkout/${uuid}`);
+  assert.equal(destinations[0], `/checkout/${externalUuid}`);
   await controller.action({ signal: signal(), payload: { recordUuids: [other] } });
   assert.notEqual(received[1].commandId, received[2].commandId);
   assert.equal(first.quantity, 2);
   assert.equal(second.quantity, 3);
+});
+
+test('selection total sums server line subtotals without multiplying their quantities again', () => {
+  const controller = new CartController(carts([]), orders(), navigation(), notifications);
+  const first = Object.assign(item(uuid, 3), { subtotal: '30.30' });
+  const second = Object.assign(item(other, 2), { subtotal: '0.70' });
+
+  assert.equal(controller.getSelectionTotal([first, second]), '31.00');
+  assert.equal(controller.getSelectionTotal([second]), '0.70');
+  assert.equal(controller.getSelectionTotal([]), '0.00');
+  assert.equal(controller.getSelectionTotal([Object.assign(first, { subtotal: '40.40', quantity: 4 })]), '40.40');
+});
+
+test('selection total preserves exact large amounts and does not treat an unknown subtotal as zero', () => {
+  const controller = new CartController(carts([]), orders(), navigation(), notifications);
+  const first = Object.assign(item(uuid), { subtotal: '123456789012345.67' });
+  const second = Object.assign(item(other), { subtotal: '0.33' });
+
+  assert.equal(controller.getSelectionTotal([first, second]), '123456789012346.00');
+  assert.equal(controller.getSelectionTotal([first, Object.assign(second, { subtotal: null })]), null);
 });
 
 test('empty, missing, unavailable rows and a busy cart cannot create a draft', async () => {
@@ -93,7 +114,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   const controller = new CheckoutController(service, nav, notifications);
   const args = {
     signal: signal(),
-    params: { uuid },
+    params: { externalUuid },
     payload: { email: ' buyer@example.org ', phone: ' +7 (999) 123-45-67 ' },
   };
 
@@ -106,7 +127,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
     email: 'buyer@example.org',
     phone: '+79991234567',
   });
-  assert.equal(destination, `/orders/${uuid}?access=${token}`);
+  assert.equal(destination, `/orders/${externalUuid}?access=${token}`);
   const before = inputs.length;
 
   await assert.rejects(controller.action({ ...args, payload: { ...args.payload, email: 'wrong' } }));
@@ -115,7 +136,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   assert.equal(inputs.length, before);
   await controller.action({ ...args, payload: { ...args.payload, phone: '+79991234568' } });
   assert.notEqual(inputs[1].commandId, inputs[2].commandId);
-  const snapshot = await controller.loader({ signal: signal(), params: { uuid }, props: { searchParams: {} } });
+  const snapshot = await controller.loader({ signal: signal(), params: { externalUuid }, props: { searchParams: {} } });
 
   assert.equal(Object.getPrototypeOf(snapshot), Object.prototype);
   assert.equal(Object.getPrototypeOf(snapshot.snapshot.items[0]), Object.prototype);
@@ -133,7 +154,7 @@ test('linked order read and payment use the capability, not a browser-supplied o
     return current;
   };
   service.getLinked = async (input) => {
-    assert.deepEqual(input, { orderUuid: uuid, accessToken: token });
+    assert.deepEqual(input, { externalUuid, accessToken: token });
 
     return current;
   };
@@ -145,7 +166,7 @@ test('linked order read and payment use the capability, not a browser-supplied o
     return order('processing');
   };
   const controller = new OrderController(service, notifications, revalidation),
-    args = { signal: signal(), params: { uuid }, props: { searchParams: { access: token } } };
+    args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access: token } } };
   const page = await controller.loader(args);
 
   assert.equal(page.hasPersonalLink, true);
@@ -168,15 +189,18 @@ test('404 is a missing order; transport failure propagates', async () => {
   };
   const controller = new OrderController(service, notifications, revalidation);
 
-  assert.deepEqual(await controller.loader({ signal: signal(), params: { uuid }, props: { searchParams: {} } }), {
-    order: null,
-    hasPersonalLink: false,
-  });
+  assert.deepEqual(
+    await controller.loader({ signal: signal(), params: { externalUuid }, props: { searchParams: {} } }),
+    {
+      order: null,
+      hasPersonalLink: false,
+    },
+  );
   service.get = async () => {
     throw new Error('Unavailable');
   };
   await assert.rejects(
-    controller.loader({ signal: signal(), params: { uuid }, props: { searchParams: {} } }),
+    controller.loader({ signal: signal(), params: { externalUuid }, props: { searchParams: {} } }),
     /Unavailable/,
   );
 });
@@ -215,7 +239,7 @@ test('order query rejects malformed or repeated access keys before any request',
   const controller = new OrderController(service, notifications, revalidation);
 
   for (const access of ['', 'invalid', [token, token], null]) {
-    const args = { signal: signal(), params: { uuid }, props: { searchParams: { access } } };
+    const args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access } } };
 
     await assert.rejects(controller.loader(args));
     await assert.rejects(controller.action(args));

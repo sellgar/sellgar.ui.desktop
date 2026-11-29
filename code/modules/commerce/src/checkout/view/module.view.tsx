@@ -33,7 +33,7 @@ export const ModuleView: React.FC = () => {
             </p>
           </Typography>
           {order.paymentDueAt !== null ? (
-            <Link className={s.link} href={`/orders/${order.uuid}`}>
+            <Link className={s.link} href={`/orders/${order.externalUuid}`}>
               Открыть заказ
             </Link>
           ) : order.status === 'confirming' || order.status === 'rejecting' ? (

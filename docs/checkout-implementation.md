@@ -4,9 +4,12 @@ Status: implemented and locally verified, 2026-11-28. Publication authorized by 
 
 ## Scope and acceptance
 
-Client gateway and storefront, branch development. Implement `/cart`, `/checkout/:uuid`,
-`/orders/:uuid` using the deployed Cart → Order → Store → test Payment contracts.
+Client gateway and storefront, branch development. Implement `/cart`, `/checkout/:externalUuid`,
+`/orders/:externalUuid` using the deployed Cart → Order → Store → test Payment contracts.
 The cart is never converted wholesale: only selected whole rows enter the saved draft.
+The cart summary displays the sum of selected server-provided line subtotals, which already
+include quantity. The Cart controller adds exact minor units without repricing or another HTTP
+request; this display value is never submitted as the order amount. Order still creates the saved draft.
 The draft has no expiry; confirmation requires phone and email. Server prices remain authoritative.
 Confirmation returns the personal payment link only after Cart preparation and full Store reservation.
 Pending or failed confirmation stays on checkout; opening an accepted order or starting payment
@@ -98,3 +101,10 @@ OrderModule загружается стандартным серверным loa
 OrderObservationProvider и таймеры удалены. View не загружает начальный заказ
 и не выполняет revalidation самостоятельно; после локальной команды оплаты
 controller сохраняет обычную framework revalidation.
+
+## Внешний номер заказа
+
+Клиентский контракт и маршруты используют `externalUuid` вида `7K3M-9R2D`.
+Внутренний UUID заказа исключён серверной allowlist. Миграция Order заполняет
+коды и у существующих заказов. Старые UUID-ссылки тестового контура не поддерживаются;
+доступ по сессии и query `access` сохраняет прежнюю проверку.

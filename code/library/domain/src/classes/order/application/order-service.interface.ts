@@ -7,11 +7,15 @@ import type { OrderConfirmationEntity } from '../domain/order-confirmation.entit
 export abstract class OrderServiceInterface {
   abstract createDraft(input: CreateOrderDraftInput, signal?: AbortSignal): Promise<OrderEntity>;
 
-  abstract get(orderUuid: string, signal?: AbortSignal): Promise<OrderEntity>;
+  abstract get(externalUuid: string, signal?: AbortSignal): Promise<OrderEntity>;
 
-  abstract confirm(orderUuid: string, input: ConfirmOrderInput, signal?: AbortSignal): Promise<OrderConfirmationEntity>;
+  abstract confirm(
+    externalUuid: string,
+    input: ConfirmOrderInput,
+    signal?: AbortSignal,
+  ): Promise<OrderConfirmationEntity>;
 
-  abstract pay(orderUuid: string, commandId: string, signal?: AbortSignal): Promise<OrderEntity>;
+  abstract pay(externalUuid: string, commandId: string, signal?: AbortSignal): Promise<OrderEntity>;
 
   abstract getLinked(input: OrderLinkInput, signal?: AbortSignal): Promise<OrderEntity>;
 

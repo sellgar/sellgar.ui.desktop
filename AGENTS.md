@@ -133,7 +133,7 @@
   менеджера, email — для ссылки и чека. Контакты остаются на backend и доступны сотрудникам; публичный
   OrderEntity и страница заказа не содержат телефон и email. Проверка принадлежности и привязка к User не добавлены.
 - `@module/commerce` содержит три framework-единицы: CartModule, CheckoutModule, OrderModule.
-  Route entries: `/cart`, `/checkout/[uuid]`, `/orders/[uuid]`. Proxy готовит сессию для всех них.
+  Route entries: `/cart`, `/checkout/[externalUuid]`, `/orders/[externalUuid]`. Proxy готовит сессию для всех них.
 - Cart widget остаётся единственным владельцем live Cart. Экран передаёт только выбранные
   целые строки с текущими количеством/версией; сервер создаёт сохранённый черновик.
 - Controllers владеют командами, стабильными commandId на повторе, navigation и обновлением
@@ -164,3 +164,8 @@
   Next не журналирует адреса заказов.
 - Телефон оформления — InputPhone2 из кита; его raw digits преобразуются в E.164
   при отправке, проверяются controller и backend. Контакты не сериализуются в OrderEntity.
+
+- Публичная OrderEntity идентифицируется `externalUuid` (`7K3M-9R2D`), внутреннего
+  UUID заказа в ней нет. Cart → Checkout → Order передают этот код, включая
+  `order-links` body; gateway DTO нормализуют регистр и добавляют дефис у восьми символов.
+  Старые UUID-маршруты тестового контура не поддерживаются.

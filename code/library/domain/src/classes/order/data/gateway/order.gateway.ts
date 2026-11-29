@@ -1,5 +1,5 @@
 import { type ClassConstructor, plainToInstance } from 'class-transformer';
-import { isUUID, validateOrReject } from 'class-validator';
+import { validateOrReject } from 'class-validator';
 
 import { Inject, Injectable, RequestExecutorInterface } from '@sellgar/app';
 
@@ -13,6 +13,7 @@ import { ConfirmOrderDto } from './dto/confirm-order.dto.ts';
 import { CreateDraftDto } from './dto/create-draft.dto.ts';
 import { OrderCommandDto } from './dto/order-command.dto.ts';
 import { OrderLinkDto } from './dto/order-link.dto.ts';
+import { OrderReferenceDto } from './dto/order-reference.dto.ts';
 import type { ConfirmOrderInput } from './input/confirm-order.input.ts';
 import type { CreateOrderDraftInput } from './input/create-order-draft.input.ts';
 import type { OrderLinkInput } from './input/order-link.input.ts';
@@ -32,24 +33,31 @@ export class OrderGateway implements OrderGatewayInterface {
     return this.entity(OrderEntity, await this.request('/v1/orders/drafts', body, signal));
   }
 
-  async get(orderUuid: string, signal?: AbortSignal): Promise<OrderEntity> {
-    this.checkUuid(orderUuid);
+  async get(externalUuid: string, signal?: AbortSignal): Promise<OrderEntity> {
+    const reference = await this.entity(OrderReferenceDto, { externalUuid });
 
-    return this.entity(OrderEntity, await this.request(`/v1/orders/${orderUuid}`, undefined, signal));
+    return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}`, undefined, signal));
   }
 
-  async confirm(orderUuid: string, input: ConfirmOrderInput, signal?: AbortSignal): Promise<OrderConfirmationEntity> {
-    this.checkUuid(orderUuid);
+  async confirm(
+    externalUuid: string,
+    input: ConfirmOrderInput,
+    signal?: AbortSignal,
+  ): Promise<OrderConfirmationEntity> {
+    const reference = await this.entity(OrderReferenceDto, { externalUuid });
     const body = await this.entity(ConfirmOrderDto, input);
 
-    return this.entity(OrderConfirmationEntity, await this.request(`/v1/orders/${orderUuid}/confirm`, body, signal));
+    return this.entity(
+      OrderConfirmationEntity,
+      await this.request(`/v1/orders/${reference.externalUuid}/confirm`, body, signal),
+    );
   }
 
-  async pay(orderUuid: string, commandId: string, signal?: AbortSignal): Promise<OrderEntity> {
-    this.checkUuid(orderUuid);
+  async pay(externalUuid: string, commandId: string, signal?: AbortSignal): Promise<OrderEntity> {
+    const reference = await this.entity(OrderReferenceDto, { externalUuid });
     const body = await this.entity(OrderCommandDto, { commandId });
 
-    return this.entity(OrderEntity, await this.request(`/v1/orders/${orderUuid}/pay`, body, signal));
+    return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}/pay`, body, signal));
   }
 
   async getLinked(input: OrderLinkInput, signal?: AbortSignal): Promise<OrderEntity> {
@@ -74,10 +82,6 @@ export class OrderGateway implements OrderGatewayInterface {
         signal: signal ? AbortSignal.any([signal, request.signal]) : request.signal,
       }),
     );
-  }
-
-  private checkUuid(value: string): void {
-    if (!isUUID(value)) throw new Error('Не задан идентификатор заказа');
   }
 
   private async entity<T extends object>(type: ClassConstructor<T>, value: unknown): Promise<T> {

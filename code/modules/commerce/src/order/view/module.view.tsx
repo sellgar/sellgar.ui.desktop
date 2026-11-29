@@ -45,7 +45,7 @@ export const ModuleView: React.FC = () => {
         <div className={s.layout}>
           <section className={s.panel}>
             <Typography size="caption-l" weight="regular">
-              <p className={s.secondary}>№ {order.uuid}</p>
+              <p className={s.secondary}>№ {order.externalUuid}</p>
             </Typography>
             <OrderItems order={order} />
           </section>
@@ -125,7 +125,7 @@ export const ModuleView: React.FC = () => {
               </Typography>
             ) : null}
             {order.status === 'draft' ? (
-              <Link className={s.link} href={`/checkout/${order.uuid}`}>
+              <Link className={s.link} href={`/checkout/${order.externalUuid}`}>
                 Продолжить оформление
               </Link>
             ) : null}
