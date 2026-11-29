@@ -2,13 +2,14 @@
 
 import React from 'react';
 
-import { Link, useApplicationState, useController, useModuleReady, useSubmit } from '@sellgar/app/next';
+import { Link, useApplicationState, useLoaderData, useModuleReady, useRevalidate, useSubmit } from '@sellgar/app/next';
 import { Button, Checkbox, Typography } from '@sellgar/kit';
 
 import { CartApplicationState } from '@widget/cart';
 
 import { formatMoney } from '../../presentation/format-money';
 import { CartControllerInterface } from '../classes/controller/cart/cart-controller.interface';
+import { CartSelectionControllerInterface } from '../classes/controller/selection/cart-selection-controller.interface';
 import s from './default.module.css';
 import { Item } from './item';
 
@@ -16,12 +17,11 @@ export const ModuleView: React.FC = () => {
   const state = useApplicationState(CartApplicationState);
   const ready = useModuleReady();
   const submit = useSubmit(CartControllerInterface);
-  const controller = useController(CartControllerInterface);
-  const [excluded, setExcluded] = React.useState<string[]>([]);
-  const cart = state.cart;
-  const selected = cart?.items.filter((item) => item.canCheckout && !excluded.includes(item.recordUuid)) ?? [];
-  const available = cart?.items.filter((item) => item.canCheckout) ?? [];
-  const selectedTotal = controller.getSelectionTotal(selected);
+  const selection = useLoaderData(CartSelectionControllerInterface);
+  const changeSelection = useSubmit(CartSelectionControllerInterface);
+  const revalidate = useRevalidate(CartSelectionControllerInterface);
+  const { cart, selectedRecordUuids, availableCount, total } = selection;
+  const locked = !ready || submit.inProcess || changeSelection.inProcess || revalidate.inProcess || state.busy;
 
   return (
     <div className={s.page}>
@@ -31,7 +31,7 @@ export const ModuleView: React.FC = () => {
       <Typography size="h4" weight="semi-bold">
         <h1>Корзина</h1>
       </Typography>
-      {state.failedToLoad ? (
+      {selection.failedToLoad ? (
         <Typography size="body-s" weight="regular">
           <p role="alert">Не удалось загрузить корзину. Обновите страницу.</p>
         </Typography>
@@ -54,10 +54,10 @@ export const ModuleView: React.FC = () => {
             <Checkbox
               size="sm"
               label="Выбрать доступные товары"
-              checked={selected.length === available.length && available.length > 0}
-              isIndeterminate={selected.length > 0 && selected.length < available.length}
-              disabled={submit.inProcess || available.length === 0}
-              onChange={(event) => setExcluded(event.target.checked ? [] : available.map((item) => item.recordUuid))}
+              checked={selectedRecordUuids.length === availableCount && availableCount > 0}
+              isIndeterminate={selectedRecordUuids.length > 0 && selectedRecordUuids.length < availableCount}
+              disabled={locked || availableCount === 0}
+              onChange={(event) => void changeSelection({ target: 'all', selected: event.target.checked })}
             />
             <ul className={s.items} aria-label="Товары в корзине">
               {cart.items.map((item) => (
@@ -65,12 +65,10 @@ export const ModuleView: React.FC = () => {
                   key={item.recordUuid}
                   item={item}
                   currencyCode={cart.currencyCode}
-                  checked={selected.some((entry) => entry.recordUuid === item.recordUuid)}
-                  locked={submit.inProcess}
-                  onSelect={(checked) =>
-                    setExcluded((current) =>
-                      checked ? current.filter((uuid) => uuid !== item.recordUuid) : [...current, item.recordUuid],
-                    )
+                  checked={selectedRecordUuids.includes(item.recordUuid)}
+                  locked={locked}
+                  onSelect={(selected) =>
+                    void changeSelection({ target: 'item', recordUuid: item.recordUuid, selected })
                   }
                 />
               ))}
@@ -81,23 +79,23 @@ export const ModuleView: React.FC = () => {
               <h2>К оформлению</h2>
             </Typography>
             <Typography size="body-s" weight="regular">
-              <p>Выбрано позиций: {selected.length}</p>
+              <p>Выбрано позиций: {selectedRecordUuids.length}</p>
             </Typography>
             <div className={s.total} aria-live="polite" aria-atomic={true} aria-busy={state.busy}>
               <Typography size="body-s" weight="regular">
                 <span>Итого</span>
               </Typography>
               <Typography size="h6" weight="semi-bold">
-                <span>{selectedTotal !== null ? formatMoney(selectedTotal, cart.currencyCode) : '—'}</span>
+                <span>{total !== null ? formatMoney(total, cart.currencyCode) : '—'}</span>
               </Typography>
             </div>
             <Button
               type="button"
               target="info"
               inProcess={submit.inProcess}
-              disabled={!ready || state.busy || selected.length === 0}
+              disabled={locked || selectedRecordUuids.length === 0}
               onClick={() => {
-                void submit({ recordUuids: selected.map((item) => item.recordUuid) }).catch(() => undefined);
+                void submit({ recordUuids: selectedRecordUuids }).catch(() => undefined);
               }}
             >
               Перейти к оформлению

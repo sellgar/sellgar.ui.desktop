@@ -4,8 +4,8 @@ import cn from 'classnames';
 import NextImage from 'next/image';
 import React from 'react';
 
-import { Animate } from '@sellgar/kit';
-import { ImageLineIcon, Loader4LineIcon } from '@sellgar/kit/icons';
+import { Spinner } from '@sellgar/kit';
+import { ImageLineIcon } from '@sellgar/kit/icons';
 
 import s from './default.module.css';
 
@@ -48,9 +48,7 @@ export const Image: React.FC<IProps> = (props) => {
       />
       {status === 'loading' && (
         <span className={s.loading} role="status" aria-label="Загрузка изображения">
-          <Animate.Spin>
-            <Loader4LineIcon />
-          </Animate.Spin>
+          <Spinner />
         </span>
       )}
       {status === 'error' && (

@@ -11,7 +11,9 @@ import { SessionContextInterface } from '@library/session';
 
 import { CartApplicationState } from '../cart.state';
 import { CartApplicationProvider } from '../cart-application.provider';
+import { CartCommandsFeature } from '../cart-commands.feature';
 import { CartWidgetServiceInterface } from '../cart-service.interface';
+import { CartQuantityControllerInterface } from '../classes/controller/quantity/cart-quantity-controller.interface';
 import { CartChangesHubInterface } from '../classes/hub/cart-changes/cart-changes-hub.interface';
 import { CartWidgetService } from '../classes/service/cart/cart.service';
 import { CartStore } from '../classes/store/cart/cart.store';
@@ -124,8 +126,13 @@ const setup = () => {
   @UseBindings(TestBindings)
   class TestApplication extends Application {
     protected configure(config: ApplicationConfiguratorInterface) {
+      config.features([CartCommandsFeature]);
       config.states([CartApplicationState]);
       config.providers([CartApplicationProvider]);
+    }
+
+    changeQuantity(recordUuid: string, quantity: number) {
+      return this.getFeaturesRuntime().action(CartQuantityControllerInterface, { recordUuid, quantity });
     }
   }
 
@@ -171,7 +178,7 @@ test('application preloads Cart once before ready, exposes shared state and comm
       quantities.push(secondConsumer.getSnapshot().cart?.items[0]?.quantity ?? 0);
     });
 
-    await firstConsumer.setQuantity(uuid, 1, new AbortController().signal);
+    await runtime.app.changeQuantity(uuid, 1);
     assert.equal(secondConsumer.getSnapshot().cart?.items[0]?.quantity, 1);
     assert.ok(quantities.includes(1));
     unsubscribe();

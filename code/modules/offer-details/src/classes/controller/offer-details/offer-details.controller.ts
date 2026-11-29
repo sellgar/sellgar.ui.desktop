@@ -22,18 +22,15 @@ export class OfferDetailsController implements OfferDetailsControllerInterface {
         offer: result.offer,
         siblingOffers: result.siblingOffers,
         categories: result.categories,
-        failedToLoad: false,
       });
     } catch (error) {
       if (args.signal?.aborted) throw error;
 
       if (isHttpException(error) && error.status === 404) {
-        return this.toResult({ offer: null, siblingOffers: [], categories: [], failedToLoad: false });
+        return this.toResult({ offer: null, siblingOffers: [], categories: [] });
       }
 
-      console.error('Unable to load storefront offer', error);
-
-      return this.toResult({ offer: null, siblingOffers: [], categories: [], failedToLoad: true });
+      throw error;
     }
   }
 

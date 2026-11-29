@@ -2,6 +2,7 @@ import 'reflect-metadata';
 
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
+
 import type { StoreServiceInterface } from '@library/domain';
 
 import {
@@ -31,12 +32,11 @@ test('catalog controller forwards its input to the service and serializes nested
   const result = await controller.loader({ signal: abort.signal, props: { searchParams: {} } });
 
   assert.equal(result.products[0].uuid, offerUuid);
-  assert.equal(result.failedToLoad, false);
   assert.equal(Object.getPrototypeOf(result.products[0]), Object.prototype);
   assert.equal(Object.getPrototypeOf(result.products[0].records[0].inventory), Object.prototype);
   assert.deepEqual(received, [undefined, undefined, abort.signal]);
 });
-test('catalog controller owns the UI failure state and propagates cancellation', async () => {
+test('catalog controller propagates loading failures and cancellation to the framework', async () => {
   const abort = new AbortController();
   const service: StoreServiceInterface = {
     getAll: async () => {
@@ -50,11 +50,8 @@ test('catalog controller owns the UI failure state and propagates cancellation',
   mock.method(console, 'error', () => {});
   const controller = new CatalogController(service);
 
-  assert.deepEqual(await controller.loader({ signal: abort.signal, props: { searchParams: {} } }), {
-    products: [],
-    failedToLoad: true,
-    brandFiltered: false,
-    categoryFiltered: false,
+  await assert.rejects(controller.loader({ signal: abort.signal, props: { searchParams: {} } }), {
+    message: 'unavailable',
   });
   abort.abort();
   mock.method(service, 'getAll', async () => {
@@ -85,7 +82,6 @@ test('catalog validates brand codes from the URL and forwards them without filte
 
     assert.deepEqual(received, [brandCode, undefined, signal]);
     assert.equal(result.brandFiltered, true);
-    assert.equal(result.failedToLoad, false);
   }
   for (const brandCode of ['', null, ['apple', ''], { code: 'apple' }]) {
     await assert.rejects(controller.loader({ signal, props: { searchParams: { brandCode } } }));
@@ -115,7 +111,6 @@ test('catalog validates category UUIDs and passes combined filters to the servic
     assert.deepEqual(received, ['nike', categoryUuid, signal]);
     assert.equal(result.categoryFiltered, true);
     assert.equal(result.brandFiltered, true);
-    assert.equal(result.failedToLoad, false);
   }
   const getAll = mock.method(service, 'getAll');
 

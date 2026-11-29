@@ -2,15 +2,15 @@
 
 import React from 'react';
 
-import { Link, useApplicationState, useReadyApplication } from '@sellgar/app/next';
-import { QuantityStepper } from '@sellgar/kit';
+import { Link, useApplicationState, useModuleReady, useSubmit } from '@sellgar/app/next';
+import { LinkTypography, QuantityStepper, Typography } from '@sellgar/kit';
 import { ImageLineIcon } from '@sellgar/kit/icons';
 
 import { Image } from '@library/design';
 import type { CartItemEntity } from '@library/domain';
 
 import { CartApplicationState } from '../../../../cart.state';
-import { CartWidgetServiceInterface } from '../../../../cart-service.interface';
+import { CartQuantityControllerInterface } from '../../../../classes/controller/quantity/cart-quantity-controller.interface';
 import { formatMoney } from '../../formatter/cart.formatter';
 import s from './default.module.css';
 
@@ -23,22 +23,20 @@ interface IProps {
 
 export const Item: React.FC<IProps> = (props) => {
   const state = useApplicationState(CartApplicationState);
-  const ready = useReadyApplication();
+  const ready = useModuleReady();
+  const submit = useSubmit(CartQuantityControllerInterface);
   const item = props.item;
   const name = item.productName ?? 'Товар';
   const parameters = [item.variantName, ...item.clarifications].filter(Boolean).join(' · ');
   const active = state.activeRecordUuid === item.recordUuid;
-  const loading = state.busy && active;
+  const loading = submit.inProcess && active;
   const canDecrease = item.quantity === 1 ? item.canRemove : item.canDecrease;
   const changeQuantity = (quantity: number) => {
-    if (state.busy) return;
+    if (!ready || submit.inProcess) return;
 
-    void ready()
-      .then((app) => app.getDependency(CartWidgetServiceInterface).setQuantity(item.recordUuid, quantity))
-      .then(() => {
-        if (quantity === 0) props.onRemoved();
-      })
-      .catch(() => undefined);
+    void submit({ recordUuid: item.recordUuid, quantity }).then((applied) => {
+      if (applied && quantity === 0) props.onRemoved();
+    });
   };
 
   return (
@@ -48,23 +46,37 @@ export const Item: React.FC<IProps> = (props) => {
       </div>
       <div className={s.details}>
         {item.canOpenProduct && item.offerUuid ? (
-          <Link className={s.name} title={name} href={`/offers/${item.offerUuid}`} onClick={props.onNavigate}>
-            {name}
-          </Link>
+          <LinkTypography>
+            <Typography size="caption-l" weight="medium">
+              <Link className={s.name} title={name} href={`/offers/${item.offerUuid}`} onClick={props.onNavigate}>
+                {name}
+              </Link>
+            </Typography>
+          </LinkTypography>
         ) : (
-          <span className={s.name} title={name}>
-            {name}
-          </span>
+          <Typography size="caption-l" weight="medium">
+            <span className={s.name} title={name}>
+              {name}
+            </span>
+          </Typography>
         )}
         {parameters ? (
-          <p className={s.caption} title={parameters}>
-            {parameters}
-          </p>
+          <Typography size="caption-l" weight="regular">
+            <p className={s.caption} title={parameters}>
+              {parameters}
+            </p>
+          </Typography>
         ) : null}
-        {item.message ? <p className={s.message}>{item.message}</p> : null}
+        {item.message ? (
+          <Typography size="caption-l" weight="regular">
+            <p className={s.message}>{item.message}</p>
+          </Typography>
+        ) : null}
       </div>
       <div className={s.purchase}>
-        <span className={s.amount}>{formatMoney(item.subtotal, props.currencyCode)}</span>
+        <Typography size="caption-l" weight="medium">
+          <span className={s.amount}>{formatMoney(item.subtotal, props.currencyCode)}</span>
+        </Typography>
         <div className={s.quantity}>
           <div
             className={s.counter}
@@ -74,7 +86,7 @@ export const Item: React.FC<IProps> = (props) => {
             aria-valuenow={item.quantity}
             aria-valuemin={0}
             aria-valuemax={Math.max(item.quantity, item.availableQuantity ?? item.quantity)}
-            aria-disabled={state.busy || (!canDecrease && !item.canIncrease)}
+            aria-disabled={!ready || submit.inProcess || (!canDecrease && !item.canIncrease)}
             aria-busy={loading}
             onKeyDown={(event) => {
               if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -90,8 +102,8 @@ export const Item: React.FC<IProps> = (props) => {
               outline={true}
               value={item.quantity}
               leftActionType={item.quantity === 1 ? 'delete' : 'subtract'}
-              leftActionDisabled={!canDecrease || (state.busy && !active)}
-              rightActionDisabled={!item.canIncrease || (state.busy && !active)}
+              leftActionDisabled={!ready || !canDecrease || (submit.inProcess && !active)}
+              rightActionDisabled={!ready || !item.canIncrease || (submit.inProcess && !active)}
               loadingAction={loading ? (state.pendingAction === 'decrease' ? 'left' : 'right') : undefined}
               onLeftActionClick={() => {
                 if (canDecrease) changeQuantity(item.quantity - 1);
@@ -101,9 +113,11 @@ export const Item: React.FC<IProps> = (props) => {
               }}
             />
           </div>
-          <span className={s['unit-price']}>
-            × {item.price ? formatMoney(item.price.value, item.price.currencyCode) : 'цена уточняется'}
-          </span>
+          <Typography size="caption-m" weight="regular">
+            <span className={s['unit-price']}>
+              × {item.price ? formatMoney(item.price.value, item.price.currencyCode) : 'цена уточняется'}
+            </span>
+          </Typography>
         </div>
       </div>
     </li>

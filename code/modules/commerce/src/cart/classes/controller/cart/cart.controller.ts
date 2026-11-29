@@ -1,6 +1,6 @@
 import { Controller, Inject, NotificationServiceInterface } from '@sellgar/app';
 
-import { type CartItemEntity, type CreateOrderDraftInput, OrderServiceInterface } from '@library/domain';
+import { type CreateOrderDraftInput, OrderServiceInterface } from '@library/domain';
 import { CartWidgetServiceInterface } from '@widget/cart';
 
 import { CommerceNavigationInterface } from '../../../../infrastructure/commerce-navigation.interface';
@@ -19,19 +19,6 @@ export class CartController implements CartControllerInterface {
     @Inject(CommerceNavigationInterface) private readonly navigation: CommerceNavigationInterface,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
   ) {}
-
-  getSelectionTotal(items: readonly CartItemEntity[]): string | null {
-    let total = BigInt(0);
-    const centsPerUnit = BigInt(100);
-
-    for (const item of items) {
-      if (item.subtotal === null) return null;
-
-      total += BigInt(item.subtotal.replace('.', ''));
-    }
-
-    return `${total / centsPerUnit}.${String(total % centsPerUnit).padStart(2, '0')}`;
-  }
 
   async action(args: Parameters<CartControllerInterface['action']>[0]): Promise<void> {
     let destination: string;

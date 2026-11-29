@@ -12,7 +12,7 @@ import {
 } from '@sellgar/app/next';
 
 import { PageLoader } from '@library/design';
-import { CartApplicationProvider, CartApplicationState, CartBindings } from '@widget/cart';
+import { CartApplicationProvider, CartApplicationState, CartBindings, CartCommandsFeature } from '@widget/cart';
 
 import { DesktopBindings } from './bindings/desktop.bindings';
 import { StorefrontConfigState } from './config/storefront-config.state';
@@ -32,6 +32,7 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
   class DesktopApplication extends Application {
     protected configure(app: ApplicationConfiguratorInterface) {
       app.features([
+        CartCommandsFeature,
         UserRequestFeature.configure({
           presentation: UserRequestPresentation.define((registry) => {
             registry.confirm(OrderConfirmationView);

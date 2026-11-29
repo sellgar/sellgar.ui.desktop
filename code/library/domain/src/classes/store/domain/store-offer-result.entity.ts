@@ -1,5 +1,6 @@
 import { Expose, Type } from 'class-transformer';
 import { IsArray, IsDefined, ValidateNested } from 'class-validator';
+
 import { EntityCollection } from '@sellgar/app';
 
 import { MetaEntity } from '../../meta/index.ts';

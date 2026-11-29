@@ -2,7 +2,9 @@ import 'reflect-metadata';
 
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
+
 import { instanceToPlain } from 'class-transformer';
+
 import {
   type RequestExecutionOptions,
   RequestExecutorInterface,
@@ -229,12 +231,15 @@ test('SSR requests use the internal gateway while image URLs use the public gate
 
 test('catalog carries the opaque continuation and rejects invalid page size before HTTP', async () => {
   let requested: URL | undefined;
+
   mock.method(globalThis, 'fetch', async (url) => {
     requested = new URL(String(url));
+
     return Response.json({ items: [], meta: { limit: 2, nextToken: 'next.cursor' } });
   });
   const { gateway } = createGateway();
   const page = await gateway.getAll(undefined, undefined, undefined, 2, 'previous.cursor');
+
   assert.equal(requested!.searchParams.get('limit'), '2');
   assert.equal(requested!.searchParams.get('nextToken'), 'previous.cursor');
   assert.equal(page.meta.nextToken, 'next.cursor');

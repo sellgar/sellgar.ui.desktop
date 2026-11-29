@@ -1,5 +1,5 @@
 import { Expose, Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsDefined, ValidateIf, ValidateNested } from 'class-validator';
+import { IsArray, IsDefined, ValidateIf, ValidateNested } from 'class-validator';
 
 import { CategoryPathEntity, StoreOfferEntity } from '@library/domain';
 
@@ -22,8 +22,4 @@ export class OfferDetailsResultEntity {
   @ValidateNested({ each: true })
   @Type(() => StoreOfferEntity)
   siblingOffers: StoreOfferEntity[];
-
-  @Expose()
-  @IsBoolean()
-  failedToLoad: boolean;
 }

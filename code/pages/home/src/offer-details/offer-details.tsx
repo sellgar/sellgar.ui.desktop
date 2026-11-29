@@ -19,28 +19,23 @@ interface IProps {
   offer?: StoreOfferEntity | null;
   siblingOffers: StoreOfferEntity[];
   categories: CategoryPathEntity[];
-  failedToLoad?: boolean;
   purchase: React.ReactNode;
 }
 
 export const OfferDetailsComponent: React.FC<IProps> = (props) => {
   const [expandedDescriptionUuid, setExpandedDescriptionUuid] = React.useState<string | null>(null);
 
-  if (props.failedToLoad || !props.offer) {
+  if (!props.offer) {
     return (
       <div className={s.page}>
         <Categories paths={[]} name="Предложение недоступно" />
         <Card>
           <div className={s.status}>
             <Typography size="h6" weight="semi-bold">
-              <h1>{props.failedToLoad ? 'Не удалось загрузить предложение' : 'Предложение не найдено'}</h1>
+              <h1>Предложение не найдено</h1>
             </Typography>
             <Typography size="body-s" weight="regular">
-              <p>
-                {props.failedToLoad
-                  ? 'Попробуйте обновить страницу позже'
-                  : 'На витрине нет такого активного предложения'}
-              </p>
+              <p>На витрине нет такого активного предложения</p>
             </Typography>
           </div>
         </Card>

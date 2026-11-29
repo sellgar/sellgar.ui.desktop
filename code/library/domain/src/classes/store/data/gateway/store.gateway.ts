@@ -1,14 +1,16 @@
 import { type ClassConstructor, plainToInstance } from 'class-transformer';
 import { validateOrReject } from 'class-validator';
+
 import { Inject, Injectable, RequestExecutorInterface } from '@sellgar/app';
+
 import { resolveGatewayUrl } from '@library/domain/gateway-url';
 
-import { StoreQueryDto } from './dto/store-query.dto.ts';
 import { ConfigInterface } from '../../../../infrastructure/config/config.interface.ts';
 import { HttpClientInterface } from '../../../../infrastructure/http-client/http-client.interface.ts';
 import { StoreOfferEntity } from '../../domain/store-offer.entity.ts';
 import { StoreOfferDetailsEntity } from '../../domain/store-offer-details.entity.ts';
 import { StoreOfferResultEntity } from '../../domain/store-offer-result.entity.ts';
+import { StoreQueryDto } from './dto/store-query.dto.ts';
 import { StoreOfferMapper } from './mapper/store-offer.mapper.ts';
 import { StoreGatewayInterface } from './store-gateway.interface.ts';
 
@@ -28,6 +30,7 @@ export class StoreGateway implements StoreGatewayInterface {
     nextToken?: string,
   ): Promise<StoreOfferResultEntity> {
     const dto = plainToInstance(StoreQueryDto, { brandCode, categoryUuid, limit, nextToken });
+
     await validateOrReject(dto);
     const url = resolveGatewayUrl('/v1/products', this.config.getGatewayUrl());
 
@@ -42,6 +45,7 @@ export class StoreGateway implements StoreGatewayInterface {
     }
 
     if (dto.limit !== undefined) url.searchParams.set('limit', String(dto.limit));
+
     if (dto.nextToken !== undefined) url.searchParams.set('nextToken', dto.nextToken);
 
     const result = await this.requestExecutor.run({ scope: 'store-offers:list' }, (request) =>

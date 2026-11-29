@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { IsInt, IsString, Min, Max, MinLength, ValidateIf } from 'class-validator';
+import { IsInt, IsString, Max, Min, MinLength, ValidateIf } from 'class-validator';
 
 export class MetaEntity {
   @Expose()

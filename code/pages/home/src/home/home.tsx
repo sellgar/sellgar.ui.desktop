@@ -13,7 +13,6 @@ import s from './default.module.css';
 
 interface IProps {
   products: StoreOfferEntity[];
-  failedToLoad?: boolean;
   brandFiltered?: boolean;
   categoryFiltered?: boolean;
 }
@@ -50,21 +49,13 @@ export const HomeComponent: React.FC<IProps> = (props) => {
         </div>
         <Badge label={props.products.length} color="gray" />
       </section>
-      {props.failedToLoad || props.products.length === 0 ? (
+      {props.products.length === 0 ? (
         <section className={s.status}>
           <Typography size="h6" weight="semi-bold">
-            <h2>
-              {props.failedToLoad ? 'Не удалось загрузить товары' : filtered ? 'Товары не найдены' : 'Товаров пока нет'}
-            </h2>
+            <h2>{filtered ? 'Товары не найдены' : 'Товаров пока нет'}</h2>
           </Typography>
           <Typography size="body-s" weight="regular">
-            <p>
-              {props.failedToLoad
-                ? 'Попробуйте обновить страницу позже'
-                : filtered
-                  ? 'По выбранным условиям пока нет доступных товаров'
-                  : 'На витрине нет активных позиций'}
-            </p>
+            <p>{filtered ? 'По выбранным условиям пока нет доступных товаров' : 'На витрине нет активных позиций'}</p>
           </Typography>
         </section>
       ) : (

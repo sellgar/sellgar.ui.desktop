@@ -34,18 +34,6 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  color: var(--text-base-primary);
-  font-size: var(--typography-size-caption-l);
-  line-height: var(--typography-line-height-caption-l);
-  font-weight: var(--typography-weight-medium);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--text-accent-blue);
-    text-decoration: underline;
-    text-underline-offset: var(--numbers-3);
-  }
-
   &:focus-visible {
     outline: var(--numbers-2) solid var(--border-base-info);
     outline-offset: var(--numbers-2);
@@ -56,8 +44,6 @@
 .caption,
 .message {
   margin: 0;
-  font-size: var(--typography-size-caption-l);
-  line-height: var(--typography-line-height-caption-l);
   color: var(--text-base-secondary);
 }
 
@@ -77,9 +63,6 @@
 }
 
 .amount {
-  font-size: var(--typography-size-caption-l);
-  line-height: var(--typography-line-height-caption-l);
-  font-weight: var(--typography-weight-medium);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -101,8 +84,6 @@
 }
 
 .unit-price {
-  font-size: var(--typography-size-caption-m);
-  line-height: var(--typography-line-height-caption-m);
   color: var(--text-base-secondary);
   white-space: nowrap;
 }

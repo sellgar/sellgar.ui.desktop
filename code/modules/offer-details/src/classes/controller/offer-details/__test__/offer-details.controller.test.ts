@@ -38,11 +38,10 @@ test('offer-details controller forwards its input to the service and serializes 
   assert.equal(result.siblingOffers.length, 1);
   assert.deepEqual(result.categories, categories);
   assert.equal(Object.getPrototypeOf(result.categories[0]), Object.prototype);
-  assert.equal(result.failedToLoad, false);
   assert.equal(Object.getPrototypeOf(result.offer), Object.prototype);
   assert.deepEqual(received, [offerUuid, abort.signal]);
 });
-test('offer-details controller owns the UI failure state and propagates cancellation', async () => {
+test('offer-details controller propagates loading failures and cancellation to the framework', async () => {
   const abort = new AbortController();
   const service: StoreServiceInterface = {
     getAll: async () => {
@@ -56,11 +55,8 @@ test('offer-details controller owns the UI failure state and propagates cancella
   mock.method(console, 'error', () => {});
   const controller = new OfferDetailsController(service);
 
-  assert.deepEqual(await controller.loader({ signal: abort.signal, params: { uuid: offerUuid } }), {
-    offer: null,
-    siblingOffers: [],
-    categories: [],
-    failedToLoad: true,
+  await assert.rejects(controller.loader({ signal: abort.signal, params: { uuid: offerUuid } }), {
+    message: 'unavailable',
   });
   abort.abort();
   mock.method(service, 'findOfferByUuid', async () => {
@@ -82,5 +78,5 @@ test('only the offer controller maps HTTP 404 into the missing-offer state', asy
     params: { uuid: offerUuid },
   });
 
-  assert.deepEqual(result, { offer: null, siblingOffers: [], categories: [], failedToLoad: false });
+  assert.deepEqual(result, { offer: null, siblingOffers: [], categories: [] });
 });

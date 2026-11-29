@@ -57,26 +57,6 @@ test('checkout selects whole current rows only; request retry preserves command 
   assert.equal(second.quantity, 3);
 });
 
-test('selection total sums server line subtotals without multiplying their quantities again', () => {
-  const controller = new CartController(carts([]), orders(), navigation(), notifications);
-  const first = Object.assign(item(uuid, 3), { subtotal: '30.30' });
-  const second = Object.assign(item(other, 2), { subtotal: '0.70' });
-
-  assert.equal(controller.getSelectionTotal([first, second]), '31.00');
-  assert.equal(controller.getSelectionTotal([second]), '0.70');
-  assert.equal(controller.getSelectionTotal([]), '0.00');
-  assert.equal(controller.getSelectionTotal([Object.assign(first, { subtotal: '40.40', quantity: 4 })]), '40.40');
-});
-
-test('selection total preserves exact large amounts and does not treat an unknown subtotal as zero', () => {
-  const controller = new CartController(carts([]), orders(), navigation(), notifications);
-  const first = Object.assign(item(uuid), { subtotal: '123456789012345.67' });
-  const second = Object.assign(item(other), { subtotal: '0.33' });
-
-  assert.equal(controller.getSelectionTotal([first, second]), '123456789012346.00');
-  assert.equal(controller.getSelectionTotal([first, Object.assign(second, { subtotal: null })]), null);
-});
-
 test('empty, missing, unavailable rows and a busy cart cannot create a draft', async () => {
   const service = orders();
   let called = false;

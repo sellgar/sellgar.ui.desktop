@@ -26,9 +26,15 @@ export const Content: React.FC<IProps> = (props) => {
       <div className={s.header}>
         <div className={s.heading}>
           <div className={s['title-row']}>
-            <h2 className={s.title}>Корзина</h2>
+            <Typography size="body-l" weight="semi-bold">
+              <h2 className={s.title}>Корзина</h2>
+            </Typography>
           </div>
-          {cart ? <p className={s.shop}>{cart.shop.name}</p> : null}
+          {cart ? (
+            <Typography size="caption-l" weight="regular">
+              <p className={s.shop}>{cart.shop.name}</p>
+            </Typography>
+          ) : null}
         </div>
         <Button.Icon
           ref={closeRef}
@@ -40,20 +46,32 @@ export const Content: React.FC<IProps> = (props) => {
         />
       </div>
       {state.failedToLoad ? (
-        <p className={s.message} role="alert">
-          Не удалось загрузить корзину. Обновите страницу и попробуйте снова.
-        </p>
+        <Typography size="caption-l" weight="regular">
+          <p className={s.message} role="alert">
+            Не удалось загрузить корзину. Обновите страницу и попробуйте снова.
+          </p>
+        </Typography>
       ) : !cart ? (
-        <p className={s.message} role="status">
-          Обновляем корзину…
-        </p>
+        <Typography size="caption-l" weight="regular">
+          <p className={s.message} role="status">
+            Обновляем корзину…
+          </p>
+        </Typography>
       ) : cart.items.length === 0 ? (
         <div className={s.empty}>
-          <p className={s['empty-title']}>В корзине пока пусто</p>
-          <p className={s.message}>Добавьте товары из каталога — они появятся здесь.</p>
-          <Link className={s.link} href="/" onClick={props.onClose}>
-            Перейти в каталог
-          </Link>
+          <Typography size="caption-l" weight="medium">
+            <p className={s['empty-title']}>В корзине пока пусто</p>
+          </Typography>
+          <Typography size="caption-l" weight="regular">
+            <p className={s.message}>Добавьте товары из каталога — они появятся здесь.</p>
+          </Typography>
+          <LinkTypography>
+            <Typography size="caption-l" weight="regular">
+              <Link className={s.link} href="/" onClick={props.onClose}>
+                Перейти в каталог
+              </Link>
+            </Typography>
+          </LinkTypography>
         </div>
       ) : (
         <div className={s.contents}>
@@ -72,8 +90,12 @@ export const Content: React.FC<IProps> = (props) => {
           </Scrollbar>
           <div className={s.footer}>
             <div className={s.total}>
-              <span>Итого за товары</span>
-              <strong className={s.amount}>{formatMoney(cart.itemsTotal, cart.currencyCode)}</strong>
+              <Typography size="body-s" weight="regular">
+                <span>Итого за товары</span>
+              </Typography>
+              <Typography size="body-s" weight="semi-bold">
+                <strong className={s.amount}>{formatMoney(cart.itemsTotal, cart.currencyCode)}</strong>
+              </Typography>
             </div>
             <LinkTypography>
               <Link className={s.checkout} href="/cart" onClick={props.onClose}>
