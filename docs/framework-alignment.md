@@ -40,6 +40,10 @@
 - Selecting a row again leaves fixture HTTP-read and mutation counters unchanged (reads 4→4, mutations 2→2); the loader uses the prepared Cart snapshot.
 - Verification: lint, TypeScript and production build pass; the storefront business suite passes (23 test files). Framework and Kit remain clean on development.
 
-## Deferred framework work
+## Approved Next navigation follow-up
 
-The user explicitly deferred all framework changes. Application-owned CommerceNavigation remains unchanged until the Next adapter has an agreed navigation API. Also, the current Next adapter sends SSR loader failures to Next's error boundary rather than rendering Module.metadata.exception. The loaders now expose errors to the existing runtime; rendering the declared module exception requires a separate framework change. No promise of complete framework alignment is made while these gaps remain.
+The user subsequently approved the adapter-only navigation API. Cart and Checkout now inject `NextNavigateServiceInterface` from `@sellgar/app/next`; the application-owned CommerceNavigation host, port and driver are removed. Framework Link and controller commands share the Next application activity and public Next router driver. No core source or lifecycle contract changes.
+
+The Next adapter's documented error contract remains native Next error boundaries. Ineffective React declaration `exception` / `fallback` settings were removed from Desktop page modules; common transition fallback remains application-owned. No hydration reload, timer or alternate exception renderer was introduced.
+
+Browser verification uses an isolated memory-only fixture, without VM, real orders or provider calls: controller Cart → Checkout → Order, Link, Back/Forward and server loader error. A cached-page history regression is covered by the navigation runtime tests.

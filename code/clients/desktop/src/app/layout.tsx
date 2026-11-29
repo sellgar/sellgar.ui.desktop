@@ -8,8 +8,6 @@ import React from 'react';
 
 import { withLayout } from '@sellgar/app/next';
 
-import { CommerceNavigationHost } from '../application/navigation/commerce-navigation-host';
-
 export const metadata: Metadata = { title: 'Sellgar', description: 'Интернет магазин' };
 
 const StorefrontLayout = withLayout(() => import('@layout/root'));
@@ -18,9 +16,7 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
   return (
     <html lang="ru" data-theme="light">
       <body>
-        <StorefrontLayout>
-          <CommerceNavigationHost>{children}</CommerceNavigationHost>
-        </StorefrontLayout>
+        <StorefrontLayout>{children}</StorefrontLayout>
       </body>
     </html>
   );

@@ -1,10 +1,10 @@
 import { isEmail, isPhoneNumber } from 'class-validator';
 
 import { Controller, Inject, NotificationServiceInterface } from '@sellgar/app';
+import { NextNavigateServiceInterface } from '@sellgar/app/next';
 
 import { type OrderEntity, OrderServiceInterface } from '@library/domain';
 
-import { CommerceNavigationInterface } from '../../../../infrastructure/commerce-navigation.interface';
 import { CheckoutControllerInterface } from './checkout-controller.interface';
 
 @Controller()
@@ -17,7 +17,7 @@ export class CheckoutController implements CheckoutControllerInterface {
 
   constructor(
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
-    @Inject(CommerceNavigationInterface) private readonly navigation: CommerceNavigationInterface,
+    @Inject(NextNavigateServiceInterface) private readonly navigation: NextNavigateServiceInterface,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
   ) {}
 

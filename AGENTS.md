@@ -157,11 +157,10 @@
   Периодического HTTP-опроса заказа нет; OrderObservationProvider удалён.
   Сокет заказов для клиента в этой задаче не подключён.
 
-- Переходы после commerce actions принадлежат CommerceNavigationInterface приложения.
-  Host реализует его штатным Next useRouter в React transition после успешной команды;
-  window.location и новые публичные API framework не используются. Promise перехода
-  завершается после подготовки Next destination; кнопка сохраняет
-  processing до смены страницы. UI не дублирует успешные последствия action.
+- Переходы после commerce actions выполняет NextNavigateServiceInterface из
+  @sellgar/app/next. Сервис автоматически зарегистрирован адаптером и использует
+  общий с Link индикатор/готовность модуля. CommerceNavigationHost и приложение
+  BrowserCommerceNavigation удалены. UI не дублирует успешные последствия action.
 - OrderModule использует стандартный SSR snapshot без дополнительных hydration modes.
   Query валидируется loader/action; начальный запрос при гидратации не повторяется.
   Referrer-Policy=no-referrer и private/no-store;
@@ -188,5 +187,5 @@
 
 - Мини-корзина использует Typography и LinkTypography кита; CSS отвечает за композицию, цвета состояний и размеры областей, не дублирует размер/начертание шрифта. Контролы: Kit Button/Checkbox/QuantityStepper/Popover/InputPhone2/Modal/Notification. ProductCard и Next Image в library/design — композиция и технический адаптер, не копии primitives кита. Обёртки spinbutton сохраняют клавиатурный доступ QuantityStepper, чей текущий Kit API его не предоставляет.
 
-- Публичный API навигации Next и отображение module.exception при SSR-ошибке — отложенные задачи фреймворка. Пользователь 2026-11-29 потребовал пока не менять framework. CommerceNavigation не считать окончательным единым механизмом. Подробности и проверки текущего этапа: docs/framework-alignment.md.
+- Пользователь 2026-11-29 разрешил доработку Next-адаптера, запретив изменения core. Навигация переведена на NextNavigateServiceInterface. Ошибки loader/активации остаются в штатных Next error boundaries; metadata Module.exception/fallback в этом адаптере не используются. Подробности: docs/framework-alignment.md и framework docs/next-navigation.md.
 - В SSR view читают подготовленные loader data. Методы controller через useController во время render не вызывать: Next ClientModule до активации их не исполняет. В Cart отдельный CartSelectionController владеет выбором: loader возвращает корзину, выбранные UUID и сумму серверных subtotal; action меняет выбор и ревалидирует этот loader. CartSelectionProvider в lifecycle модуля ревалидирует его при обновлении общего Cart snapshot, без повторного HTTP GET; подписка снимается при выходе. Финансовые итоги заказа остаются на backend.

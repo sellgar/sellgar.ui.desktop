@@ -1,9 +1,9 @@
 import { Controller, Inject, NotificationServiceInterface } from '@sellgar/app';
+import { NextNavigateServiceInterface } from '@sellgar/app/next';
 
 import { type CreateOrderDraftInput, OrderServiceInterface } from '@library/domain';
 import { CartWidgetServiceInterface } from '@widget/cart';
 
-import { CommerceNavigationInterface } from '../../../../infrastructure/commerce-navigation.interface';
 import { CartControllerInterface } from './cart-controller.interface';
 import { CartSelectionError } from './error/cart-selection.error';
 
@@ -16,7 +16,7 @@ export class CartController implements CartControllerInterface {
   constructor(
     @Inject(CartWidgetServiceInterface) private readonly carts: CartWidgetServiceInterface,
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
-    @Inject(CommerceNavigationInterface) private readonly navigation: CommerceNavigationInterface,
+    @Inject(NextNavigateServiceInterface) private readonly navigation: NextNavigateServiceInterface,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
   ) {}
 

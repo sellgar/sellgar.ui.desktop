@@ -7,8 +7,7 @@
     ".": "./src/index.ts",
     "./cart": "./src/cart/index.ts",
     "./checkout": "./src/checkout/index.ts",
-    "./order": "./src/order/index.ts",
-    "./navigation": "./src/infrastructure/commerce-navigation.interface.ts"
+    "./order": "./src/order/index.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "6.0.0",

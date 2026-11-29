@@ -3,12 +3,10 @@ import type { ApplicationFactoryContext } from '@sellgar/app/next';
 
 import { DomainBinding } from '@library/domain';
 import { SessionContextInterface } from '@library/session';
-import { CommerceNavigationInterface } from '@module/commerce/navigation';
 
 import { readStorefrontConfig } from '../config/storefront-config';
 import { StorefrontConfigState } from '../config/storefront-config.state';
 import { BrowserDeviceService } from '../device/browser-device.service';
-import { BrowserCommerceNavigation } from '../navigation/browser-commerce-navigation';
 import { SessionService } from '../session/session.service';
 import { SessionState } from '../session/session.state';
 
@@ -16,10 +14,6 @@ export class DesktopBindings implements BindingModuleInterface {
   constructor(private readonly context?: ApplicationFactoryContext) {}
 
   register(registry: BindingRegistryInterface): void {
-    const navigation = new BrowserCommerceNavigation();
-
-    registry.bind(BrowserCommerceNavigation).toConstantValue(navigation);
-    registry.bind(CommerceNavigationInterface).toConstantValue(navigation);
     const config = this.context?.snapshot
       ? StorefrontConfigState.deserialize(this.context.snapshot[StorefrontConfigState.key])
       : readStorefrontConfig();
