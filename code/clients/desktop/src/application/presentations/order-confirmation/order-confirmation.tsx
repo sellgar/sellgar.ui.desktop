@@ -2,7 +2,7 @@
 
 import React from 'react';
 
-import type { UserRequestConfirmViewProps } from '@sellgar/app/react';
+import type { UserRequestConfirmViewProps } from '@sellgar/app/next';
 import { Button, Modal, Typography } from '@sellgar/kit';
 
 import s from './default.module.css';

@@ -138,7 +138,25 @@ framework для этого не требуются.
 Проверка этого изменения: typecheck и 20 storefront business test files прошли;
 изолированный HTTP/RMQ/PostgreSQL smoke проверил изменение резерва, отказ при
 нехватке, конфликт версии при оплате, оплату нового итога и последующую выдачу.
-Production build скомпилирован и прошёл TypeScript, но остановился при сборе
-данных `/_not-found`: `React.createContext is not a function` в framework
-`shared/application/feature/application-features-host/application-features-host.tsx`.
-Framework не изменялся. Просмотр UI не выполнен: локальная админка недоступна.
+Просмотр UI на этом этапе не выполнен: локальная админка недоступна.
+
+## Исправление production-сборки подтверждения отмены
+
+При подключении подтверждения отмены в `1c2fc3e` общая фабрика приложения
+получила runtime-импорт `UserRequestFeature` из `@sellgar/app/react`. Он включал
+React application runtime в серверный граф Next; production build падал при
+подготовке `/_not-found` на `React.createContext` в `application-features-host`.
+
+Фабрика и тип presentation теперь используют `@sellgar/app/next`. Next-фасады
+экспортируют существующие UserRequestFeature/Presentation, а UserRequestLayer
+объявляет клиентскую границу по образцу NotificationLayer. Lifecycle, загрузка
+модулей и бизнес-логика отмены не менялись.
+
+Production build проходит со всеми маршрутами. Проверки Next/core TypeScript,
+12 Next test files и 20 storefront business test files прошли. Полный framework
+typecheck в Desktop checkout ограничен отсутствующими optional React Native
+зависимостями; Native-код этой правкой не затрагивается.
+Собранный standalone проверен с временным локальным gateway: `/healthz` и
+`/orders/7K3M-9R2D` возвращают 200; реальный SSR готовит сессию, Cart и features
+и отображает отсутствие тестового заказа без ошибки Context. Временные процессы
+остановлены, реальные заказы и VM в этой проверке не использовались.

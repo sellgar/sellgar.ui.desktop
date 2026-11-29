@@ -7,8 +7,9 @@ import {
   type ApplicationFactoryContext,
   NotificationFeature,
   NotificationPresentation,
+  UserRequestFeature,
+  UserRequestPresentation,
 } from '@sellgar/app/next';
-import { UserRequestFeature, UserRequestPresentation } from '@sellgar/app/react';
 
 import { PageLoader } from '@library/design';
 import { CartApplicationProvider, CartApplicationState, CartBindings } from '@widget/cart';

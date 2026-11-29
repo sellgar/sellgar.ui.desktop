@@ -9,6 +9,10 @@
 - HTTP-контракт витрины принадлежит client gateway (4030): `/v1/products`, `/v1/offers/:uuid`.
 - Runtime — nested submodule `library/sellgar.app.ui`, UI kit — `library/sellgar.kit.ui`.
 - `clients/desktop/src/application` владеет bootstrap и URL/config bindings; `withApp()` подключает Next-адаптер.
+- Общая фабрика приложения импортирует `NotificationFeature` и `UserRequestFeature`
+  вместе с presentation declarations только из `@sellgar/app/next`. Runtime-импорт
+  `@sellgar/app/react` в серверном графе фабрики запрещён: он включает браузерный
+  application runtime. Клиентская граница принадлежит presentation layer фичи.
 - Маршруты Next вызывают `withModule()` для `modules/catalog` и `modules/offer-details`; `layouts/root` подключён через `withLayout()`.
 - Общий fallback задаётся через `app.components({ fallback: React.createElement(PageLoader) })`. Серверный `withModule()` ожидает данные и возвращает готовую страницу без дополнительной Suspense-границы; `app/loading.tsx` не используется. Индикатор относится только к браузерному NavigationActivity: `Link` из @sellgar/app/next использует публичный onNavigate next/link, Back/Forward отслеживаются через popstate, ModuleHost завершает ожидание при активации страницы. Layout сохраняется, старый модуль скрывается без размонтирования. Все ссылки витрины используют Link адаптера; прямой next/link и программные next/navigation не передают этот UI-сигнал. HTTP-заголовки и таймеры не используются.
 - Корневой layout владеет Scrollbar из кита на высоту viewport. Документ не прокручивается; внутренние списки, включая мини-корзину, используют свои Scrollbar по необходимости.
