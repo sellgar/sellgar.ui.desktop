@@ -1,3 +1,4 @@
+import type { CancelOrderInput } from '../data/gateway/input/cancel-order.input.ts';
 import type { ConfirmOrderInput } from '../data/gateway/input/confirm-order.input.ts';
 import type { CreateOrderDraftInput } from '../data/gateway/input/create-order-draft.input.ts';
 import type { OrderLinkInput } from '../data/gateway/input/order-link.input.ts';
@@ -16,6 +17,10 @@ export abstract class OrderServiceInterface {
   ): Promise<OrderConfirmationEntity>;
 
   abstract pay(externalUuid: string, commandId: string, signal?: AbortSignal): Promise<OrderEntity>;
+
+  abstract cancel(externalUuid: string, input: CancelOrderInput, signal?: AbortSignal): Promise<OrderEntity>;
+
+  abstract cancelLinked(link: OrderLinkInput, input: CancelOrderInput, signal?: AbortSignal): Promise<OrderEntity>;
 
   abstract getLinked(input: OrderLinkInput, signal?: AbortSignal): Promise<OrderEntity>;
 

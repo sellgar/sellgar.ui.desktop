@@ -9,6 +9,7 @@ import { Button, Typography } from '@sellgar/kit';
 import { formatMoney } from '../../presentation/format-money';
 import { OrderItems } from '../../presentation/order-items';
 import { orderStatus } from '../../presentation/order-status';
+import { OrderCancellationControllerInterface } from '../classes/controller/cancellation/order-cancellation-controller.interface';
 import { OrderControllerInterface } from '../classes/controller/order/order-controller.interface';
 import s from './default.module.css';
 import { OrderFinances } from './order-finances';
@@ -16,6 +17,7 @@ import { OrderFinances } from './order-finances';
 export const ModuleView: React.FC = () => {
   const { order, hasPersonalLink } = useLoaderData(OrderControllerInterface);
   const submit = useSubmit(OrderControllerInterface);
+  const cancel = useSubmit(OrderCancellationControllerInterface);
   const summaryClassName = cn(s.panel, s.summary);
   const hasFinances =
     order !== null &&
@@ -90,12 +92,24 @@ export const ModuleView: React.FC = () => {
                   type="button"
                   target="info"
                   inProcess={submit.inProcess}
-                  disabled={order.management.inProcess}
+                  disabled={order.management.inProcess || cancel.inProcess}
                   onClick={() => {
                     void submit().catch(() => undefined);
                   }}
                 >
                   Начать тестовую оплату
+                </Button>
+                <Button
+                  type="button"
+                  style="secondary"
+                  target="destructive"
+                  inProcess={cancel.inProcess}
+                  disabled={order.management.inProcess || submit.inProcess}
+                  onClick={() => {
+                    void cancel(order.version).catch(() => undefined);
+                  }}
+                >
+                  Отменить заказ
                 </Button>
               </>
             ) : null}
@@ -117,6 +131,11 @@ export const ModuleView: React.FC = () => {
                 <p>
                   Товары не удалось зарезервировать. Они остались в корзине — проверьте доступность и попробуйте снова.
                 </p>
+              </Typography>
+            ) : null}
+            {order.status === 'cancelled' ? (
+              <Typography size="caption-l">
+                <p className={s.secondary}>Заказ отменён. Резерв товаров снят.</p>
               </Typography>
             ) : null}
             {order.status === 'expired' ? (

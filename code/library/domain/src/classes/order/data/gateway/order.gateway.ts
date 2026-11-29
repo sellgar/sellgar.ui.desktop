@@ -9,11 +9,13 @@ import { ConfigInterface } from '../../../../infrastructure/config/config.interf
 import { HttpClientInterface } from '../../../../infrastructure/http-client/http-client.interface.ts';
 import { OrderEntity } from '../../domain/order.entity.ts';
 import { OrderConfirmationEntity } from '../../domain/order-confirmation.entity.ts';
+import { CancelOrderDto } from './dto/cancel-order.dto.ts';
 import { ConfirmOrderDto } from './dto/confirm-order.dto.ts';
 import { CreateDraftDto } from './dto/create-draft.dto.ts';
 import { OrderCommandDto } from './dto/order-command.dto.ts';
 import { OrderLinkDto } from './dto/order-link.dto.ts';
 import { OrderReferenceDto } from './dto/order-reference.dto.ts';
+import type { CancelOrderInput } from './input/cancel-order.input.ts';
 import type { ConfirmOrderInput } from './input/confirm-order.input.ts';
 import type { CreateOrderDraftInput } from './input/create-order-draft.input.ts';
 import type { OrderLinkInput } from './input/order-link.input.ts';
@@ -58,6 +60,20 @@ export class OrderGateway implements OrderGatewayInterface {
     const body = await this.entity(OrderCommandDto, { commandId });
 
     return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}/pay`, body, signal));
+  }
+
+  async cancel(externalUuid: string, input: CancelOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
+    const reference = await this.entity(OrderReferenceDto, { externalUuid });
+    const command = await this.entity(CancelOrderDto, input);
+
+    return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}/cancel`, command, signal));
+  }
+
+  async cancelLinked(link: OrderLinkInput, input: CancelOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
+    const reference = await this.entity(OrderLinkDto, link);
+    const command = await this.entity(CancelOrderDto, input);
+
+    return this.entity(OrderEntity, await this.request('/v1/order-links/cancel', { ...reference, ...command }, signal));
   }
 
   async getLinked(input: OrderLinkInput, signal?: AbortSignal): Promise<OrderEntity> {

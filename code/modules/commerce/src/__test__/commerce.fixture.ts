@@ -68,6 +68,8 @@ export const orders = (): OrderServiceInterface => ({
   get: async () => order(),
   confirm: async () => ({ order: order('ready'), accessToken: token }),
   pay: async () => order('processing'),
+  cancel: async () => order('ready'),
+  cancelLinked: async () => order('ready'),
   getLinked: async () => order('ready'),
   payLinked: async () => order('processing'),
 });

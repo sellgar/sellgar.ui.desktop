@@ -1,0 +1,14 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-16);
+  max-width: var(--numbers-420);
+  padding: var(--numbers-24);
+  color: var(--text-base-primary);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--numbers-8);
+}

@@ -8,6 +8,7 @@ import {
   NotificationFeature,
   NotificationPresentation,
 } from '@sellgar/app/next';
+import { UserRequestFeature, UserRequestPresentation } from '@sellgar/app/react';
 
 import { PageLoader } from '@library/design';
 import { CartApplicationProvider, CartApplicationState, CartBindings } from '@widget/cart';
@@ -15,6 +16,7 @@ import { CartApplicationProvider, CartApplicationState, CartBindings } from '@wi
 import { DesktopBindings } from './bindings/desktop.bindings';
 import { StorefrontConfigState } from './config/storefront-config.state';
 import { NotificationView } from './presentations/notification';
+import { OrderConfirmationView } from './presentations/order-confirmation';
 import { SessionInitializer } from './session/session.initializer';
 import { SessionState } from './session/session.state';
 
@@ -29,6 +31,11 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
   class DesktopApplication extends Application {
     protected configure(app: ApplicationConfiguratorInterface) {
       app.features([
+        UserRequestFeature.configure({
+          presentation: UserRequestPresentation.define((registry) => {
+            registry.confirm(OrderConfirmationView);
+          }),
+        }),
         NotificationFeature.configure({
           presentation: NotificationPresentation.define((registry) => {
             registry.info(NotificationView);
