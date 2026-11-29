@@ -17,8 +17,6 @@ import { OrderControllerInterface } from './order-controller.interface';
 
 @Controller()
 export class OrderController implements OrderControllerInterface {
-  private current: OrderEntity | null = null;
-
   private readonly commands = new Map<string, string>();
 
   constructor(
@@ -31,15 +29,13 @@ export class OrderController implements OrderControllerInterface {
     const accessToken = await this.access(args.props.searchParams);
 
     try {
-      this.current = accessToken
+      const order = accessToken
         ? await this.orders.getLinked({ externalUuid: args.params.externalUuid, accessToken }, args.signal)
         : await this.orders.get(args.params.externalUuid, args.signal);
 
-      return this.page(this.current, accessToken !== undefined);
+      return this.page(order, accessToken !== undefined);
     } catch (error) {
       if (!args.signal.aborted && isHttpException(error) && error.status === 404) {
-        this.current = null;
-
         return this.page(null, false);
       }
 
@@ -49,26 +45,33 @@ export class OrderController implements OrderControllerInterface {
 
   async action(args: Parameters<OrderControllerInterface['action']>[0]): Promise<void> {
     try {
-      const key = `${args.params.externalUuid}:${this.current?.paymentUuid ?? 'initial'}`;
+      const key = `${args.params.externalUuid}:${args.payload}`;
       const commandId = this.commands.get(key) ?? crypto.randomUUID();
 
       this.commands.set(key, commandId);
       const accessToken = await this.access(args.props.searchParams);
+      const input = { commandId, expectedVersion: args.payload };
 
-      this.current = accessToken
-        ? await this.orders.payLinked({ externalUuid: args.params.externalUuid, accessToken }, commandId, args.signal)
-        : await this.orders.pay(args.params.externalUuid, commandId, args.signal);
+      if (accessToken)
+        await this.orders.payLinked({ externalUuid: args.params.externalUuid, accessToken }, input, args.signal);
+      else await this.orders.pay(args.params.externalUuid, input, args.signal);
 
       await this.revalidation.revalidate(OrderControllerInterface, { signal: args.signal });
     } catch (error) {
       if (args.signal.aborted) throw error;
+
+      const changed = isHttpException(error) && error.status === 409;
+
+      if (changed) await this.revalidation.revalidate(OrderControllerInterface, { signal: args.signal });
 
       this.notifications.show({
         status: 'destructive',
         placement: 'top-center',
         autoClose: true,
         title: 'Не удалось начать оплату',
-        description: 'Обновите состояние заказа и попробуйте ещё раз.',
+        description: changed
+          ? 'Состояние заказа изменилось. Проверьте актуальный состав и сумму перед оплатой.'
+          : 'Обновите состояние заказа и попробуйте ещё раз.',
       });
       throw error;
     }

@@ -4,6 +4,7 @@ import type { CancelOrderInput } from '../data/gateway/input/cancel-order.input.
 import type { ConfirmOrderInput } from '../data/gateway/input/confirm-order.input.ts';
 import type { CreateOrderDraftInput } from '../data/gateway/input/create-order-draft.input.ts';
 import type { OrderLinkInput } from '../data/gateway/input/order-link.input.ts';
+import type { PayOrderInput } from '../data/gateway/input/pay-order.input.ts';
 import { OrderGatewayInterface } from '../data/gateway/order-gateway.interface.ts';
 import { OrderServiceInterface } from './order-service.interface.ts';
 
@@ -23,8 +24,8 @@ export class OrderService implements OrderServiceInterface {
     return this.gateway.confirm(externalUuid, input, signal);
   }
 
-  pay(externalUuid: string, commandId: string, signal?: AbortSignal) {
-    return this.gateway.pay(externalUuid, commandId, signal);
+  pay(externalUuid: string, input: PayOrderInput, signal?: AbortSignal) {
+    return this.gateway.pay(externalUuid, input, signal);
   }
 
   cancel(externalUuid: string, input: CancelOrderInput, signal?: AbortSignal) {
@@ -39,7 +40,7 @@ export class OrderService implements OrderServiceInterface {
     return this.gateway.getLinked(input, signal);
   }
 
-  payLinked(input: OrderLinkInput, commandId: string, signal?: AbortSignal) {
-    return this.gateway.payLinked(input, commandId, signal);
+  payLinked(input: OrderLinkInput, command: PayOrderInput, signal?: AbortSignal) {
+    return this.gateway.payLinked(input, command, signal);
   }
 }

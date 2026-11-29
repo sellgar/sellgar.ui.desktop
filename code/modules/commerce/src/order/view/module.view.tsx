@@ -94,7 +94,7 @@ export const ModuleView: React.FC = () => {
                   inProcess={submit.inProcess}
                   disabled={order.management.inProcess || cancel.inProcess}
                   onClick={() => {
-                    void submit().catch(() => undefined);
+                    void submit(order.version).catch(() => undefined);
                   }}
                 >
                   Начать тестовую оплату

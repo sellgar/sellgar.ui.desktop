@@ -144,7 +144,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
 
 test('linked order read and payment use the capability, not a browser-supplied owner; failed payment retry gets a new operation', async () => {
   const service = orders();
-  const operations: string[] = [];
+  const operations: Array<{ commandId: string; expectedVersion: string }> = [];
   let current = order('ready');
   let ownReads = 0;
 
@@ -166,18 +166,19 @@ test('linked order read and payment use the capability, not a browser-supplied o
     return order('processing');
   };
   const controller = new OrderController(service, notifications, revalidation),
-    args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access: token } } };
+    args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access: token } }, payload: '1' };
   const page = await controller.loader(args);
 
   assert.equal(page.hasPersonalLink, true);
   assert.equal('accessToken' in page, false);
   await assert.rejects(controller.action(args));
   await controller.action(args);
-  assert.equal(operations[0], operations[1]);
-  current = { ...order('ready'), paymentUuid: other };
+  assert.deepEqual(operations[0], operations[1]);
+  assert.equal(operations[0].expectedVersion, '1');
+  current = { ...order('ready'), paymentUuid: other, version: '2' };
   await controller.loader(args);
-  await controller.action(args);
-  assert.notEqual(operations[1], operations[2]);
+  await controller.action({ ...args, payload: '2' });
+  assert.notEqual(operations[1].commandId, operations[2].commandId);
   assert.equal(ownReads, 0);
 });
 
@@ -239,7 +240,7 @@ test('order query rejects malformed or repeated access keys before any request',
   const controller = new OrderController(service, notifications, revalidation);
 
   for (const access of ['', 'invalid', [token, token], null]) {
-    const args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access } } };
+    const args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access } }, payload: '1' };
 
     await assert.rejects(controller.loader(args));
     await assert.rejects(controller.action(args));

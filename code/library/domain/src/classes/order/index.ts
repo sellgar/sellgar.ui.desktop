@@ -7,3 +7,4 @@ export type { CreateOrderDraftInput } from './data/gateway/input/create-order-dr
 export type { ConfirmOrderInput } from './data/gateway/input/confirm-order.input.ts';
 export type { OrderLinkInput } from './data/gateway/input/order-link.input.ts';
 export type { CancelOrderInput } from './data/gateway/input/cancel-order.input.ts';
+export type { PayOrderInput } from './data/gateway/input/pay-order.input.ts';

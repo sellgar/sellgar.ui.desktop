@@ -12,13 +12,14 @@ import { OrderConfirmationEntity } from '../../domain/order-confirmation.entity.
 import { CancelOrderDto } from './dto/cancel-order.dto.ts';
 import { ConfirmOrderDto } from './dto/confirm-order.dto.ts';
 import { CreateDraftDto } from './dto/create-draft.dto.ts';
-import { OrderCommandDto } from './dto/order-command.dto.ts';
 import { OrderLinkDto } from './dto/order-link.dto.ts';
 import { OrderReferenceDto } from './dto/order-reference.dto.ts';
+import { PayOrderDto } from './dto/pay-order.dto.ts';
 import type { CancelOrderInput } from './input/cancel-order.input.ts';
 import type { ConfirmOrderInput } from './input/confirm-order.input.ts';
 import type { CreateOrderDraftInput } from './input/create-order-draft.input.ts';
 import type { OrderLinkInput } from './input/order-link.input.ts';
+import type { PayOrderInput } from './input/pay-order.input.ts';
 import { OrderGatewayInterface } from './order-gateway.interface.ts';
 
 @Injectable()
@@ -55,9 +56,9 @@ export class OrderGateway implements OrderGatewayInterface {
     );
   }
 
-  async pay(externalUuid: string, commandId: string, signal?: AbortSignal): Promise<OrderEntity> {
+  async pay(externalUuid: string, input: PayOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
     const reference = await this.entity(OrderReferenceDto, { externalUuid });
-    const body = await this.entity(OrderCommandDto, { commandId });
+    const body = await this.entity(PayOrderDto, input);
 
     return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}/pay`, body, signal));
   }
@@ -82,11 +83,11 @@ export class OrderGateway implements OrderGatewayInterface {
     return this.entity(OrderEntity, await this.request('/v1/order-links/resolve', body, signal));
   }
 
-  async payLinked(input: OrderLinkInput, commandId: string, signal?: AbortSignal): Promise<OrderEntity> {
+  async payLinked(input: OrderLinkInput, command: PayOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
     const link = await this.entity(OrderLinkDto, input);
-    const command = await this.entity(OrderCommandDto, { commandId });
+    const body = await this.entity(PayOrderDto, command);
 
-    return this.entity(OrderEntity, await this.request('/v1/order-links/pay', { ...link, ...command }, signal));
+    return this.entity(OrderEntity, await this.request('/v1/order-links/pay', { ...link, ...body }, signal));
   }
 
   private request(path: string, body: object | undefined, signal?: AbortSignal): Promise<unknown> {
