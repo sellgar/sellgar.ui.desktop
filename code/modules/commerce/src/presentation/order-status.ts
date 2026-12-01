@@ -21,7 +21,11 @@ export function orderStatus(status: string): string {
     case 'cancelled':
       return 'Заказ отменён';
     case 'completed':
-      return 'Заказ завершён';
+      return 'Заказ исполнен';
+    case 'partially_returned':
+      return 'Заказ частично возвращён';
+    case 'returned':
+      return 'Заказ возвращён';
     default:
       return 'Обновляем состояние заказа';
   }

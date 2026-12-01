@@ -41,6 +41,8 @@ export class OrderEntity {
     'expired',
     'cancelled',
     'completed',
+    'partially_returned',
+    'returned',
   ])
   status: string;
 

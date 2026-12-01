@@ -189,3 +189,7 @@
 
 - Пользователь 2026-11-29 разрешил доработку Next-адаптера, запретив изменения core. Навигация переведена на NextNavigateServiceInterface. Ошибки loader/активации остаются в штатных Next error boundaries; metadata Module.exception/fallback в этом адаптере не используются. Подробности: docs/framework-alignment.md и framework docs/next-navigation.md.
 - В SSR view читают подготовленные loader data. Методы controller через useController во время render не вызывать: Next ClientModule до активации их не исполняет. В Cart отдельный CartSelectionController владеет выбором: loader возвращает корзину, выбранные UUID и сумму серверных subtotal; action меняет выбор и ревалидирует этот loader. CartSelectionProvider в lifecycle модуля ревалидирует его при обновлении общего Cart snapshot, без повторного HTTP GET; подписка снимается при выходе. Финансовые итоги заказа остаются на backend.
+
+- Order принимает `partially_returned` и `returned` как серверные статусы
+  оформленного частичного/полного возврата. Они не вычисляются по сумме,
+  refundedAmount или наличию товара на складе. Финансовый исход не подменяет их.
