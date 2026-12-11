@@ -1,8 +1,4 @@
-import {
-  type ApplicationInitializerContextInterface,
-  ApplicationInitializerInterface,
-  Initializer,
-} from '@sellgar/app';
+import { ApplicationInitializerInterface, Initializer, type RuntimeContextInterface } from '@sellgar/app';
 
 import { SessionService } from './session.service';
 
@@ -12,7 +8,7 @@ export class SessionInitializer extends ApplicationInitializerInterface {
     super();
   }
 
-  async execute(context: ApplicationInitializerContextInterface): Promise<void> {
+  async execute(context: RuntimeContextInterface): Promise<void> {
     if (typeof window === 'undefined') {
       if (!this.sessions.getCurrent()) throw new Error('Storefront session was not prepared before rendering.');
 

@@ -1,9 +1,9 @@
 import {
   Inject,
   Provider,
-  type ProviderActivateContextInterface,
   ProviderInterface,
   RevalidateServiceInterface,
+  type RuntimeContextInterface,
 } from '@sellgar/app';
 
 import { CartWidgetServiceInterface } from '@widget/cart';
@@ -19,7 +19,7 @@ export class CartSelectionProvider extends ProviderInterface {
     super();
   }
 
-  activate({ signal }: ProviderActivateContextInterface) {
+  activate({ signal }: RuntimeContextInterface) {
     let previous = this.carts.getSnapshot();
     const refresh = () => {
       if (!signal.aborted)

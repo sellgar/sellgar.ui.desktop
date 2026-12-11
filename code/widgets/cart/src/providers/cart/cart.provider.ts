@@ -1,10 +1,4 @@
-import {
-  Inject,
-  Provider,
-  type ProviderActivateContextInterface,
-  ProviderInterface,
-  type ProviderPrepareContextInterface,
-} from '@sellgar/app';
+import { Inject, Provider, ProviderInterface, type RuntimeContextInterface } from '@sellgar/app';
 
 import { SessionContextInterface } from '@library/session';
 
@@ -23,11 +17,11 @@ export class CartProvider extends ProviderInterface {
     super();
   }
 
-  async prepare({ signal }: ProviderPrepareContextInterface): Promise<void> {
+  async prepare({ signal }: RuntimeContextInterface): Promise<void> {
     if (!this.cart.getSnapshot().loaded) await this.cart.loadCart(signal);
   }
 
-  activate({ signal }: ProviderActivateContextInterface) {
+  activate({ signal }: RuntimeContextInterface) {
     if (typeof window === 'undefined') return;
 
     let sessionUuid = this.sessions.getCurrent()?.sessionUuid;

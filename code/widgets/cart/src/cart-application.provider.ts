@@ -2,7 +2,7 @@ import {
   Inject,
   Provider,
   ProviderInterface,
-  type ProviderPrepareContextInterface,
+  type ProviderRuntimeContextInterface,
   WidgetPreloaderInterface,
 } from '@sellgar/app';
 
@@ -14,7 +14,7 @@ export class CartApplicationProvider extends ProviderInterface {
     super();
   }
 
-  prepare(context: ProviderPrepareContextInterface) {
+  prepare(context: ProviderRuntimeContextInterface) {
     return this.widgets.preload(context, CartWidget);
   }
 
