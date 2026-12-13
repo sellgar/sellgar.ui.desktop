@@ -2,7 +2,7 @@
 
 import React from 'react';
 
-import { Link, useApplicationState } from '@sellgar/app/next';
+import { Link, NextNavigateServiceInterface, useApplicationState, useDependency } from '@sellgar/app/next';
 import { Button, LinkTypography, Scrollbar, Typography } from '@sellgar/kit';
 import { ArrowRightLineIcon, CloseLineIcon } from '@sellgar/kit/icons';
 
@@ -17,6 +17,7 @@ interface IProps {
 
 export const Content: React.FC<IProps> = (props) => {
   const state = useApplicationState(CartApplicationState);
+  const navigation = useDependency(NextNavigateServiceInterface);
   const cart = state.cart;
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
@@ -97,14 +98,17 @@ export const Content: React.FC<IProps> = (props) => {
                 <strong className={s.amount}>{formatMoney(cart.itemsTotal, cart.currencyCode)}</strong>
               </Typography>
             </div>
-            <LinkTypography>
-              <Link className={s.checkout} href="/cart" onClick={props.onClose}>
-                <Typography size="caption-l" weight="medium">
-                  <span>Перейти в корзину</span>
-                </Typography>
-                <ArrowRightLineIcon aria-hidden="true" />
-              </Link>
-            </LinkTypography>
+            <Button
+              type="button"
+              size="sm"
+              tailIcon={<ArrowRightLineIcon />}
+              onClick={() => {
+                props.onClose();
+                void navigation.to('/cart').catch(() => undefined);
+              }}
+            >
+              Перейти в корзину
+            </Button>
           </div>
         </div>
       )}

@@ -11,6 +11,7 @@ import {
   UserRequestPresentation,
 } from '@sellgar/app/next';
 
+import { AuthenticationRequiredFeature } from '@feature/authentication-required';
 import { PageLoader } from '@library/design';
 import { CartApplicationProvider, CartApplicationState, CartBindings, CartCommandsFeature } from '@widget/cart';
 
@@ -32,6 +33,7 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
   class DesktopApplication extends Application {
     protected configure(app: ApplicationConfiguratorInterface) {
       app.features([
+        AuthenticationRequiredFeature,
         CartCommandsFeature,
         UserRequestFeature.configure({
           presentation: UserRequestPresentation.define((registry) => {

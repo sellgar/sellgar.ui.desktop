@@ -13,7 +13,6 @@ import s from './default.module.css';
 interface IProps {
   record: StoreAccountingRecordEntity;
   item?: CartItemEntity;
-  loaded: boolean;
   busy?: boolean;
   disabled?: boolean;
   loading?: boolean;
@@ -29,7 +28,6 @@ export const Record: React.FC<IProps> = (props) => {
   const name = clarifications || props.record.article;
   const quantity = props.item?.quantity ?? 0;
   const canIncrease =
-    props.loaded &&
     !props.disabled &&
     !props.busy &&
     !!props.record.currentPrice &&

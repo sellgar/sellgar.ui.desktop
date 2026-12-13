@@ -1,0 +1,9 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-24);
+  width: 100%;
+  max-width: var(--numbers-420);
+  padding: var(--numbers-24);
+  margin-inline: auto;
+}

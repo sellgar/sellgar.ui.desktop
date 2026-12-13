@@ -9,6 +9,7 @@
     "typecheck": "next typegen && tsc --noEmit --incremental false --ignoreDeprecations 6.0"
   },
   "dependencies": {
+    "@feature/authentication-required": "workspace:*",
     "@layout/root": "0.0.1",
     "@library/domain": "0.0.1",
     "@library/session": "workspace:*",
@@ -16,6 +17,7 @@
     "@module/catalog": "0.0.1",
     "@module/commerce": "workspace:*",
     "@module/offer-details": "0.0.1",
+    "@module/sign-in": "workspace:*",
     "@sellgar/app": "0.0.1",
     "@sellgar/kit": "0.0.1",
     "@widget/cart": "workspace:*",

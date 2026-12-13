@@ -8,6 +8,7 @@
     "./control": "./src/view/control/index.ts"
   },
   "dependencies": {
+    "@feature/authentication-required": "workspace:*",
     "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
     "@library/session": "workspace:*",

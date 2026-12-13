@@ -1,18 +1,17 @@
 import type { DeviceServiceInterface } from '@library/domain';
 import { resolveGatewayUrl } from '@library/domain/gateway-url';
-import { SessionContextInterface, type VisitorSession } from '@library/session';
+import {
+  SessionAuthenticationInterface,
+  SessionContextInterface,
+  SessionRequestError,
+  type VisitorSession,
+} from '@library/session';
 
 import { parseVisitorSession } from './parse-visitor-session';
 
 export type { VisitorSession } from '@library/session';
 
-class SessionRequestError extends Error {
-  constructor(readonly status: number) {
-    super(`Session request failed (${status})`);
-  }
-}
-
-export class SessionService implements SessionContextInterface {
+export class SessionService implements SessionContextInterface, SessionAuthenticationInterface {
   private current: VisitorSession | undefined;
 
   private readonly listeners = new Set<(session: VisitorSession | undefined) => void>();

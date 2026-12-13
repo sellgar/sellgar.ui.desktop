@@ -34,7 +34,7 @@ module.exports = [
             ['^node:'],
             ['^@?\\w'],
             ['^@sellgar/'],
-            ['^@(client|frame|helper|layout|library|module|page|utils?|widget)/'],
+            ['^@(client|feature|frame|helper|layout|library|module|page|utils?|widget)/'],
             ['^\\.'],
           ],
         },

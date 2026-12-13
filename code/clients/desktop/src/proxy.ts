@@ -66,4 +66,4 @@ function unavailable(): NextResponse {
   });
 }
 
-export const config = { matcher: ['/', '/offers/:path*', '/cart', '/checkout/:path*', '/orders/:path*'] };
+export const config = { matcher: ['/', '/sign-in', '/offers/:path*', '/cart', '/checkout/:path*', '/orders/:path*'] };

@@ -31,7 +31,6 @@ export const OfferPurchase: React.FC<IProps> = (props) => {
             key={record.uuid}
             record={record}
             item={props.items?.find((item) => item.recordUuid === record.uuid)}
-            loaded={props.items !== undefined}
             busy={props.busy}
             disabled={props.disabled}
             pendingAction={props.pendingAction}

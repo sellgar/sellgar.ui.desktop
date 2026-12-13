@@ -2,7 +2,7 @@ import { BindingModuleInterface, type BindingRegistryInterface } from '@sellgar/
 import type { ApplicationFactoryContext } from '@sellgar/app/next';
 
 import { DomainBinding } from '@library/domain';
-import { SessionContextInterface } from '@library/session';
+import { SessionAuthenticationInterface, SessionContextInterface } from '@library/session';
 
 import { readStorefrontConfig } from '../config/storefront-config';
 import { StorefrontConfigState } from '../config/storefront-config.state';
@@ -36,6 +36,7 @@ export class DesktopBindings implements BindingModuleInterface {
     registry.bind(StorefrontConfigState).toConstantValue(new StorefrontConfigState(config));
     registry.bind(SessionState).toSelf().inSingletonScope();
     registry.bind(SessionService).toConstantValue(sessions);
+    registry.bind(SessionAuthenticationInterface).toConstantValue(sessions);
     registry.bind(SessionContextInterface).toConstantValue(sessions);
   }
 }

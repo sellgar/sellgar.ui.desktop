@@ -11,3 +11,6 @@ export abstract class SessionContextInterface {
 
   abstract issueSocketTicket(signal?: AbortSignal): Promise<{ ticket: string; expiresAt: string }>;
 }
+
+export { SessionAuthenticationInterface } from './authentication/session-authentication.interface';
+export { SessionRequestError } from './authentication/session-request.error';

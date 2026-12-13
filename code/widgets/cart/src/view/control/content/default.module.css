@@ -79,20 +79,6 @@
   gap: var(--numbers-16);
 }
 
-.checkout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--numbers-8);
-  min-height: var(--numbers-40);
-
-  &:focus-visible {
-    outline: var(--numbers-2) solid var(--border-base-info);
-    outline-offset: var(--numbers-2);
-    border-radius: var(--measurements-radius-xs);
-  }
-}
-
 .amount {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { type BindingRegistryInterface, UseBindings } from '@sellgar/app';
 import { Application, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
 
+import { AuthenticationRequiredServiceInterface } from '@feature/authentication-required';
 import { CartEntity, CartItemEntity, type CartServiceInterface } from '@library/domain';
 import { SessionContextInterface } from '@library/session';
 
@@ -97,6 +98,7 @@ const setup = () => {
 
   class TestBindings {
     register(registry: BindingRegistryInterface) {
+      registry.bind(AuthenticationRequiredServiceInterface).toConstantValue({ open() {} });
       registry.bind(CartApplicationState).toSelf().inSingletonScope();
       registry.bind(CartStore).toConstantValue(state);
       registry.bind(CartWidgetService).toConstantValue(service);

@@ -137,6 +137,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@client/desktop@workspace:clients/desktop"
   dependencies:
+    "@feature/authentication-required": "workspace:*"
     "@layout/root": "npm:0.0.1"
     "@library/domain": "npm:0.0.1"
     "@library/session": "workspace:*"
@@ -144,6 +145,7 @@ __metadata:
     "@module/catalog": "npm:0.0.1"
     "@module/commerce": "workspace:*"
     "@module/offer-details": "npm:0.0.1"
+    "@module/sign-in": "workspace:*"
     "@sellgar/app": "npm:0.0.1"
     "@sellgar/kit": "npm:0.0.1"
     "@types/node": "npm:26.6.12"
@@ -252,6 +254,19 @@ __metadata:
   checksum: 10/bd603f0438d6829a5b0c8cbb90383e3b0fda3aac3a87faa22c80124ce4121f5dcfe8ef9b933c3308cbed70a27c4f51036403e3f0cb64ca2743e595dd865ccef6
   languageName: node
   linkType: hard
+
+"@feature/authentication-required@workspace:*, @feature/authentication-required@workspace:features/authentication-required":
+  version: 0.0.0-use.local
+  resolution: "@feature/authentication-required@workspace:features/authentication-required"
+  dependencies:
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    react: "npm:19.3.1"
+  peerDependencies:
+    react-dom: ^19
+    reflect-metadata: ^0.2.2
+  languageName: unknown
+  linkType: soft
 
 "@floating-ui/core@npm:^1.8.0":
   version: 1.8.0
@@ -936,6 +951,23 @@ __metadata:
   peerDependencies:
     class-transformer: ^0.5.1
     class-validator: ^0.15.1
+    react-dom: ^19
+    reflect-metadata: ^0.2.2
+  languageName: unknown
+  linkType: soft
+
+"@module/sign-in@workspace:*, @module/sign-in@workspace:modules/sign-in":
+  version: 0.0.0-use.local
+  resolution: "@module/sign-in@workspace:modules/sign-in"
+  dependencies:
+    "@hookform/resolvers": "npm:7.0.13"
+    "@library/session": "workspace:*"
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    react: "npm:19.3.1"
+    react-hook-form: "npm:7.93.0"
+    yup: "npm:1.7.1"
+  peerDependencies:
     react-dom: ^19
     reflect-metadata: ^0.2.2
   languageName: unknown
@@ -1981,6 +2013,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@widget/cart@workspace:widgets/cart"
   dependencies:
+    "@feature/authentication-required": "workspace:*"
     "@library/design": "workspace:*"
     "@library/domain": "workspace:*"
     "@library/session": "workspace:*"

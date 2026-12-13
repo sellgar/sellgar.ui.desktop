@@ -198,4 +198,7 @@
 
 - HTTP 401 session bootstrap означает публичный просмотр без сессии. Proxy передаёт server-owned null вместо гостевой сессии; SessionState и CartApplicationState поддерживают такой snapshot.
 - CartProvider не загружает корзину и не открывает приватный socket до получения аккаунтной сессии. Login/logout не создают гостя. SessionService сохраняет отсутствие сессии после 401, а 5xx не выдаёт за анонимность.
-- Auth UI/регистрация через OTP пока не реализованы. Эта граница позволяет просматривать каталог/товар без гостевой корзины; защищённые команды требуют аккаунт на gateway.
+- `/sign-in` — отдельный `@module/sign-in`: Kit Field/Input/Caption/Button, RHF/Yup. Контроллер использует SessionAuthenticationInterface, ошибки HTTP возвращает в RHF root.server; общая ошибка находится под паролем. Регистрация через OTP пока не реализована.
+- Каталог и карточка публичны. Route groups `(anonymous)` и `(private)` используют Next layout policies: вход доступен без сессии, корзина и оформление требуют аккаунт. Персональные ссылки заказа сохраняют прежний контракт.
+- `@feature/authentication-required` владеет отдельным диалогом на modal-слое framework Feature. Публичный AuthenticationRequiredServiceInterface.open открывает процесс; Kit Modal содержит «Отмена» и «Войти». Контроллер фичи переходит на `/sign-in` через NextNavigateServiceInterface. UserRequest для этого процесса не используется.
+- CartControl отображается через CustomerSessionGuard. Командный guard проверяет текущую сессию перед Cart action: без неё открывает AuthenticationRequiredFeature и прекращает команду. Доступные товары остаются кликабельными после подготовки модуля; отсутствие загруженной корзины не блокирует первое добавление.

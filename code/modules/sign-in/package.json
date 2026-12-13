@@ -1,0 +1,22 @@
+{
+  "name": "@module/sign-in",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "7.0.13",
+    "@library/session": "workspace:*",
+    "@sellgar/app": "workspace:*",
+    "@sellgar/kit": "workspace:*",
+    "react": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "yup": "1.7.1"
+  },
+  "peerDependencies": {
+    "react-dom": "^19",
+    "reflect-metadata": "^0.2.2"
+  }
+}
