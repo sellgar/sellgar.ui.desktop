@@ -15,10 +15,10 @@ resolution.deregister();
 
 afterEach(() => mock.restoreAll());
 
-test('prepares a guest for the same SSR request and preserves every gateway cookie on the response', async () => {
+test('prepares a customer session for the same SSR request and preserves every gateway cookie on the response', async () => {
   const publicSession = {
     sessionUuid: '00000000-0000-4000-8000-000000000001',
-    userUuid: null,
+    userUuid: '00000000-0000-4000-8000-000000000002',
     expiresAt: '2099-01-01T00:00:00Z',
   };
   let upstreamHeaders: Headers | undefined;
@@ -87,4 +87,17 @@ test('gateway transport failure returns 503 without changing visitor cookies', a
   assert.equal(response.headers.getSetCookie().length, 0);
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
   assert.match(await response.text(), /Магазин временно недоступен/);
+});
+
+test('401 permits public catalog SSR with no session and discards spoofed context', async () => {
+  mock.method(globalThis, 'fetch', async () => Response.json({}, { status: 401 }));
+  const response = await proxy(
+    new NextRequest('http://localhost:3100/', {
+      headers: { 'x-sellgar-session': '{"spoofed":true}' },
+    }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-middleware-request-x-sellgar-session'), 'null');
+  assert.equal(response.headers.getSetCookie().filter((cookie) => !cookie.startsWith('sellgar.deviceUuid=')).length, 0);
 });

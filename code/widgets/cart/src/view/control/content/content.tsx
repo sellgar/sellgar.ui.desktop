@@ -54,7 +54,7 @@ export const Content: React.FC<IProps> = (props) => {
       ) : !cart ? (
         <Typography size="caption-l" weight="regular">
           <p className={s.message} role="status">
-            Обновляем корзину…
+            Для работы с корзиной нужна авторизация.
           </p>
         </Typography>
       ) : cart.items.length === 0 ? (

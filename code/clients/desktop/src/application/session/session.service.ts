@@ -27,7 +27,9 @@ export class SessionService implements SessionContextInterface {
   ) {}
 
   hydrate(input: unknown): void {
-    this.accept(input);
+    if (input === null) this.update(undefined);
+    else this.accept(input);
+
     this.lastActivityAt = Date.now();
   }
 
@@ -91,13 +93,21 @@ export class SessionService implements SessionContextInterface {
     };
   }
 
-  initialize(signal?: AbortSignal): Promise<VisitorSession> {
+  initialize(signal?: AbortSignal): Promise<VisitorSession | undefined> {
     return this.exclusive(async () => {
       const previous = this.current?.sessionUuid;
-      const session = this.accept(await this.request('session', 'POST', undefined, signal));
+      let session: VisitorSession | undefined;
+
+      try {
+        session = this.accept(await this.request('session', 'POST', undefined, signal));
+      } catch (error) {
+        if (!(error instanceof SessionRequestError) || error.status !== 401) throw error;
+
+        this.update(undefined);
+      }
 
       this.lastActivityAt = Date.now();
-      if (previous && previous !== session.sessionUuid) this.channel?.postMessage('changed');
+      if (previous && previous !== session?.sessionUuid) this.channel?.postMessage('changed');
 
       return session;
     }, signal);
@@ -113,15 +123,11 @@ export class SessionService implements SessionContextInterface {
     }, signal);
   }
 
-  logout(signal?: AbortSignal): Promise<VisitorSession> {
+  logout(signal?: AbortSignal): Promise<void> {
     return this.exclusive(async () => {
       await this.request('logout', 'POST', undefined, signal);
       this.update(undefined);
-      try {
-        return this.accept(await this.request('session', 'POST', undefined, signal));
-      } finally {
-        this.channel?.postMessage('changed');
-      }
+      this.channel?.postMessage('changed');
     }, signal);
   }
 

@@ -18,6 +18,12 @@ export class CartProvider extends ProviderInterface {
   }
 
   async prepare({ signal }: RuntimeContextInterface): Promise<void> {
+    if (!this.sessions.getCurrent()) {
+      this.cart.clearCart();
+
+      return;
+    }
+
     if (!this.cart.getSnapshot().loaded) await this.cart.loadCart(signal);
   }
 

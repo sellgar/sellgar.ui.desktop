@@ -8,7 +8,7 @@ import { SessionService } from './session.service.ts';
 const descriptors = new Map<string, PropertyDescriptor | undefined>();
 let requests: { path: string; options: RequestInit }[];
 let serverSession: { sessionUuid: string; userUuid: string | null; expiresAt: string } | undefined;
-let guestCreations: number;
+
 let failure: number | undefined;
 let failurePath: string | undefined;
 
@@ -19,7 +19,7 @@ function replace(name: string, value: unknown) {
 
 beforeEach(() => {
   requests = [];
-  guestCreations = 0;
+
   failure = undefined;
   failurePath = undefined;
   serverSession = undefined;
@@ -64,12 +64,7 @@ beforeEach(() => {
     if (path === 'login')
       serverSession = { sessionUuid: randomUUID(), userUuid: randomUUID(), expiresAt: '2099-01-01T00:00:00.000Z' };
 
-    if (!serverSession) {
-      guestCreations++;
-      // Yield before assignment so an unprotected concurrent bootstrap would create two guests.
-      await Promise.resolve();
-      serverSession = { sessionUuid: randomUUID(), userUuid: null, expiresAt: '2099-01-01T00:00:00.000Z' };
-    }
+    if (!serverSession) return Response.json({}, { status: 401 });
 
     return Response.json(serverSession);
   });
@@ -86,11 +81,15 @@ afterEach(() => {
 test('parallel application instances share a device binding while session credentials stay in cookies', async () => {
   const first = new SessionService('http://localhost:4030', new BrowserDeviceService());
   const second = new SessionService('http://localhost:4030', new BrowserDeviceService());
+
+  serverSession = { sessionUuid: randomUUID(), userUuid: randomUUID(), expiresAt: '2099-01-01T00:00:00.000Z' };
   const [a, b] = await Promise.all([first.initialize(), second.initialize()]);
 
-  assert.equal(guestCreations, 1);
+  assert.ok(a);
+  assert.ok(b);
+
   assert.equal(a.sessionUuid, b.sessionUuid);
-  assert.equal(a.userUuid, null);
+  assert.equal(a.userUuid, serverSession.userUuid);
   assert.equal(requests.length, 2);
   assert.equal(requests[0].options.credentials, 'include');
   assert.equal(requests[0].options.body, undefined);
@@ -101,7 +100,7 @@ test('parallel application instances share a device binding while session creden
   assert.equal(Object.hasOwn(a, 'sessionSecret'), false);
 });
 
-test('failed login keeps the guest context and an outage does not issue a replacement guest', async () => {
+test('failed login and outage leave anonymous state without issuing credentials', async () => {
   const sessions = new SessionService('http://localhost:4030', new BrowserDeviceService());
   const guest = await sessions.initialize();
 
@@ -111,26 +110,24 @@ test('failed login keeps the guest context and an outage does not issue a replac
   failure = 503;
   await assert.rejects(sessions.initialize());
   assert.equal(sessions.getCurrent(), guest);
-  assert.equal(guestCreations, 1);
+
   assert.equal(requests.length, 3);
 });
 
-test('login changes the session and logout establishes a fresh guest instead of restoring the old one', async () => {
+test('anonymous initialization and logout do not create guest sessions', async () => {
   const sessions = new SessionService('http://localhost:4030', new BrowserDeviceService());
-  const guest = await sessions.initialize();
+
+  assert.equal(await sessions.initialize(), undefined);
   const changed: string[] = [];
   const unsubscribe = sessions.subscribe((session) => changed.push(session?.sessionUuid ?? 'none'));
   const account = await sessions.login({ login: 'user', password: 'password' });
-  const freshGuest = await sessions.logout();
 
-  assert.notEqual(account.userUuid, null);
-  assert.equal(freshGuest.userUuid, null);
-  assert.notEqual(guest.sessionUuid, account.sessionUuid);
-  assert.notEqual(guest.sessionUuid, freshGuest.sessionUuid);
-  assert.deepEqual(changed, [account.sessionUuid, 'none', freshGuest.sessionUuid]);
+  await sessions.logout();
+  assert.equal(sessions.getCurrent(), undefined);
+  assert.deepEqual(changed, [account.sessionUuid, 'none']);
   assert.deepEqual(
     requests.map((request) => request.path),
-    ['session', 'login', 'logout', 'session'],
+    ['session', 'login', 'logout'],
   );
   unsubscribe();
 });
@@ -144,24 +141,23 @@ test('an aborted initializer does not create a session', async () => {
   assert.equal(requests.length, 0);
 });
 
-test('successful logout clears account state even if the subsequent guest bootstrap is unavailable', async () => {
+test('logout does not depend on another session bootstrap request', async () => {
   const sessions = new SessionService('http://localhost:4030', new BrowserDeviceService());
 
-  await sessions.initialize();
   await sessions.login({ login: 'user', password: 'password' });
   failure = 503;
   failurePath = 'session';
-  await assert.rejects(sessions.logout());
+  await sessions.logout();
   assert.equal(sessions.getCurrent(), undefined);
-  failure = undefined;
-  const guest = await sessions.initialize();
-
-  assert.equal(guest.userUuid, null);
+  assert.deepEqual(
+    requests.map((request) => request.path),
+    ['login', 'logout'],
+  );
 });
 
 test('restores the public server session before startup without a second bootstrap request', async () => {
   const sessions = new SessionService('http://localhost:4030', new BrowserDeviceService());
-  const prepared = { sessionUuid: randomUUID(), userUuid: null, expiresAt: '2099-01-01T00:00:00.000Z' };
+  const prepared = { sessionUuid: randomUUID(), userUuid: randomUUID(), expiresAt: '2099-01-01T00:00:00.000Z' };
 
   replace('document', { addEventListener() {}, removeEventListener() {} });
   replace(

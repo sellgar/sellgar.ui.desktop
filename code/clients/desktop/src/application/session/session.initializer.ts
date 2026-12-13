@@ -9,11 +9,7 @@ export class SessionInitializer extends ApplicationInitializerInterface {
   }
 
   async execute(context: RuntimeContextInterface): Promise<void> {
-    if (typeof window === 'undefined') {
-      if (!this.sessions.getCurrent()) throw new Error('Storefront session was not prepared before rendering.');
-
-      return;
-    }
+    if (typeof window === 'undefined') return;
 
     context.disposables.add(await this.sessions.start(context.signal));
   }

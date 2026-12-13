@@ -1,6 +1,6 @@
 export interface VisitorSession {
   sessionUuid: string;
-  userUuid: string | null;
+  userUuid: string;
   expiresAt: string;
 }
 

@@ -9,7 +9,7 @@ export function parseVisitorSession(input: unknown): VisitorSession {
     !session ||
     typeof session.sessionUuid !== 'string' ||
     !UUID_PATTERN.test(session.sessionUuid) ||
-    !(session.userUuid === null || (typeof session.userUuid === 'string' && UUID_PATTERN.test(session.userUuid))) ||
+    !(typeof session.userUuid === 'string' && UUID_PATTERN.test(session.userUuid)) ||
     typeof session.expiresAt !== 'string' ||
     !Number.isFinite(Date.parse(session.expiresAt))
   ) {
