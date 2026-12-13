@@ -17,6 +17,7 @@ test('accepts return statuses from the API and displays them while refund is pen
     ['returned', 'Заказ возвращён'],
   ]) {
     const entity = plainToInstance(OrderEntity, order(status));
+
     entity.management.refundPendingAmount = '199.00';
     await validateOrReject(entity);
     assert.equal(entity.status, status);
