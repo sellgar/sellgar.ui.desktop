@@ -15,8 +15,9 @@ are unchanged.
 
 Policies belong to Route configuration. RootLayout only renders the shell.
 The core saved-location mechanism returns to the attempted route after sign-in.
-The server transports this address through `__return`; it repeats the policy
-check on the next request.
+SSR renders the screen selected by core without an HTTP redirect. Hydration
+replays the original request URL in core, restores the prepared screen and applies
+the selected browser URL. No additional return-address query parameter is used.
 
 Next keeps `app/layout.tsx` for document/fonts/styles,
 `app/[[...path]]/page.tsx` for `createApplicationPage`, plus health/static assets. There is no
