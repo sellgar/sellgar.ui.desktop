@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { UseBindings } from '@sellgar/app';
+import { UseBindings, Metadata } from '@sellgar/app';
 import {
   Application,
   type ApplicationConfiguratorInterface,
@@ -21,6 +21,7 @@ import { NotificationView } from './presentations/notification';
 import { OrderConfirmationView } from './presentations/order-confirmation';
 import { SessionInitializer } from './session/session.initializer';
 import { SessionState } from './session/session.state';
+import { router } from './routing/routes';
 
 export function createApplication(context?: ApplicationFactoryContext): Application {
   class RequestBindings extends DesktopBindings {
@@ -30,8 +31,10 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
   }
 
   @UseBindings(RequestBindings, CartBindings)
+  @Metadata({ title: 'Sellgar', description: 'Интернет-магазин' })
   class DesktopApplication extends Application {
     protected configure(app: ApplicationConfiguratorInterface) {
+      app.router(router);
       app.features([
         AuthenticationRequiredFeature,
         CartCommandsFeature,
@@ -56,7 +59,8 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
     }
   }
 
-  const app = new DesktopApplication();
+  if (!context?.routerBridge) throw new Error('Storefront requires the framework routing bridge.');
+  const app = new DesktopApplication({ routerBridge: context.routerBridge });
 
   app.reporter([]);
 

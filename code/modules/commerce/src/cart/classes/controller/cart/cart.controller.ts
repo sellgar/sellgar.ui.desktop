@@ -1,5 +1,5 @@
-import { Controller, Inject, NotificationServiceInterface } from '@sellgar/app';
-import { NextNavigateServiceInterface } from '@sellgar/app/next';
+import { Controller, Inject, NotificationServiceInterface, NavigateServiceInterface } from '@sellgar/app';
+import { CheckoutRoute } from '@library/navigation';
 
 import { type CreateOrderDraftInput, OrderServiceInterface } from '@library/domain';
 import { CartWidgetServiceInterface } from '@widget/cart';
@@ -16,7 +16,7 @@ export class CartController implements CartControllerInterface {
   constructor(
     @Inject(CartWidgetServiceInterface) private readonly carts: CartWidgetServiceInterface,
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
-    @Inject(NextNavigateServiceInterface) private readonly navigation: NextNavigateServiceInterface,
+    @Inject(NavigateServiceInterface) private readonly navigation: Pick<NavigateServiceInterface, 'to'>,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
   ) {}
 
@@ -55,7 +55,7 @@ export class CartController implements CartControllerInterface {
       const draft = await this.orders.createDraft(this.pending, args.signal);
 
       args.signal.throwIfAborted();
-      destination = `/checkout/${draft.externalUuid}`;
+      destination = draft.externalUuid;
     } catch (error) {
       if (args.signal.aborted) throw error;
 
@@ -70,6 +70,6 @@ export class CartController implements CartControllerInterface {
       throw error;
     }
 
-    await this.navigation.to(destination);
+    await this.navigation.to(CheckoutRoute, {params: {externalUuid: destination}});
   }
 }

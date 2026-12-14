@@ -3,6 +3,8 @@ import React from 'react';
 import { ProductCard } from '@library/design';
 import type { StoreOfferEntity } from '@library/domain';
 
+import { OfferRoute } from '@library/navigation';
+
 import { formatPrice, getInitials, getPreviewImage } from '../../../formatter/offer.formatter.ts';
 
 interface IProps {
@@ -15,7 +17,7 @@ export const Variant: React.FC<IProps> = (props) => {
   return (
     <ProductCard
       size="compact"
-      href={`/offers/${props.offer.uuid}`}
+      navigation={(navigate) => navigate.to(OfferRoute, { params: { uuid: props.offer.uuid } })}
       name={props.offer.product.name}
       variantName={props.offer.variant.name}
       imageUrl={image?.imageUrl}

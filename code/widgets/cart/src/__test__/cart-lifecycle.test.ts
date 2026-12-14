@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { type BindingRegistryInterface, UseBindings } from '@sellgar/app';
-import { Application, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
+import { Application, Module, Route, Router, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
 
 import { AuthenticationRequiredServiceInterface } from '@feature/authentication-required';
 import { CartEntity, CartItemEntity, type CartServiceInterface } from '@library/domain';
@@ -18,6 +18,9 @@ import { CartQuantityControllerInterface } from '../classes/controller/quantity/
 import { CartChangesHubInterface } from '../classes/hub/cart-changes/cart-changes-hub.interface';
 import { CartWidgetService } from '../classes/service/cart/cart.service';
 import { CartStore } from '../classes/store/cart/cart.store';
+
+@Module({ view: () => null })
+class TestModule {}
 
 const uuid = '00000000-0000-4000-8000-000000000001';
 const cart = (quantity: number, version = '1') =>
@@ -132,6 +135,7 @@ const setup = () => {
   @UseBindings(TestBindings)
   class TestApplication extends Application {
     protected configure(config: ApplicationConfiguratorInterface) {
+      config.router(new Router({ routes: [new Route({ load: async () => ({ TestModule }) })] }));
       config.features([CartCommandsFeature]);
       config.states([CartApplicationState]);
       config.providers([CartApplicationProvider]);
@@ -142,7 +146,9 @@ const setup = () => {
     }
   }
 
-  const app = new TestApplication();
+  const app = new TestApplication({
+    routerBridge: { runtimeRetention: 'release', initialize() {}, commit() {}, back() {}, dispose() {} },
+  });
 
   return {
     app,

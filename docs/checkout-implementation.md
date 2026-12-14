@@ -32,7 +32,7 @@ Automatic HTTP polling has been removed at the user’s request; client Order so
 - Modules `cart`, `checkout`, `order`: controllers own selection, commands, navigation and status
   reads; views read controllers, use kit and CSS Modules. Route entries only attach modules.
 - Personal link uses query `access`, available to the standard server loader; the BFF receives it in a POST body. The public response excludes
-  owner identifiers. No public `payment.test.result` endpoint.
+  owner identifiers. The order route belongs to the private layout. All link endpoints require a customer session and matching order ownership; the token does not grant anonymous access. No public `payment.test.result` endpoint.
 
 ## Verification
 

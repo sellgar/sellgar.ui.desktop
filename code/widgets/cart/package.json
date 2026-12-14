@@ -11,6 +11,7 @@
     "@feature/authentication-required": "workspace:*",
     "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
+    "@library/navigation": "workspace:*",
     "@library/session": "workspace:*",
     "@library/socket-io": "workspace:*",
     "@sellgar/app": "workspace:*",

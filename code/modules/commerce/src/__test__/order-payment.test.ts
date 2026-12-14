@@ -25,7 +25,7 @@ test('payment uses the displayed version even when the browser restored an SSR s
 
     return order('processing');
   };
-  const controller = new OrderController(service, notifications, revalidation);
+  const controller = new OrderController(service, notifications, revalidation, {current: () => ({})});
 
   await controller.action(args('7'));
   assert.equal((received as { expectedVersion: string }).expectedVersion, '7');
@@ -57,6 +57,7 @@ test('a changed invoice is reloaded without starting another payment; a new clic
         reloads++;
       },
     },
+    {current: () => ({})},
   );
 
   await assert.rejects(controller.action(args('7')));

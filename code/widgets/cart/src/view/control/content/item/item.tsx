@@ -2,12 +2,14 @@
 
 import React from 'react';
 
-import { Link, useApplicationState, useModuleReady, useSubmit } from '@sellgar/app/next';
+import { NavLink, useApplicationState, useModuleReady, useSubmit } from '@sellgar/app/next';
 import { LinkTypography, QuantityStepper, Typography } from '@sellgar/kit';
 import { ImageLineIcon } from '@sellgar/kit/icons';
 
 import { Image } from '@library/design';
 import type { CartItemEntity } from '@library/domain';
+
+import { OfferRoute } from '@library/navigation';
 
 import { CartApplicationState } from '../../../../cart.state';
 import { CartQuantityControllerInterface } from '../../../../classes/controller/quantity/cart-quantity-controller.interface';
@@ -48,9 +50,21 @@ export const Item: React.FC<IProps> = (props) => {
         {item.canOpenProduct && item.offerUuid ? (
           <LinkTypography>
             <Typography size="caption-l" weight="medium">
-              <Link className={s.name} title={name} href={`/offers/${item.offerUuid}`} onClick={props.onNavigate}>
-                {name}
-              </Link>
+              <NavLink navigation={(navigate) => navigate.to(OfferRoute, { params: { uuid: item.offerUuid! } })}>
+                {({ anchor }) => (
+                  <a
+                    {...anchor}
+                    className={s.name}
+                    title={name}
+                    onClick={(event) => {
+                      props.onNavigate();
+                      anchor.onClick(event);
+                    }}
+                  >
+                    {name}
+                  </a>
+                )}
+              </NavLink>
             </Typography>
           </LinkTypography>
         ) : (

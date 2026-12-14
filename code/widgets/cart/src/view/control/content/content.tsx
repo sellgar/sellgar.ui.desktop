@@ -2,9 +2,12 @@
 
 import React from 'react';
 
-import { Link, NextNavigateServiceInterface, useApplicationState, useDependency } from '@sellgar/app/next';
+import { NavLink, useApplicationState, useDependency } from '@sellgar/app/next';
+import { NavigateServiceInterface } from '@sellgar/app';
 import { Button, LinkTypography, Scrollbar, Typography } from '@sellgar/kit';
 import { ArrowRightLineIcon, CloseLineIcon } from '@sellgar/kit/icons';
+
+import { CartRoute, CatalogRoute } from '@library/navigation';
 
 import { CartApplicationState } from '../../../cart.state';
 import { formatMoney } from '../formatter/cart.formatter';
@@ -17,7 +20,7 @@ interface IProps {
 
 export const Content: React.FC<IProps> = (props) => {
   const state = useApplicationState(CartApplicationState);
-  const navigation = useDependency(NextNavigateServiceInterface);
+  const navigation = useDependency(NavigateServiceInterface);
   const cart = state.cart;
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
@@ -68,9 +71,20 @@ export const Content: React.FC<IProps> = (props) => {
           </Typography>
           <LinkTypography>
             <Typography size="caption-l" weight="regular">
-              <Link className={s.link} href="/" onClick={props.onClose}>
-                Перейти в каталог
-              </Link>
+              <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+                {({ anchor }) => (
+                  <a
+                    {...anchor}
+                    className={s.link}
+                    onClick={(event) => {
+                      props.onClose();
+                      anchor.onClick(event);
+                    }}
+                  >
+                    Перейти в каталог
+                  </a>
+                )}
+              </NavLink>
             </Typography>
           </LinkTypography>
         </div>
@@ -104,7 +118,7 @@ export const Content: React.FC<IProps> = (props) => {
               tailIcon={<ArrowRightLineIcon />}
               onClick={() => {
                 props.onClose();
-                void navigation.to('/cart').catch(() => undefined);
+                void navigation.to(CartRoute).catch(() => undefined);
               }}
             >
               Перейти в корзину

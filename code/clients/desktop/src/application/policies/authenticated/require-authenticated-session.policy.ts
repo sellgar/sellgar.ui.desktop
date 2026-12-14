@@ -1,10 +1,10 @@
 import { Inject, Policy, PolicyInterface, type PolicyResult } from '@sellgar/app';
-import type { NextPolicyContext } from '@sellgar/app/next';
+import type { RouteRuntimeContextInterface } from '@sellgar/app';
 
 import { SessionContextInterface } from '@library/session';
 
 @Policy()
-export class RequireAuthenticatedSessionPolicy extends PolicyInterface<NextPolicyContext> {
+export class RequireAuthenticatedSessionPolicy extends PolicyInterface<RouteRuntimeContextInterface> {
   constructor(@Inject(SessionContextInterface) private readonly sessions: SessionContextInterface) {
     super();
   }

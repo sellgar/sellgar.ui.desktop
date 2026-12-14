@@ -2,11 +2,13 @@
 
 import React from 'react';
 
-import { Link } from '@sellgar/app/next';
+import { NavLink } from '@sellgar/app/next';
 import { Badge, Typography } from '@sellgar/kit';
 
 import { ProductCard } from '@library/design';
 import type { StoreOfferEntity } from '@library/domain';
+
+import { CatalogRoute, OfferRoute } from '@library/navigation';
 
 import { formatPrice, getInitials, getPreviewImage } from '../formatter/offer.formatter.ts';
 import s from './default.module.css';
@@ -37,9 +39,13 @@ export const HomeComponent: React.FC<IProps> = (props) => {
               {filtered ? (
                 <>
                   {filterDescription}{' '}
-                  <Link href="/" className={s.link}>
-                    Все товары
-                  </Link>
+                  <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+                    {({ anchor }) => (
+                      <a {...anchor} className={s.link}>
+                        Все товары
+                      </a>
+                    )}
+                  </NavLink>
                 </>
               ) : (
                 'Доступные позиции магазина'
@@ -62,12 +68,11 @@ export const HomeComponent: React.FC<IProps> = (props) => {
         <section className={s.grid}>
           {props.products.map((offer) => {
             const image = getPreviewImage(offer);
-            const href = `/offers/${offer.uuid}`;
 
             return (
               <ProductCard
                 key={offer.uuid}
-                href={href}
+                navigation={(navigate) => navigate.to(OfferRoute, { params: { uuid: offer.uuid } })}
                 name={offer.product.name}
                 variantName={offer.variant.name}
                 brandName={offer.brand?.name}

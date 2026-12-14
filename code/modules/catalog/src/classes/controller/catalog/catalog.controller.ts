@@ -1,7 +1,7 @@
 import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { validateOrReject } from 'class-validator';
 
-import { Controller, Inject } from '@sellgar/app';
+import { Controller, Inject, RouteQueryServiceInterface } from '@sellgar/app';
 
 import { StoreServiceInterface } from '@library/domain';
 
@@ -11,10 +11,13 @@ import { CatalogQueryDto } from './dto/catalog-query.dto.ts';
 
 @Controller()
 export class CatalogController implements CatalogControllerInterface {
-  constructor(@Inject(StoreServiceInterface) private readonly storeService: StoreServiceInterface) {}
+  constructor(
+    @Inject(StoreServiceInterface) private readonly storeService: StoreServiceInterface,
+    @Inject(RouteQueryServiceInterface) private readonly query: Pick<RouteQueryServiceInterface, 'current'>,
+  ) {}
 
   async loader(args: Parameters<CatalogControllerInterface['loader']>[0]): Promise<CatalogResultEntity> {
-    const query = plainToInstance(CatalogQueryDto, args.props.searchParams, { excludeExtraneousValues: true });
+    const query = plainToInstance(CatalogQueryDto, this.query.current(), { excludeExtraneousValues: true });
 
     await validateOrReject(query);
     const brandFiltered = query.brandCode !== undefined;

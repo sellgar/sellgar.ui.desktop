@@ -8,13 +8,12 @@
 - Запросы SSR используют серверный endpoint; imageUrl формируются через `PUBLIC_CDN_IMAGES_URL` (`https://cdn.dev.sellgar.ru/images` для dev). Публичный CDN передаётся через StorefrontConfigState; внутренний адрес gateway в snapshot не попадает. Без CDN env локальная разработка сохраняет прежние ссылки через public gateway.
 - HTTP-контракт витрины принадлежит client gateway (4030): `/v1/products`, `/v1/offers/:uuid`.
 - Runtime — nested submodule `library/sellgar.app.ui`, UI kit — `library/sellgar.kit.ui`.
-- `clients/desktop/src/application` владеет bootstrap и URL/config bindings; `withApp()` подключает Next-адаптер.
-- Общая фабрика приложения импортирует `NotificationFeature` и `UserRequestFeature`
-  вместе с presentation declarations только из `@sellgar/app/next`. Runtime-импорт
-  `@sellgar/app/react` в серверном графе фабрики запрещён: он включает браузерный
-  application runtime. Клиентская граница принадлежит presentation layer фичи.
-- Маршруты Next вызывают `withModule()` для `modules/catalog` и `modules/offer-details`; `layouts/root` подключён через `withLayout()`.
-- Общий fallback задаётся через `app.components({ fallback: React.createElement(PageLoader) })`. Серверный `withModule()` ожидает данные и возвращает готовую страницу без дополнительной Suspense-границы; `app/loading.tsx` не используется. Индикатор относится только к браузерному NavigationActivity: `Link` из @sellgar/app/next использует публичный onNavigate next/link, Back/Forward отслеживаются через popstate, ModuleHost завершает ожидание при активации страницы. Layout сохраняется, старый модуль скрывается без размонтирования. Все ссылки витрины используют Link адаптера; прямой next/link и программные next/navigation не передают этот UI-сигнал. HTTP-заголовки и таймеры не используются.
+- `clients/desktop/src/application` владеет bootstrap и деревом маршрутов в `routing/routes.ts`. `withRouting()` подключает единственный адаптер `@sellgar/app/next`.
+- Адаптер использует независимую копию React-renderer в доменных разделах `next/`; core и исходный react не меняются. Старый Next runtime и временные `next/browser`/`next/routing` удалены. Не смешивать декларации/hooks Next и `@sellgar/app/react` в одном приложении.
+- Next содержит одну бизнес-точку `app/[[...path]]/page.tsx` с `createApplicationPage()`. `app/layout.tsx` отвечает только за документ, шрифты и стили. Дерево Router/Route, политики, route tokens и layouts принадлежат приложению.
+- Общий fallback задаётся через `app.components({ fallback: React.createElement(PageLoader) })`. При браузерной навигации им управляет скопированный React RouterHost по pending-состоянию core. NavigationActivity/Next ModuleHost и отдельный pending-state не используются. SSR и гидратация строят одинаковое дерево renderer-а; начальные loader results восстанавливаются из snapshot один раз.
+- Все UI hooks, декларации модулей, widgets, layouts и features берутся из `@sellgar/app/next`. Контроллеры используют core RouteQueryServiceInterface и NavigateServiceInterface; общие токены маршрутов находятся в `@library/navigation`. Внутренние ссылки используют штатный NavLink по токенам, включая корень, хлебные крошки и товарные карточки. Next Link/navigation и URL-обёртки в сценарных модулях не используются.
+- Устройство и проверки: [docs/core-routing-ssr.md](docs/core-routing-ssr.md).
 - Корневой layout владеет Scrollbar из кита на высоту viewport. Документ не прокручивается; внутренние списки, включая мини-корзину, используют свои Scrollbar по необходимости.
 - `library/domain` следует структуре domain админки: предметные срезы store, cart, product, variant, property, brand, currency, meta; публичные Service/Entity, внутренние Gateway/Mapper и инфраструктура Config/HttpClient. Подключение — только через `DomainBinding`.
 - Контроллеры внедряют `StoreServiceInterface`; gateway валидирует внешние ответы через class-transformer/class-validator. Сериализация snapshot принадлежит контроллерам модулей. Технические ошибки loader передаются framework runtime без failedToLoad; HTTP 404 карточки остаётся предусмотренным состоянием отсутствующего предложения. Запросы выполняются через RequestExecutor и используют `cache: 'no-store'` и AbortSignal loader.
@@ -71,7 +70,7 @@
 - В основном Card две колонки: галерея без миниатюр слева; учётные записи с индивидуальной ценой и покупкой справа. На узком экране колонки складываются вертикально.
 - Название текущего исполнения находится слева в верхней строке правой колонки, напротив бренда. Эта строка входит в блок покупки и не занимает общую строку Grid; галерея начинается от верхнего края основного Card. На узком экране название и бренд идут после галереи, перед покупкой. Отдельного якоря в блоке покупки нет.
 - Под покупкой показана временная нейтральная информация: срок и стоимость доставки и выбор способа оплаты уточняются при оформлении. Это текстовая заглушка до подключения условий заказа, без обещаний сроков, стоимости или гарантии.
-- Строка «Ещё от» находится в правом верхнем углу колонки покупки, напротив названия исполнения. Link из @sellgar/app/next ведёт на `/?brandCode=<code>`: при наличии логотипа показывает только изображение, иначе имя бренда через Typography. aria-label всегда содержит название бренда. Typography из кита задаёт caption-l для подписи; высота логотипа var(--numbers-14), ширина auto сохраняет пропорции. StoreOfferMapper упорядочивает brand.images по sortOrder и разрешает URL через Config.getImageUrl. Логотип использует Image из кита, фотографии товара — Image из @library/design. Без логотипа сохраняется название бренда без заглушки; вложенных button внутри ссылки нет.
+- Строка «Ещё от» находится в правом верхнем углу колонки покупки, напротив названия исполнения. NavLink из @sellgar/app/next ведёт на CatalogRoute с query `brandCode`: при наличии логотипа показывает только изображение, иначе имя бренда через Typography. aria-label всегда содержит название бренда. Typography из кита задаёт caption-l для подписи; высота логотипа var(--numbers-14), ширина auto сохраняет пропорции. StoreOfferMapper упорядочивает brand.images по sortOrder и разрешает URL через Config.getImageUrl. Логотип использует Image из кита, фотографии товара — Image из @library/design. Без логотипа сохраняется название бренда без заглушки; вложенных button внутри ссылки нет.
 - CatalogController валидирует brandCode и categoryUuid из loader props.searchParams и передаёт строку/массив через StoreService и StoreGateway в `/v1/products`. Фильтрация и обход потомков категории принадлежат SQL Store; frontend не отбирает предложения повторно. Повторённые query-параметры обозначают несколько брендов/категорий. Каталог показывает активное ограничение и ссылку «Все товары» для сброса; фильтры сохраняются при прямом открытии URL и Back/Forward, могут применяться совместно.
 - Категории в хлебных крошках карточки ведут на `/?categoryUuid=<uuid>`, включая конечную категорию. Последним текущим элементом Breadcrumb служит название товара; заголовок товара сохраняет своё место под крошками. Пути и названия приходят из Store через Client gateway; дерево категорий frontend не вычисляет.
 - Длинное описание в «О товаре» ограничено пятью строками через ExpandableText из design; кнопки «Читать полностью»/«Свернуть» не меняют размер caption-l и состав характеристик. Короткий текст отображается без кнопки. Раскрытие привязано к UUID предложения.
@@ -135,7 +134,8 @@
 
 - Для подтверждения требуются телефон с кодом страны и email. Телефон — для связи
   менеджера, email — для ссылки и чека. Контакты остаются на backend и доступны сотрудникам; публичный
-  OrderEntity и страница заказа не содержат телефон и email. Проверка принадлежности и привязка к User не добавлены.
+  OrderEntity и страница заказа не содержат телефон и email. Заказ принадлежит аккаунту покупателя;
+  Client Gateway проверяет сессию и владельца, включая персональные ссылки.
 - `@module/commerce` содержит три framework-единицы: CartModule, CheckoutModule, OrderModule.
   Route entries: `/cart`, `/checkout/[externalUuid]`, `/orders/[externalUuid]`. Proxy готовит сессию для всех них.
 - Cart widget остаётся единственным владельцем live Cart. Экран передаёт только выбранные
@@ -157,10 +157,7 @@
   Периодического HTTP-опроса заказа нет; OrderObservationProvider удалён.
   Сокет заказов для клиента в этой задаче не подключён.
 
-- Переходы после commerce actions выполняет NextNavigateServiceInterface из
-  @sellgar/app/next. Сервис автоматически зарегистрирован адаптером и использует
-  общий с Link индикатор/готовность модуля. CommerceNavigationHost и приложение
-  BrowserCommerceNavigation удалены. UI не дублирует успешные последствия action.
+- Переходы после commerce actions выполняет core NavigateServiceInterface по токенам из `@library/navigation`. UI не дублирует успешные последствия action; fallback и активация принадлежат обычному core/React lifecycle.
 - OrderModule использует стандартный SSR snapshot без дополнительных hydration modes.
   Query валидируется loader/action; начальный запрос при гидратации не повторяется.
   Referrer-Policy=no-referrer и private/no-store;
@@ -187,8 +184,8 @@
 
 - Мини-корзина использует Typography и LinkTypography кита; CSS отвечает за композицию, цвета состояний и размеры областей, не дублирует размер/начертание шрифта. Контролы: Kit Button/Checkbox/QuantityStepper/Popover/InputPhone2/Modal/Notification. ProductCard и Next Image в library/design — композиция и технический адаптер, не копии primitives кита. Обёртки spinbutton сохраняют клавиатурный доступ QuantityStepper, чей текущий Kit API его не предоставляет.
 
-- Пользователь 2026-11-29 разрешил доработку Next-адаптера, запретив изменения core. Навигация переведена на NextNavigateServiceInterface. Ошибки loader/активации остаются в штатных Next error boundaries; metadata Module.exception/fallback в этом адаптере не используются. Подробности: docs/framework-alignment.md и framework docs/next-navigation.md.
-- В SSR view читают подготовленные loader data. Методы controller через useController во время render не вызывать: Next ClientModule до активации их не исполняет. В Cart отдельный CartSelectionController владеет выбором: loader возвращает корзину, выбранные UUID и сумму серверных subtotal; action меняет выбор и ревалидирует этот loader. CartSelectionProvider в lifecycle модуля ревалидирует его при обновлении общего Cart snapshot, без повторного HTTP GET; подписка снимается при выходе. Финансовые итоги заказа остаются на backend.
+- Пользователь запретил изменения core и исходного React-слоя. Витрина использует отдельный скопированный React adapter с Next SSR transport. Ошибки браузерных loader/активации и module fallback обрабатываются его штатным renderer-ом; ошибки серверной подготовки передаются HTTP/Next boundary.
+- В SSR view читают подготовленные loader data. Методы controller через useController во время render не вызывать: View получает loader results подготовленного core-модуля. В Cart отдельный CartSelectionController владеет выбором: loader возвращает корзину, выбранные UUID и сумму серверных subtotal; action меняет выбор и ревалидирует этот loader. CartSelectionProvider в lifecycle модуля ревалидирует его при обновлении общего Cart snapshot, без повторного HTTP GET; подписка снимается при выходе. Финансовые итоги заказа остаются на backend.
 
 - Order принимает `partially_returned` и `returned` как серверные статусы
   оформленного частичного/полного возврата. Они не вычисляются по сумме,
@@ -198,7 +195,9 @@
 
 - HTTP 401 session bootstrap означает публичный просмотр без сессии. Proxy передаёт server-owned null вместо гостевой сессии; SessionState и CartApplicationState поддерживают такой snapshot.
 - CartProvider не загружает корзину и не открывает приватный socket до получения аккаунтной сессии. Login/logout не создают гостя. SessionService сохраняет отсутствие сессии после 401, а 5xx не выдаёт за анонимность.
-- `/sign-in` — отдельный `@module/sign-in`: Kit Field/Input/Caption/Button, RHF/Yup. Контроллер использует SessionAuthenticationInterface, ошибки HTTP возвращает в RHF root.server; общая ошибка находится под паролем. Регистрация через OTP пока не реализована.
-- Каталог и карточка публичны. Route groups `(anonymous)` и `(private)` используют Next layout policies: вход доступен без сессии, корзина и оформление требуют аккаунт. Персональные ссылки заказа сохраняют прежний контракт.
-- `@feature/authentication-required` владеет отдельным диалогом на modal-слое framework Feature. Публичный AuthenticationRequiredServiceInterface.open открывает процесс; Kit Modal содержит «Отмена» и «Войти». Контроллер фичи переходит на `/sign-in` через NextNavigateServiceInterface. UserRequest для этого процесса не используется.
+- `/sign-in` — отдельный `@module/sign-in`: Kit Field/Input/Caption/Button, RHF/Yup. Контроллер использует SessionAuthenticationInterface, ошибки HTTP возвращает в RHF root.server; общая ошибка находится под паролем. Основной вход — email/OTP; новый покупатель обязательно устанавливает пароль, существующий может выбрать пароль на шаге OTP. Владение и проверки: docs/customer-authentication.md.
+- Каталог и карточка публичны. Политики в `application/routing/routes.ts` допускают вход без сессии; корзина, оформление и `/orders/:externalUuid` требуют аккаунт. Layout не владеет policy. Персональная ссылка не обходит policy и проверку владельца в Gateway.
+- `@feature/authentication-required` владеет отдельным диалогом на modal-слое framework Feature. Публичный AuthenticationRequiredServiceInterface.open открывает процесс; Kit Modal содержит «Отмена» и «Войти». Контроллер фичи переходит на `/sign-in` через core NavigateServiceInterface и SignInRoute. UserRequest для этого процесса не используется.
 - CartControl отображается через CustomerSessionGuard. Командный guard проверяет текущую сессию перед Cart action: без неё открывает AuthenticationRequiredFeature и прекращает команду. Доступные товары остаются кликабельными после подготовки модуля; отсутствие загруженной корзины не блокирует первое добавление.
+
+- `@widget/otp` — отдельный framework Widget с собственными controller/bindings/view. Принимает OtpProcessInterface конкретного процесса; аккаунты, сессии и навигация принадлежат вызывающему модулю. `@module/sign-in` подключает его через публичный WidgetHost из `@sellgar/app/next`.

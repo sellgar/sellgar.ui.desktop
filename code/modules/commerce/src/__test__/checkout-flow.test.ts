@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 import { NotFoundException } from '@sellgar/app';
 
+import {CheckoutRoute, OrderRoute} from '@library/navigation';
 import type { ConfirmOrderInput, CreateOrderDraftInput } from '@library/domain';
 
 import { CartController } from '../cart/classes/controller/cart/cart.controller';
@@ -29,7 +30,7 @@ test('checkout selects whole current rows only; request retry preserves command 
   const service = orders(),
     nav = navigation();
   const received: CreateOrderDraftInput[] = [],
-    destinations: string[] = [];
+    destinations: unknown[] = [];
   const first = item(uuid, 2, '9'),
     second = item(other, 3, '7');
 
@@ -39,8 +40,8 @@ test('checkout selects whole current rows only; request retry preserves command 
 
     return order();
   };
-  nav.to = async (path) => {
-    destinations.push(path);
+  nav.to = async (path, options) => {
+    destinations.push({path, options});
   };
   const controller = new CartController(carts([first, second]), service, nav, notifications);
   const args = { signal: signal(), payload: { recordUuids: [uuid] } };
@@ -50,7 +51,7 @@ test('checkout selects whole current rows only; request retry preserves command 
   await controller.action(args);
   assert.deepEqual(received[0], received[1]);
   assert.deepEqual(received[1].items, [{ recordUuid: uuid, quantity: 2, expectedItemVersion: '9' }]);
-  assert.equal(destinations[0], `/checkout/${externalUuid}`);
+  assert.deepEqual(destinations[0], {path: CheckoutRoute, options: {params: {externalUuid}}});
   await controller.action({ signal: signal(), payload: { recordUuids: [other] } });
   assert.notEqual(received[1].commandId, received[2].commandId);
   assert.equal(first.quantity, 2);
@@ -80,10 +81,10 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   const service = orders(),
     nav = navigation();
   const inputs: ConfirmOrderInput[] = [];
-  let destination = '';
+  let destination: unknown;
 
-  nav.to = async (path) => {
-    destination = path;
+  nav.to = async (path, options) => {
+    destination = {path, options};
   };
   service.confirm = async (_uuid, input) => {
     inputs.push(input);
@@ -99,7 +100,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   };
 
   await assert.rejects(controller.action(args));
-  assert.equal(destination, '');
+  assert.equal(destination, undefined);
   await controller.action(args);
   assert.deepEqual(inputs[0], inputs[1]);
   assert.deepEqual(inputs[0], {
@@ -107,7 +108,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
     email: 'buyer@example.org',
     phone: '+79991234567',
   });
-  assert.equal(destination, `/orders/${externalUuid}?access=${token}`);
+  assert.deepEqual(destination, {path: OrderRoute, options: {params: {externalUuid}, query: {access: token}}});
   const before = inputs.length;
 
   await assert.rejects(controller.action({ ...args, payload: { ...args.payload, email: 'wrong' } }));
@@ -145,7 +146,7 @@ test('linked order read and payment use the capability, not a browser-supplied o
 
     return order('processing');
   };
-  const controller = new OrderController(service, notifications, revalidation),
+  const controller = new OrderController(service, notifications, revalidation, {current: () => ({access: token})}),
     args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access: token } }, payload: '1' };
   const page = await controller.loader(args);
 
@@ -168,7 +169,7 @@ test('404 is a missing order; transport failure propagates', async () => {
   service.get = async () => {
     throw new NotFoundException('missing');
   };
-  const controller = new OrderController(service, notifications, revalidation);
+  const controller = new OrderController(service, notifications, revalidation, {current: () => ({})});
 
   assert.deepEqual(
     await controller.loader({ signal: signal(), params: { externalUuid }, props: { searchParams: {} } }),
@@ -217,10 +218,12 @@ test('order query rejects malformed or repeated access keys before any request',
 
     return order('ready');
   };
-  const controller = new OrderController(service, notifications, revalidation);
+  let query: Record<string, unknown> = {};
+  const controller = new OrderController(service, notifications, revalidation, {current: () => query});
 
   for (const access of ['', 'invalid', [token, token], null]) {
-    const args = { signal: signal(), params: { externalUuid }, props: { searchParams: { access } }, payload: '1' };
+    query = {access};
+    const args = { signal: signal(), params: { externalUuid }, payload: '1' };
 
     await assert.rejects(controller.loader(args));
     await assert.rejects(controller.action(args));

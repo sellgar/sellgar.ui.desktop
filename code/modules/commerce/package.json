@@ -13,6 +13,7 @@
     "@hookform/resolvers": "7.0.13",
     "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
+    "@library/navigation": "workspace:*",
     "@sellgar/app": "workspace:*",
     "@sellgar/kit": "workspace:*",
     "@widget/cart": "workspace:*",

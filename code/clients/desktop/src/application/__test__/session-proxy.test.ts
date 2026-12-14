@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { afterEach, mock, test } from 'node:test';
 
+import { NEXT_REQUEST_URL_HEADER } from '@sellgar/app/next';
+
 // Next's bundler resolves this extensionless subpath; Node's test runtime needs the file extension.
 const resolution = registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -34,7 +36,12 @@ test('prepares a customer session for the same SSR request and preserves every g
   });
   const response = await proxy(
     new NextRequest('http://localhost:3100/offers/test', {
-      headers: { 'user-agent': 'ssr-test', 'x-sellgar-session': '{"spoofed":true}', cookie: 'preference=light' },
+      headers: {
+        'user-agent': 'ssr-test',
+        'x-sellgar-session': '{"spoofed":true}',
+        [NEXT_REQUEST_URL_HEADER]: '/spoofed',
+        cookie: 'preference=light',
+      },
     }),
   );
   const device = response.cookies.get('sellgar.deviceUuid')?.value;
@@ -55,6 +62,7 @@ test('prepares a customer session for the same SSR request and preserves every g
   assert.ok(issuedCookies.some((cookie) => cookie.startsWith('refresh=issued-refresh;')));
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
   assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.equal(response.headers.get(`x-middleware-request-${NEXT_REQUEST_URL_HEADER}`), '/offers/test');
 });
 
 test('keeps the existing device and rejects an unavailable session before rendering a personal page', async () => {

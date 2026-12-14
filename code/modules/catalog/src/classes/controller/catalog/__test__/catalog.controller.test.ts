@@ -28,8 +28,9 @@ test('catalog controller forwards its input to the service and serializes nested
       return { offer, siblingOffers: [offer] };
     },
   };
-  const controller = new CatalogController(service);
-  const result = await controller.loader({ signal: abort.signal, props: { searchParams: {} } });
+  let query: Record<string, unknown> = {};
+  const controller = new CatalogController(service, {current: () => query});
+  const result = await controller.loader({ signal: abort.signal});
 
   assert.equal(result.products[0].uuid, offerUuid);
   assert.equal(Object.getPrototypeOf(result.products[0]), Object.prototype);
@@ -48,16 +49,17 @@ test('catalog controller propagates loading failures and cancellation to the fra
   };
 
   mock.method(console, 'error', () => {});
-  const controller = new CatalogController(service);
+  let query: Record<string, unknown> = {};
+  const controller = new CatalogController(service, {current: () => query});
 
-  await assert.rejects(controller.loader({ signal: abort.signal, props: { searchParams: {} } }), {
+  await assert.rejects(controller.loader({ signal: abort.signal}), {
     message: 'unavailable',
   });
   abort.abort();
   mock.method(service, 'getAll', async () => {
     throw abort.signal.reason;
   });
-  await assert.rejects(controller.loader({ signal: abort.signal, props: { searchParams: {} } }), {
+  await assert.rejects(controller.loader({ signal: abort.signal}), {
     name: 'AbortError',
   });
 });
@@ -74,17 +76,20 @@ test('catalog validates brand codes from the URL and forwards them without filte
       throw new Error('Unused');
     },
   };
-  const controller = new CatalogController(service);
+  let query: Record<string, unknown> = {};
+  const controller = new CatalogController(service, {current: () => query});
   const signal = new AbortController().signal;
 
   for (const brandCode of ['samsung', ['apple', 'samsung']]) {
-    const result = await controller.loader({ signal, props: { searchParams: { brandCode } } });
+    query = {brandCode};
+    const result = await controller.loader({ signal });
 
     assert.deepEqual(received, [brandCode, undefined, signal]);
     assert.equal(result.brandFiltered, true);
   }
   for (const brandCode of ['', null, ['apple', ''], { code: 'apple' }]) {
-    await assert.rejects(controller.loader({ signal, props: { searchParams: { brandCode } } }));
+    query = {brandCode};
+    await assert.rejects(controller.loader({ signal }));
   }
 });
 
@@ -100,13 +105,15 @@ test('catalog validates category UUIDs and passes combined filters to the servic
       throw new Error('Unused');
     },
   };
-  const controller = new CatalogController(service);
+  let query: Record<string, unknown> = {};
+  const controller = new CatalogController(service, {current: () => query});
   const signal = new AbortController().signal;
   const first = 'f7959bed-68ee-4943-bc7d-31165e6c85a4';
   const second = 'dd0cdf36-6737-46fe-bb8f-f72a7ae824bd';
 
   for (const categoryUuid of [first, [first, second]]) {
-    const result = await controller.loader({ signal, props: { searchParams: { categoryUuid, brandCode: 'nike' } } });
+    query = {categoryUuid, brandCode: 'nike'};
+    const result = await controller.loader({signal});
 
     assert.deepEqual(received, ['nike', categoryUuid, signal]);
     assert.equal(result.categoryFiltered, true);
@@ -115,7 +122,8 @@ test('catalog validates category UUIDs and passes combined filters to the servic
   const getAll = mock.method(service, 'getAll');
 
   for (const categoryUuid of ['', 'bad', null, [first, 'bad'], { uuid: first }]) {
-    await assert.rejects(controller.loader({ signal, props: { searchParams: { categoryUuid } } }));
+    query = {categoryUuid};
+    await assert.rejects(controller.loader({signal}));
   }
   assert.equal(getAll.mock.callCount(), 0);
 });

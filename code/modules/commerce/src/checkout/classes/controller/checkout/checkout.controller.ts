@@ -1,7 +1,7 @@
 import { isEmail, isPhoneNumber } from 'class-validator';
 
-import { Controller, Inject, NotificationServiceInterface } from '@sellgar/app';
-import { NextNavigateServiceInterface } from '@sellgar/app/next';
+import { Controller, Inject, NotificationServiceInterface, NavigateServiceInterface } from '@sellgar/app';
+import { OrderRoute } from '@library/navigation';
 
 import { type OrderEntity, OrderServiceInterface } from '@library/domain';
 
@@ -17,7 +17,7 @@ export class CheckoutController implements CheckoutControllerInterface {
 
   constructor(
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
-    @Inject(NextNavigateServiceInterface) private readonly navigation: NextNavigateServiceInterface,
+    @Inject(NavigateServiceInterface) private readonly navigation: Pick<NavigateServiceInterface, 'to'>,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
   ) {}
 
@@ -28,7 +28,7 @@ export class CheckoutController implements CheckoutControllerInterface {
   }
 
   async action(args: Parameters<CheckoutControllerInterface['action']>[0]): Promise<void> {
-    let destination: string;
+    let destination: {externalUuid: string; accessToken: string};
 
     try {
       const email = args.payload.email.trim();
@@ -49,7 +49,7 @@ export class CheckoutController implements CheckoutControllerInterface {
       );
 
       args.signal.throwIfAborted();
-      destination = `/orders/${result.order.externalUuid}?access=${encodeURIComponent(result.accessToken)}`;
+      destination = {externalUuid: result.order.externalUuid, accessToken: result.accessToken};
     } catch (error) {
       if (args.signal.aborted) throw error;
 
@@ -64,6 +64,6 @@ export class CheckoutController implements CheckoutControllerInterface {
       throw error;
     }
 
-    await this.navigation.to(destination);
+    await this.navigation.to(OrderRoute, {params: {externalUuid: destination.externalUuid}, query: {access: destination.accessToken}});
   }
 }

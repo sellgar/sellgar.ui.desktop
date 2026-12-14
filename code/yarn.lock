@@ -140,6 +140,7 @@ __metadata:
     "@feature/authentication-required": "workspace:*"
     "@layout/root": "npm:0.0.1"
     "@library/domain": "npm:0.0.1"
+    "@library/navigation": "workspace:*"
     "@library/session": "workspace:*"
     "@library/socket-io": "workspace:*"
     "@module/catalog": "npm:0.0.1"
@@ -259,6 +260,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@feature/authentication-required@workspace:features/authentication-required"
   dependencies:
+    "@library/navigation": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"
     react: "npm:19.3.1"
@@ -841,6 +843,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@layout/root@workspace:layouts/root"
   dependencies:
+    "@library/navigation": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"
     "@types/react": "npm:19.3.3"
@@ -880,6 +883,12 @@ __metadata:
     reflect-metadata: "npm:0.2.2"
   peerDependencies:
     react: 19.3.1
+  languageName: unknown
+  linkType: soft
+
+"@library/navigation@workspace:*, @library/navigation@workspace:library/navigation":
+  version: 0.0.0-use.local
+  resolution: "@library/navigation@workspace:library/navigation"
   languageName: unknown
   linkType: soft
 
@@ -923,6 +932,7 @@ __metadata:
     "@hookform/resolvers": "npm:7.0.13"
     "@library/design": "workspace:*"
     "@library/domain": "workspace:*"
+    "@library/navigation": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"
     "@widget/cart": "workspace:*"
@@ -961,13 +971,17 @@ __metadata:
   resolution: "@module/sign-in@workspace:modules/sign-in"
   dependencies:
     "@hookform/resolvers": "npm:7.0.13"
+    "@library/domain": "workspace:*"
     "@library/session": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"
+    "@widget/otp": "workspace:*"
     react: "npm:19.3.1"
     react-hook-form: "npm:7.93.0"
     yup: "npm:1.7.1"
   peerDependencies:
+    class-transformer: ^0.5.1
+    class-validator: ^0.15.1
     react-dom: ^19
     reflect-metadata: ^0.2.2
   languageName: unknown
@@ -1195,6 +1209,8 @@ __metadata:
   dependencies:
     "@library/design": "workspace:*"
     "@library/domain": "workspace:*"
+    "@library/navigation": "workspace:*"
+    "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"
     "@types/react": "npm:19.3.3"
     next: "npm:16.5.1"
@@ -2016,6 +2032,7 @@ __metadata:
     "@feature/authentication-required": "workspace:*"
     "@library/design": "workspace:*"
     "@library/domain": "workspace:*"
+    "@library/navigation": "workspace:*"
     "@library/session": "workspace:*"
     "@library/socket-io": "workspace:*"
     "@sellgar/app": "workspace:*"
@@ -2025,6 +2042,25 @@ __metadata:
     next: "npm:16.5.1"
     react: "npm:19.3.1"
     reflect-metadata: "npm:0.2.2"
+  languageName: unknown
+  linkType: soft
+
+"@widget/otp@workspace:*, @widget/otp@workspace:widgets/otp":
+  version: 0.0.0-use.local
+  resolution: "@widget/otp@workspace:widgets/otp"
+  dependencies:
+    "@hookform/resolvers": "npm:7.0.13"
+    "@library/domain": "workspace:*"
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    react: "npm:19.3.1"
+    react-hook-form: "npm:7.93.0"
+    yup: "npm:1.7.1"
+  peerDependencies:
+    class-transformer: ^0.5.1
+    class-validator: ^0.15.1
+    react-dom: ^19
+    reflect-metadata: ^0.2.2
   languageName: unknown
   linkType: soft
 

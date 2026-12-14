@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { NEXT_REQUEST_URL_HEADER } from '@sellgar/app/next/request';
+
 import { resolveGatewayUrl } from '@library/domain/gateway-url';
 
 const DEVICE_COOKIE = 'sellgar.deviceUuid';
@@ -8,6 +10,7 @@ export async function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
 
   headers.delete('x-sellgar-session');
+  headers.set(NEXT_REQUEST_URL_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   const deviceUuid = request.cookies.get(DEVICE_COOKIE)?.value ?? crypto.randomUUID();
   const gatewayUrl = process.env.CLIENT_GATEWAY_URL ?? process.env.PUBLIC_CLIENT_GATEWAY_URL ?? 'http://localhost:4030';
   let session: Response;
@@ -66,4 +69,4 @@ function unavailable(): NextResponse {
   });
 }
 
-export const config = { matcher: ['/', '/sign-in', '/offers/:path*', '/cart', '/checkout/:path*', '/orders/:path*'] };
+export const config = { matcher: ['/((?!_next/|healthz|favicon.ico).*)'] };

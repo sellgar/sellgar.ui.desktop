@@ -1,3 +1,5 @@
+> Historical report for the previous file-route adapter. The active routing architecture is described in [core-routing-ssr.md](core-routing-ssr.md).
+
 # Framework alignment
 
 ## Task contract

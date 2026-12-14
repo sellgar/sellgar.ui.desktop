@@ -6,6 +6,7 @@ import {
   Inject,
   NotificationServiceInterface,
   RevalidateServiceInterface,
+  RouteQueryServiceInterface,
   UserRequestServiceInterface,
 } from '@sellgar/app';
 
@@ -24,6 +25,7 @@ export class OrderCancellationController implements OrderCancellationControllerI
     @Inject(UserRequestServiceInterface) private readonly requests: UserRequestServiceInterface,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
     @Inject(RevalidateServiceInterface) private readonly revalidation: RevalidateServiceInterface,
+    @Inject(RouteQueryServiceInterface) private readonly query: Pick<RouteQueryServiceInterface, 'current'>,
   ) {}
 
   async action(args: Parameters<OrderCancellationControllerInterface['action']>[0]): Promise<void> {
@@ -39,7 +41,7 @@ export class OrderCancellationController implements OrderCancellationControllerI
 
     try {
       args.signal.throwIfAborted();
-      const query = plainToInstance(OrderQueryDto, args.props.searchParams, { excludeExtraneousValues: true });
+      const query = plainToInstance(OrderQueryDto, this.query.current(), { excludeExtraneousValues: true });
 
       await validateOrReject(query);
       const key = `${args.params.externalUuid}:${args.payload}`;

@@ -8,6 +8,8 @@ import { BankCardLineIcon, TruckLineIcon } from '@sellgar/kit/icons';
 import { ExpandableText } from '@library/design';
 import type { CategoryPathEntity, StoreOfferEntity } from '@library/domain';
 
+import { CatalogRoute } from '@library/navigation';
+
 import { Brand } from './brand';
 import { Categories } from './categories';
 import s from './default.module.css';
@@ -69,7 +71,7 @@ export const OfferDetailsComponent: React.FC<IProps> = (props) => {
                 <Brand
                   name={offer.brand.name}
                   imageUrl={offer.brand.images[0]?.imageUrl}
-                  href={`/?${new URLSearchParams({ brandCode: offer.brand.code })}`}
+                  navigation={(navigate) => navigate.to(CatalogRoute, { query: { brandCode: offer.brand!.code } })}
                 />
               ) : null}
             </div>

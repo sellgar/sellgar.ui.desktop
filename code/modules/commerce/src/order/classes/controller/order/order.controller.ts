@@ -7,6 +7,7 @@ import {
   isHttpException,
   NotificationServiceInterface,
   RevalidateServiceInterface,
+  RouteQueryServiceInterface,
 } from '@sellgar/app';
 
 import { type OrderEntity, OrderServiceInterface } from '@library/domain';
@@ -23,10 +24,11 @@ export class OrderController implements OrderControllerInterface {
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
     @Inject(RevalidateServiceInterface) private readonly revalidation: RevalidateServiceInterface,
+    @Inject(RouteQueryServiceInterface) private readonly query: Pick<RouteQueryServiceInterface, 'current'>,
   ) {}
 
   async loader(args: Parameters<OrderControllerInterface['loader']>[0]): Promise<OrderPageEntity> {
-    const accessToken = await this.access(args.props.searchParams);
+    const accessToken = await this.access(this.query.current());
 
     try {
       const order = accessToken
@@ -49,7 +51,7 @@ export class OrderController implements OrderControllerInterface {
       const commandId = this.commands.get(key) ?? crypto.randomUUID();
 
       this.commands.set(key, commandId);
-      const accessToken = await this.access(args.props.searchParams);
+      const accessToken = await this.access(this.query.current());
       const input = { commandId, expectedVersion: args.payload };
 
       if (accessToken)
@@ -77,7 +79,7 @@ export class OrderController implements OrderControllerInterface {
     }
   }
 
-  private async access(searchParams: Record<string, unknown>): Promise<string | undefined> {
+  private async access(searchParams: Readonly<Record<string, unknown>>): Promise<string | undefined> {
     const query = plainToInstance(OrderQueryDto, searchParams, { excludeExtraneousValues: true });
 
     await validateOrReject(query);

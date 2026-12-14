@@ -2,10 +2,19 @@
 
 import React from 'react';
 
-import { Link, useApplicationState, useLoaderData, useModuleReady, useRevalidate, useSubmit } from '@sellgar/app/next';
+import {
+  NavLink,
+  useApplicationState,
+  useLoaderData,
+  useModuleReady,
+  useRevalidate,
+  useSubmit,
+} from '@sellgar/app/next';
 import { Button, Checkbox, Typography } from '@sellgar/kit';
 
 import { CartApplicationState } from '@widget/cart';
+
+import { CatalogRoute } from '@library/navigation';
 
 import { formatMoney } from '../../presentation/format-money';
 import { CartControllerInterface } from '../classes/controller/cart/cart-controller.interface';
@@ -25,9 +34,13 @@ export const ModuleView: React.FC = () => {
 
   return (
     <div className={s.page}>
-      <Link className={s.link} href="/">
-        Продолжить покупки
-      </Link>
+      <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+        {({ anchor }) => (
+          <a {...anchor} className={s.link}>
+            Продолжить покупки
+          </a>
+        )}
+      </NavLink>
       <Typography size="h4" weight="semi-bold">
         <h1>Корзина</h1>
       </Typography>

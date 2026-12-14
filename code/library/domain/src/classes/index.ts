@@ -8,3 +8,5 @@ export * from './variant/index.ts';
 export * from './store/index.ts';
 export * from './cart/index.ts';
 export * from './order/index.ts';
+export * from './otp/index.ts';
+export * from './authentication/index.ts';

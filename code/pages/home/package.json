@@ -10,6 +10,8 @@
   "dependencies": {
     "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
+    "@library/navigation": "workspace:*",
+    "@sellgar/app": "workspace:*",
     "@sellgar/kit": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1"

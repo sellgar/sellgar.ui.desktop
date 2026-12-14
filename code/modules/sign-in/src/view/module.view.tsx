@@ -2,16 +2,13 @@
 
 import React from 'react';
 
-import { Typography } from '@sellgar/kit';
-
 import s from './default.module.scss';
-import { Form } from './form';
+import { Header } from './header';
+import { StepFactory } from './step-factory';
 
 export const ModuleView: React.FC = () => (
   <section className={s.wrapper} aria-labelledby="sign-in-title">
-    <Typography size="h4" weight="semi-bold">
-      <h1 id="sign-in-title">Вход в аккаунт</h1>
-    </Typography>
-    <Form />
+    <Header />
+    <StepFactory />
   </section>
 );

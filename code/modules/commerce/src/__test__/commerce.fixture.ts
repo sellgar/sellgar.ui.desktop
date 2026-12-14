@@ -1,5 +1,5 @@
 import type { NotificationServiceInterface, RevalidateServiceInterface } from '@sellgar/app';
-import type { NextNavigateServiceInterface } from '@sellgar/app/next';
+import type {NavigateServiceInterface} from '@sellgar/app';
 
 import { CartEntity, CartItemEntity, OrderEntity, type OrderServiceInterface } from '@library/domain';
 import type { CartWidgetServiceInterface } from '@widget/cart';
@@ -72,7 +72,7 @@ export const orders = (): OrderServiceInterface => ({
   getLinked: async () => order('ready'),
   payLinked: async () => order('processing'),
 });
-export const navigation = (): NextNavigateServiceInterface => ({
+export const navigation = (): Pick<NavigateServiceInterface, 'to'> => ({
   to: async () => undefined,
 });
 export const notifications: NotificationServiceInterface = { show: () => ({ id: 'test', close: () => undefined }) };

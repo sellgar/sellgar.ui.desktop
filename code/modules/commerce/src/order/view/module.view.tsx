@@ -3,8 +3,10 @@
 import cn from 'classnames';
 import React from 'react';
 
-import { Link, useLoaderData, useSubmit } from '@sellgar/app/next';
+import { NavLink, useLoaderData, useSubmit } from '@sellgar/app/next';
 import { Button, Typography } from '@sellgar/kit';
+
+import { CartRoute, CatalogRoute, CheckoutRoute } from '@library/navigation';
 
 import { formatMoney } from '../../presentation/format-money';
 import { OrderItems } from '../../presentation/order-items';
@@ -29,18 +31,20 @@ export const ModuleView: React.FC = () => {
 
   return (
     <div className={s.page}>
-      <Link className={s.link} href="/">
-        В каталог
-      </Link>
+      <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+        {({ anchor }) => (
+          <a {...anchor} className={s.link}>
+            В каталог
+          </a>
+        )}
+      </NavLink>
       <Typography size="h4" weight="semi-bold">
         <h1>Ваш заказ</h1>
       </Typography>
       {!order ? (
         <section className={s.panel}>
           <Typography size="body-s" weight="regular">
-            <p>
-              Заказ не найден. Проверьте персональную ссылку или вернитесь в той же сессии, в которой его оформляли.
-            </p>
+            <p>Заказ не найден. Проверьте ссылку и убедитесь, что вошли в аккаунт, с которого оформляли заказ.</p>
           </Typography>
         </section>
       ) : (
@@ -144,20 +148,30 @@ export const ModuleView: React.FC = () => {
               </Typography>
             ) : null}
             {order.status === 'draft' ? (
-              <Link className={s.link} href={`/checkout/${order.externalUuid}`}>
-                Продолжить оформление
-              </Link>
+              <NavLink
+                navigation={(navigate) => navigate.to(CheckoutRoute, { params: { externalUuid: order.externalUuid } })}
+              >
+                {({ anchor }) => (
+                  <a {...anchor} className={s.link}>
+                    Продолжить оформление
+                  </a>
+                )}
+              </NavLink>
             ) : null}
             {hasPersonalLink ? (
               <Typography size="caption-l" weight="regular">
                 <p className={s.secondary}>
-                  Сохраните персональную ссылку. По ней можно вернуться к заказу; не передавайте её посторонним.
+                  Сохраните ссылку, чтобы вернуться к заказу. Для просмотра потребуется войти в свой аккаунт.
                 </p>
               </Typography>
             ) : null}
-            <Link className={s.link} href="/cart">
-              Открыть корзину
-            </Link>
+            <NavLink navigation={(navigate) => navigate.to(CartRoute)}>
+              {({ anchor }) => (
+                <a {...anchor} className={s.link}>
+                  Открыть корзину
+                </a>
+              )}
+            </NavLink>
           </aside>
         </div>
       )}

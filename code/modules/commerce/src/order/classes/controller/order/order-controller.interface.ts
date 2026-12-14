@@ -1,14 +1,13 @@
-import type { ControllerArgs, WithParams, WithPayload, WithProps } from '@sellgar/app';
+import type { ControllerArgs, WithParams, WithPayload } from '@sellgar/app';
 
 import type { OrderPageEntity } from './domain/order-page.entity';
-import type { OrderPropsInput } from './input/order-props.input';
 
 export abstract class OrderControllerInterface {
   abstract loader(
-    args: ControllerArgs<WithParams<{ externalUuid: string }, WithProps<OrderPropsInput>>>,
+    args: ControllerArgs<WithParams<{ externalUuid: string }>>,
   ): Promise<OrderPageEntity>;
 
   abstract action(
-    args: ControllerArgs<WithParams<{ externalUuid: string }, WithProps<OrderPropsInput, WithPayload<string>>>>,
+    args: ControllerArgs<WithParams<{ externalUuid: string }, WithPayload<string>>>,
   ): Promise<void>;
 }

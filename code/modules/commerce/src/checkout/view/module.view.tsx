@@ -2,8 +2,10 @@
 
 import React from 'react';
 
-import { Link, useLoaderData, useRevalidate } from '@sellgar/app/next';
+import { NavLink, useLoaderData, useRevalidate } from '@sellgar/app/next';
 import { Button, Typography } from '@sellgar/kit';
+
+import { CartRoute, OrderRoute } from '@library/navigation';
 
 import { CheckoutControllerInterface } from '../classes/controller/checkout/checkout-controller.interface';
 import { ConfirmationForm } from './confirmation-form';
@@ -15,9 +17,13 @@ export const ModuleView: React.FC = () => {
 
   return (
     <div className={s.page}>
-      <Link className={s.link} href="/cart">
-        Вернуться в корзину
-      </Link>
+      <NavLink navigation={(navigate) => navigate.to(CartRoute)}>
+        {({ anchor }) => (
+          <a {...anchor} className={s.link}>
+            Вернуться в корзину
+          </a>
+        )}
+      </NavLink>
       <Typography size="h4" weight="semi-bold">
         <h1>Оформление заказа</h1>
       </Typography>
@@ -33,9 +39,15 @@ export const ModuleView: React.FC = () => {
             </p>
           </Typography>
           {order.paymentDueAt !== null ? (
-            <Link className={s.link} href={`/orders/${order.externalUuid}`}>
-              Открыть заказ
-            </Link>
+            <NavLink
+              navigation={(navigate) => navigate.to(OrderRoute, { params: { externalUuid: order.externalUuid } })}
+            >
+              {({ anchor }) => (
+                <a {...anchor} className={s.link}>
+                  Открыть заказ
+                </a>
+              )}
+            </NavLink>
           ) : order.status === 'confirming' || order.status === 'rejecting' ? (
             <Button
               type="button"

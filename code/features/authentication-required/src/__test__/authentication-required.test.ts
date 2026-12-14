@@ -3,6 +3,7 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import {SignInRoute} from '@library/navigation';
 import { SignInController } from '../classes/controller/sign-in/sign-in.controller';
 import { AuthenticationRequiredService } from '../classes/service/authentication-required/authentication-required.service';
 
@@ -29,7 +30,7 @@ test('dialog opens once, closes, unsubscribes and isolates instances', () => {
 
 test('sign-in closes the dialog before navigation starts and does not wait for the destination', async () => {
   const process = new AuthenticationRequiredService();
-  const destinations: string[] = [];
+  const destinations: unknown[] = [];
   const openedAtNavigation: boolean[] = [];
   let finish!: () => void;
   const pending = new Promise<void>((resolve) => {
@@ -52,7 +53,7 @@ test('sign-in closes the dialog before navigation starts and does not wait for t
 
   try {
     assert.equal(process.getSnapshot(), false);
-    assert.deepEqual(destinations, ['/sign-in']);
+    assert.deepEqual(destinations, [SignInRoute]);
     assert.deepEqual(openedAtNavigation, [false]);
   } finally {
     finish();

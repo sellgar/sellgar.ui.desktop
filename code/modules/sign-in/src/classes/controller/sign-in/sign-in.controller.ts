@@ -1,5 +1,4 @@
 import { Controller, Inject } from '@sellgar/app';
-import { NextNavigateServiceInterface } from '@sellgar/app/next';
 
 import { SessionAuthenticationInterface, SessionRequestError } from '@library/session';
 
@@ -9,7 +8,6 @@ import { SignInControllerInterface } from './sign-in-controller.interface';
 export class SignInController implements SignInControllerInterface {
   constructor(
     @Inject(SessionAuthenticationInterface) private readonly authentication: SessionAuthenticationInterface,
-    @Inject(NextNavigateServiceInterface) private readonly navigation: NextNavigateServiceInterface,
   ) {}
 
   async action(
@@ -37,6 +35,5 @@ export class SignInController implements SignInControllerInterface {
       throw error;
     }
 
-    await this.navigation.to('/', { replace: true });
   }
 }

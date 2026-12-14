@@ -2,10 +2,12 @@
 
 import React from 'react';
 
-import { type LayoutViewProps, Link } from '@sellgar/app/next';
+import { type LayoutViewProps, NavLink } from '@sellgar/app/next';
 import { Scrollbar, Typography } from '@sellgar/kit';
 
 import { CartControl } from '@widget/cart/control';
+
+import { CatalogRoute } from '@library/navigation';
 
 import s from './default.module.css';
 
@@ -19,15 +21,27 @@ export const LayoutView: React.FC<LayoutViewProps> = (props) => {
           </Typography>
           <nav className={s.nav}>
             <Typography size="caption-l" weight="regular">
-              <Link className={s.link} href="/">
-                Каталог
-              </Link>
-              <Link className={s.link} href="/">
-                Новинки
-              </Link>
-              <Link className={s.link} href="/">
-                Контакты
-              </Link>
+              <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+                {({ anchor }) => (
+                  <a {...anchor} className={s.link}>
+                    Каталог
+                  </a>
+                )}
+              </NavLink>
+              <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+                {({ anchor }) => (
+                  <a {...anchor} className={s.link}>
+                    Новинки
+                  </a>
+                )}
+              </NavLink>
+              <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+                {({ anchor }) => (
+                  <a {...anchor} className={s.link}>
+                    Контакты
+                  </a>
+                )}
+              </NavLink>
             </Typography>
           </nav>
           <div className={s.cart}>

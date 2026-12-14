@@ -18,6 +18,8 @@ export class SessionService implements SessionContextInterface, SessionAuthentic
 
   private lastActivityAt = 0;
 
+  private hydrated = false;
+
   private channel?: BroadcastChannel;
 
   constructor(
@@ -26,6 +28,7 @@ export class SessionService implements SessionContextInterface, SessionAuthentic
   ) {}
 
   hydrate(input: unknown): void {
+    this.hydrated = true;
     if (input === null) this.update(undefined);
     else this.accept(input);
 
@@ -62,7 +65,7 @@ export class SessionService implements SessionContextInterface, SessionAuthentic
   }
 
   async start(signal: AbortSignal): Promise<() => void> {
-    if (!this.current) await this.initialize(signal);
+    if (!this.hydrated) await this.initialize(signal);
 
     this.channel = new BroadcastChannel('sellgar.session');
     this.channel.onmessage = () => {
@@ -112,6 +115,14 @@ export class SessionService implements SessionContextInterface, SessionAuthentic
     }, signal);
   }
 
+  async refresh(signal?: AbortSignal): Promise<VisitorSession | undefined> {
+    const session = await this.synchronize(signal);
+
+    this.channel?.postMessage('changed');
+
+    return session;
+  }
+
   login(input: { login: string; password: string }, signal?: AbortSignal): Promise<VisitorSession> {
     return this.exclusive(async () => {
       const session = this.accept(await this.request('login', 'POST', input, signal));
@@ -130,7 +141,7 @@ export class SessionService implements SessionContextInterface, SessionAuthentic
     }, signal);
   }
 
-  private synchronize(signal: AbortSignal): Promise<VisitorSession | undefined> {
+  private synchronize(signal?: AbortSignal): Promise<VisitorSession | undefined> {
     return this.exclusive(async () => {
       try {
         return this.accept(await this.request('session', 'GET', undefined, signal));

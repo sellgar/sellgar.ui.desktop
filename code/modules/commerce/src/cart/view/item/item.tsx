@@ -2,11 +2,13 @@
 
 import React from 'react';
 
-import { Link, useApplicationState, useModuleReady, useSubmit } from '@sellgar/app/next';
+import { NavLink, useApplicationState, useModuleReady, useSubmit } from '@sellgar/app/next';
 import { Checkbox, QuantityStepper, Typography } from '@sellgar/kit';
 
 import type { CartItemEntity } from '@library/domain';
 import { CartApplicationState, CartQuantityControllerInterface } from '@widget/cart';
+
+import { OfferRoute } from '@library/navigation';
 
 import { formatMoney } from '../../../presentation/format-money';
 import s from './default.module.css';
@@ -40,9 +42,13 @@ export const Item: React.FC<IProps> = (props) => {
       <div className={s.details}>
         <Typography size="body-s" weight="medium">
           {item.canOpenProduct && item.offerUuid ? (
-            <Link className={s.link} href={`/offers/${item.offerUuid}`}>
-              {item.productName}
-            </Link>
+            <NavLink navigation={(navigate) => navigate.to(OfferRoute, { params: { uuid: item.offerUuid! } })}>
+              {({ anchor }) => (
+                <a {...anchor} className={s.link}>
+                  {item.productName}
+                </a>
+              )}
+            </NavLink>
           ) : (
             <p>{item.productName ?? 'Товар'}</p>
           )}

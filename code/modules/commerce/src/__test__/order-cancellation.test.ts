@@ -33,7 +33,7 @@ test('declining cancellation does not send a command or revalidate the order', a
     revalidate: async () => {
       reloads++;
     },
-  });
+  }, {current: () => ({})});
 
   await controller.action(args());
   assert.equal(commands, 0);
@@ -51,7 +51,7 @@ test('owner cancellation keeps the operation ID across an uncertain response and
 
     return service.get(code);
   };
-  const controller = new OrderCancellationController(service, requests(true), notifications, revalidation);
+  const controller = new OrderCancellationController(service, requests(true), notifications, revalidation, {current: () => ({})});
 
   await assert.rejects(controller.action(args()));
   await controller.action(args());
@@ -73,10 +73,12 @@ test('personal-link cancellation uses only the verified link contract and never 
 
     return service.get(externalUuid);
   };
-  const controller = new OrderCancellationController(service, requests(true), notifications, revalidation);
+  let access = token;
+  const controller = new OrderCancellationController(service, requests(true), notifications, revalidation, {current: () => ({access})});
 
   await controller.action(args(token));
   assert.equal(linked, 1);
+  access = 'invalid';
   await assert.rejects(controller.action(args('invalid')));
   assert.equal(linked, 1);
 });

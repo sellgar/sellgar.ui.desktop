@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { type BindingRegistryInterface, UseBindings } from '@sellgar/app';
-import { Application, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
+import { Application, Module, Route, Router, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
 
 import { AuthenticationRequiredServiceInterface } from '@feature/authentication-required';
 import { SessionContextInterface, type VisitorSession } from '@library/session';
@@ -13,6 +13,9 @@ import { CartCommandsFeature } from '../../../../cart-commands.feature';
 import { CartWidgetServiceInterface } from '../../../../cart-service.interface';
 import { CartQuantityControllerInterface } from '../cart-quantity-controller.interface';
 import type { CartQuantityInput } from '../input/cart-quantity.input';
+
+@Module({ view: () => null })
+class TestModule {}
 
 const recordUuid = '00000000-0000-4000-8000-000000000001';
 
@@ -34,6 +37,7 @@ const createApplication = (
   @UseBindings(CartServiceBindings)
   class TestApplication extends Application {
     protected configure(config: ApplicationConfiguratorInterface) {
+      config.router(new Router({ routes: [new Route({ load: async () => ({ TestModule }) })] }));
       config.features([CartCommandsFeature]);
     }
 
@@ -46,7 +50,9 @@ const createApplication = (
     }
   }
 
-  return new TestApplication();
+  return new TestApplication({
+    routerBridge: { runtimeRetention: 'release', initialize() {}, commit() {}, back() {}, dispose() {} },
+  });
 };
 
 test('Cart consumers share one framework action, processing and duplicate protection', async () => {

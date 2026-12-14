@@ -1,14 +1,15 @@
 import cn from 'classnames';
 import React from 'react';
 
-import { Link } from '@sellgar/app/next';
+import type { NavigationRequestFactory } from '@sellgar/app';
+import { NavLink } from '@sellgar/app/next';
 import { Badge, Typography } from '@sellgar/kit';
 
 import { Image } from '../image';
 import s from './default.module.css';
 
 interface IProps {
-  href: string;
+  navigation: NavigationRequestFactory;
   name: string;
   variantName: string;
   brandName?: string;
@@ -42,33 +43,37 @@ export const ProductCard: React.FC<IProps> = (props) => {
   );
 
   return (
-    <Link className={wrapperClassName} href={props.href} aria-label={linkLabel}>
-      <div className={s.preview}>{preview}</div>
-      <div className={s.body}>
-        {props.brandName ? (
-          <Typography size="caption-m" weight="regular">
-            <div className={s.brand}>{props.brandName}</div>
-          </Typography>
-        ) : null}
-        {!isCompact ? price : null}
-        <Typography size="caption-m" weight="regular">
-          <TitleTag className={s.title}>
-            <span className={s.name} title={isCompact ? props.name : undefined}>
-              {props.name}
-            </span>
-          </TitleTag>
-        </Typography>
-        {isCompact ? (
-          <Typography size="caption-m" weight="regular">
-            <div className={s.variant}>{props.variantName}</div>
-          </Typography>
-        ) : (
-          <div className={s.personalizations}>
-            <Badge label={props.variantName} size="sm" color="blue" />
+    <NavLink navigation={props.navigation}>
+      {({ anchor }) => (
+        <a {...anchor} className={wrapperClassName} aria-label={linkLabel}>
+          <div className={s.preview}>{preview}</div>
+          <div className={s.body}>
+            {props.brandName ? (
+              <Typography size="caption-m" weight="regular">
+                <div className={s.brand}>{props.brandName}</div>
+              </Typography>
+            ) : null}
+            {!isCompact ? price : null}
+            <Typography size="caption-m" weight="regular">
+              <TitleTag className={s.title}>
+                <span className={s.name} title={isCompact ? props.name : undefined}>
+                  {props.name}
+                </span>
+              </TitleTag>
+            </Typography>
+            {isCompact ? (
+              <Typography size="caption-m" weight="regular">
+                <div className={s.variant}>{props.variantName}</div>
+              </Typography>
+            ) : (
+              <div className={s.personalizations}>
+                <Badge label={props.variantName} size="sm" color="blue" />
+              </div>
+            )}
+            {isCompact ? price : null}
           </div>
-        )}
-        {isCompact ? price : null}
-      </div>
-    </Link>
+        </a>
+      )}
+    </NavLink>
   );
 };
