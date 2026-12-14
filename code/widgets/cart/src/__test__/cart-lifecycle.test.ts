@@ -3,12 +3,11 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { type BindingRegistryInterface, UseBindings } from '@sellgar/app';
-import { Application, Module, Route, Router, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
+import { type BindingRegistryInterface, SessionRuntimeStateInterface, UseBindings } from '@sellgar/app';
+import { Application, type ApplicationConfiguratorInterface, Module, Route, Router } from '@sellgar/app/next';
 
 import { AuthenticationRequiredServiceInterface } from '@feature/authentication-required';
 import { CartEntity, CartItemEntity, type CartServiceInterface } from '@library/domain';
-import { SessionContextInterface } from '@library/session';
 
 import { CartApplicationState } from '../cart.state';
 import { CartApplicationProvider } from '../cart-application.provider';
@@ -65,7 +64,6 @@ const setup = () => {
   let reads = 0;
   let subscriptions = 0;
   let hubDisposed = 0;
-  let sessionDisposed = 0;
   let updated: ((cart: CartEntity) => void | Promise<void>) | undefined;
   let finishRead!: (value: CartEntity) => void;
   let failRead!: (error: Error) => void;
@@ -116,19 +114,6 @@ const setup = () => {
           };
         },
       });
-      registry.bind(SessionContextInterface).toConstantValue({
-        getCurrent: () => ({
-          sessionUuid: uuid,
-          userUuid: '00000000-0000-4000-8000-000000000001',
-          expiresAt: '2099-01-01T00:00:00.000Z',
-        }),
-        subscribe: () => () => {
-          sessionDisposed++;
-        },
-        issueSocketTicket: async () => {
-          throw new Error('Unused');
-        },
-      });
     }
   }
 
@@ -139,6 +124,11 @@ const setup = () => {
       config.features([CartCommandsFeature]);
       config.states([CartApplicationState]);
       config.providers([CartApplicationProvider]);
+    }
+
+    override compose(): void {
+      super.compose();
+      this.getDependency(SessionRuntimeStateInterface).setAuthenticated();
     }
 
     changeQuantity(recordUuid: string, quantity: number) {
@@ -159,7 +149,7 @@ const setup = () => {
     finishRead: (value: CartEntity) => finishRead(value),
     getReads: () => reads,
     getSubscriptions: () => subscriptions,
-    getDisposals: () => [hubDisposed, sessionDisposed],
+    getDisposals: () => hubDisposed,
     update: (value: CartEntity) => updated?.(value),
   };
 };
@@ -200,13 +190,13 @@ test('application preloads Cart once before ready, exposes shared state and comm
     await runtime.app.initialize();
     assert.equal(runtime.getReads(), 1);
     assert.equal(runtime.getSubscriptions(), 1);
-    assert.deepEqual(runtime.getDisposals(), [0, 0]);
+    assert.deepEqual(runtime.getDisposals(), 0);
   } finally {
     await runtime.app.dispose();
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor);
     else Reflect.deleteProperty(globalThis, 'window');
   }
-  assert.deepEqual(runtime.getDisposals(), [1, 1]);
+  assert.deepEqual(runtime.getDisposals(), 1);
 });
 
 test('SSR prepares the Cart before ready; the browser restores it without a GET and applications isolate state', async () => {

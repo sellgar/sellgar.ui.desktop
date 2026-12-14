@@ -3,8 +3,7 @@ import { validateOrReject } from 'class-validator';
 
 import { Inject, Injectable } from '@sellgar/app';
 
-import { CartEntity, ConfigInterface } from '@library/domain';
-import { SessionContextInterface } from '@library/session';
+import { AuthenticationServiceInterface, CartEntity, ConfigInterface } from '@library/domain';
 import { type SocketIOConnectionInterface, SocketIOConnectionsInterface } from '@library/socket-io';
 
 import { CartChangesHubInterface } from './cart-changes-hub.interface';
@@ -15,13 +14,13 @@ export class CartChangesHub implements CartChangesHubInterface {
 
   constructor(
     @Inject(ConfigInterface) private readonly config: ConfigInterface,
-    @Inject(SessionContextInterface) sessions: SessionContextInterface,
+    @Inject(AuthenticationServiceInterface) authentication: AuthenticationServiceInterface,
     @Inject(SocketIOConnectionsInterface) connections: SocketIOConnectionsInterface,
   ) {
     this.connection = connections.get(config.getSocketGatewayUrl(), {
       addTrailingSlash: false,
       auth: (callback) => {
-        void sessions
+        void authentication
           .issueSocketTicket()
           .then(({ ticket }) => callback({ ticket }))
           .catch(() => callback({}));

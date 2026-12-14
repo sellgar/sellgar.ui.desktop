@@ -13,7 +13,6 @@
     "@layout/root": "0.0.1",
     "@library/domain": "0.0.1",
     "@library/navigation": "workspace:*",
-    "@library/session": "workspace:*",
     "@library/socket-io": "workspace:*",
     "@module/catalog": "0.0.1",
     "@module/commerce": "workspace:*",

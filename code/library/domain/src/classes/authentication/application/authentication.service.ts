@@ -1,11 +1,20 @@
 import { Inject, Injectable } from '@sellgar/app';
 
 import { AuthenticationGatewayInterface } from '../data/gateway/authentication-gateway.interface';
+import type { LoginInput } from '../input/login.input';
 import { AuthenticationServiceInterface } from './authentication-service.interface';
 
 @Injectable()
 export class AuthenticationService implements AuthenticationServiceInterface {
   constructor(@Inject(AuthenticationGatewayInterface) private readonly gateway: AuthenticationGatewayInterface) {}
+
+  login(input: LoginInput, signal?: AbortSignal) {
+    return this.gateway.login(input, signal);
+  }
+
+  issueSocketTicket(signal?: AbortSignal) {
+    return this.gateway.issueSocketTicket(signal);
+  }
 
   requestCode(login: string, signal?: AbortSignal) {
     return this.gateway.requestCode(login, signal);

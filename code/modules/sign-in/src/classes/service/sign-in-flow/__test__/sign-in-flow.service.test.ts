@@ -3,6 +3,8 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { ProfileEntity } from '@library/domain';
+
 import { SignInFlowService } from '../sign-in-flow.service';
 
 const challenge = { requestId: 'a'.repeat(43), expiresAt: '2099-01-01T00:00:00Z', retryAt: '2098-01-01T00:00:00Z' };
@@ -10,6 +12,10 @@ const setup = (step: 'authenticated' | 'set_password') => {
   const events: string[] = [];
   const service = new SignInFlowService(
     {
+      login: async () => {},
+      issueSocketTicket: async () => {
+        throw new Error('Unused');
+      },
       requestCode: async (login: string) => {
         events.push(`request:${login}`);
 
@@ -22,10 +28,22 @@ const setup = (step: 'authenticated' | 'set_password') => {
       },
     },
     {
-      refresh: async () => {
-        events.push('refresh');
+      get: async () => {
+        events.push('profile');
 
-        return { userUuid: 'buyer' };
+        return Object.assign(new ProfileEntity(), { user: { uuid: 'buyer' }, person: null });
+      },
+    } as never,
+    {
+      set: (key, profile) => {
+        assert.equal(key, ProfileEntity);
+        assert.equal(profile.user.uuid, 'buyer');
+        events.push('store');
+      },
+    } as never,
+    {
+      setAuthenticated: () => {
+        events.push('authenticated');
       },
     } as never,
     {
@@ -47,7 +65,7 @@ test('a new customer must set a password before session refresh and policy reval
   assert.equal(service.getSnapshot().step, 'set_password');
   assert.deepEqual(events, ['request:buyer@example.org', 'revalidate']);
   await service.setPassword('fixture-password');
-  assert.deepEqual(events.slice(-2), ['password', 'refresh']);
+  assert.deepEqual(events.slice(-4), ['password', 'profile', 'store', 'authenticated']);
 });
 
 test('an existing customer enters through OTP without being asked for a password', async () => {
@@ -55,7 +73,7 @@ test('an existing customer enters through OTP without being asked for a password
 
   await service.requestCode('buyer@example.org');
   await service.verify('123456');
-  assert.deepEqual(events, ['request:buyer@example.org', 'refresh']);
+  assert.deepEqual(events, ['request:buyer@example.org', 'profile', 'store', 'authenticated']);
 });
 
 test('switching to password and back preserves the entered email and challenge', async () => {

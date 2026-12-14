@@ -1,11 +1,10 @@
 import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
-import { Inject, Injectable } from '@sellgar/app';
+import { Inject, Injectable, SessionRuntimeStateInterface } from '@sellgar/app';
 import { ApplicationStateInterface } from '@sellgar/app/next';
 
 import { CartEntity } from '@library/domain';
-import { SessionContextInterface } from '@library/session';
 
 import type { CartSnapshot } from './cart-service.interface';
 import { CartStore } from './classes/store/cart/cart.store';
@@ -45,7 +44,7 @@ export class CartApplicationState extends ApplicationStateInterface<CartSnapshot
 
   constructor(
     @Inject(CartStore) private readonly state: CartStore,
-    @Inject(SessionContextInterface) private readonly sessions: SessionContextInterface,
+    @Inject(SessionRuntimeStateInterface) private readonly sessions: SessionRuntimeStateInterface,
   ) {
     super();
   }
@@ -55,7 +54,7 @@ export class CartApplicationState extends ApplicationStateInterface<CartSnapshot
   subscribe = (listener: () => void) => this.state.subscribe(listener);
 
   hydrate(snapshot: CartSnapshot): void {
-    if (!this.sessions.getCurrent()) {
+    if (this.sessions.phase !== 'authenticated') {
       this.state.clear();
 
       return;
@@ -67,7 +66,7 @@ export class CartApplicationState extends ApplicationStateInterface<CartSnapshot
   }
 
   serialize(): unknown {
-    if (!this.sessions.getCurrent()) return null;
+    if (this.sessions.phase !== 'authenticated') return null;
 
     const snapshot = this.state.getSnapshot();
 

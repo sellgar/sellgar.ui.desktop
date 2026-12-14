@@ -3,11 +3,10 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { type BindingRegistryInterface, UseBindings } from '@sellgar/app';
-import { Application, Module, Route, Router, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
+import { type BindingRegistryInterface, SessionRuntimeStateInterface, UseBindings } from '@sellgar/app';
+import { Application, type ApplicationConfiguratorInterface, Module, Route, Router } from '@sellgar/app/next';
 
 import { AuthenticationRequiredServiceInterface } from '@feature/authentication-required';
-import { SessionContextInterface, type VisitorSession } from '@library/session';
 
 import { CartCommandsFeature } from '../../../../cart-commands.feature';
 import { CartWidgetServiceInterface } from '../../../../cart-service.interface';
@@ -19,18 +18,15 @@ class TestModule {}
 
 const recordUuid = '00000000-0000-4000-8000-000000000001';
 
-const SESSION: VisitorSession = { sessionUuid: recordUuid, userUuid: recordUuid, expiresAt: '2099-01-01T00:00:00Z' };
-
 const createApplication = (
   setQuantity: CartWidgetServiceInterface['setQuantity'],
-  current: () => VisitorSession | undefined = () => SESSION,
+  current: () => boolean = () => true,
   open: () => void = () => {},
 ) => {
   class CartServiceBindings {
     register(registry: BindingRegistryInterface) {
       registry.bind(CartWidgetServiceInterface).toConstantValue({ setQuantity });
       registry.bind(AuthenticationRequiredServiceInterface).toConstantValue({ open });
-      registry.bind(SessionContextInterface).toConstantValue({ getCurrent: current });
     }
   }
 
@@ -42,6 +38,11 @@ const createApplication = (
     }
 
     change(input: CartQuantityInput) {
+      const session = this.getDependency(SessionRuntimeStateInterface);
+
+      if (current()) session.setAuthenticated();
+      else session.setAnonymous();
+
       return this.getFeaturesRuntime().action(CartQuantityControllerInterface, input);
     }
 
@@ -135,7 +136,7 @@ test('unauthenticated Cart action opens the authentication process without reach
     async () => {
       calls++;
     },
-    () => undefined,
+    () => false,
     () => {
       opened++;
     },
@@ -155,7 +156,7 @@ test('unauthenticated Cart action opens the authentication process without reach
 });
 
 test('Cart action checks current session again after logout', async () => {
-  let current: VisitorSession | undefined = SESSION;
+  let current = true;
   let calls = 0;
   let opened = 0;
   const app = createApplication(
@@ -172,7 +173,7 @@ test('Cart action checks current session again after logout', async () => {
     app.compose();
     await app.initialize();
     assert.equal(await app.change({ recordUuid, quantity: 1 }), true);
-    current = undefined;
+    current = false;
     assert.equal(await app.change({ recordUuid, quantity: 2 }), undefined);
     assert.equal(calls, 1);
     assert.equal(opened, 1);

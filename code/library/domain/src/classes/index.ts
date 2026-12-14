@@ -10,3 +10,6 @@ export * from './cart/index.ts';
 export * from './order/index.ts';
 export * from './otp/index.ts';
 export * from './authentication/index.ts';
+export * from './profile';
+export * from './user';
+export * from './person';

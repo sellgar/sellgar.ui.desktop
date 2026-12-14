@@ -141,7 +141,6 @@ __metadata:
     "@layout/root": "npm:0.0.1"
     "@library/domain": "npm:0.0.1"
     "@library/navigation": "workspace:*"
-    "@library/session": "workspace:*"
     "@library/socket-io": "workspace:*"
     "@module/catalog": "npm:0.0.1"
     "@module/commerce": "workspace:*"
@@ -892,12 +891,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@library/session@workspace:*, @library/session@workspace:library/session":
-  version: 0.0.0-use.local
-  resolution: "@library/session@workspace:library/session"
-  languageName: unknown
-  linkType: soft
-
 "@library/socket-io@workspace:*, @library/socket-io@workspace:library/socket-io":
   version: 0.0.0-use.local
   resolution: "@library/socket-io@workspace:library/socket-io"
@@ -972,7 +965,6 @@ __metadata:
   dependencies:
     "@hookform/resolvers": "npm:7.0.13"
     "@library/domain": "workspace:*"
-    "@library/session": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"
     "@widget/otp": "workspace:*"
@@ -2033,7 +2025,6 @@ __metadata:
     "@library/design": "workspace:*"
     "@library/domain": "workspace:*"
     "@library/navigation": "workspace:*"
-    "@library/session": "workspace:*"
     "@library/socket-io": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"

@@ -8,7 +8,10 @@ import { resolveGatewayUrl } from '../../../../infrastructure/config/gateway-url
 import { HttpClientInterface } from '../../../../infrastructure/http-client/http-client.interface';
 import { OtpChallengeEntity } from '../../../otp';
 import { AuthenticationResultEntity } from '../../domain/authentication-result.entity';
+import { SocketTicketEntity } from '../../domain/socket-ticket.entity';
+import type { LoginInput } from '../../input/login.input';
 import { AuthenticationGatewayInterface } from './authentication-gateway.interface';
+import { LoginDto } from './dto/login.dto';
 import { RequestCodeDto } from './dto/request-code.dto';
 import { SetPasswordDto } from './dto/set-password.dto';
 import { VerifyCodeDto } from './dto/verify-code.dto';
@@ -19,6 +22,14 @@ export class AuthenticationGateway implements AuthenticationGatewayInterface {
     @Inject(ConfigInterface) private readonly config: ConfigInterface,
     @Inject(HttpClientInterface) private readonly http: HttpClientInterface,
   ) {}
+
+  async login(input: LoginInput, signal?: AbortSignal): Promise<void> {
+    await this.request('login', await this.validated(LoginDto, input), signal);
+  }
+
+  async issueSocketTicket(signal?: AbortSignal): Promise<SocketTicketEntity> {
+    return this.validated(SocketTicketEntity, await this.request('socket-ticket', {}, signal));
+  }
 
   async requestCode(login: string, signal?: AbortSignal): Promise<OtpChallengeEntity> {
     const dto = await this.validated(RequestCodeDto, { login });

@@ -38,7 +38,6 @@ test('prepares a customer session for the same SSR request and preserves every g
     new NextRequest('http://localhost:3100/offers/test', {
       headers: {
         'user-agent': 'ssr-test',
-        'x-sellgar-session': '{"spoofed":true}',
         [NEXT_REQUEST_URL_HEADER]: '/spoofed',
         cookie: 'preference=light',
       },
@@ -49,7 +48,6 @@ test('prepares a customer session for the same SSR request and preserves every g
   assert.ok(device);
   assert.equal(upstreamHeaders?.get('x-device-id'), device);
   assert.equal(upstreamHeaders?.get('user-agent'), 'ssr-test');
-  assert.deepEqual(JSON.parse(response.headers.get('x-middleware-request-x-sellgar-session')!), publicSession);
   const forwardedCookies = response.headers.get('x-middleware-request-cookie')!;
 
   assert.match(forwardedCookies, /session=issued-secret/);
@@ -97,15 +95,10 @@ test('gateway transport failure returns 503 without changing visitor cookies', a
   assert.match(await response.text(), /Магазин временно недоступен/);
 });
 
-test('401 permits public catalog SSR with no session and discards spoofed context', async () => {
+test('401 permits public catalog SSR without issuing credentials', async () => {
   mock.method(globalThis, 'fetch', async () => Response.json({}, { status: 401 }));
-  const response = await proxy(
-    new NextRequest('http://localhost:3100/', {
-      headers: { 'x-sellgar-session': '{"spoofed":true}' },
-    }),
-  );
+  const response = await proxy(new NextRequest('http://localhost:3100/', {}));
 
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get('x-middleware-request-x-sellgar-session'), 'null');
   assert.equal(response.headers.getSetCookie().filter((cookie) => !cookie.startsWith('sellgar.deviceUuid=')).length, 0);
 });

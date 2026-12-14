@@ -1,15 +1,8 @@
-import { Inject, Policy, PolicyInterface, type PolicyResult } from '@sellgar/app';
-import type { RouteRuntimeContextInterface } from '@sellgar/app';
-
-import { SessionContextInterface } from '@library/session';
+import { Policy, PolicyInterface, type PolicyResult, type RouteRuntimeContextInterface } from '@sellgar/app';
 
 @Policy()
 export class RequireAnonymousSessionPolicy extends PolicyInterface<RouteRuntimeContextInterface> {
-  constructor(@Inject(SessionContextInterface) private readonly sessions: SessionContextInterface) {
-    super();
-  }
-
-  execute(): PolicyResult {
-    return { type: !this.sessions.getCurrent()?.userUuid ? 'pass' : 'fail' };
+  execute(context: RouteRuntimeContextInterface): PolicyResult {
+    return { type: context.session.phase !== 'authenticated' ? 'pass' : 'fail' };
   }
 }

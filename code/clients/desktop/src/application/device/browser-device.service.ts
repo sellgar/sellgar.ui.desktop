@@ -1,12 +1,22 @@
+import { Inject, Injectable } from '@sellgar/app';
+import { ApplicationRequestInterface } from '@sellgar/app/next';
+
 import type { DeviceServiceInterface } from '@library/domain';
 
 export const DEVICE_COOKIE = 'sellgar.deviceUuid';
 
+@Injectable()
 export class BrowserDeviceService implements DeviceServiceInterface {
-  constructor(private readonly requestUuid?: string) {}
+  constructor(@Inject(ApplicationRequestInterface) private readonly request: ApplicationRequestInterface) {}
 
   getUniqueId(): string {
-    if (this.requestUuid) return this.requestUuid;
+    if (this.request.server) {
+      const uuid = this.request.headers['x-device-id'];
+
+      if (!uuid) throw new Error('Missing request device identifier.');
+
+      return uuid;
+    }
 
     const cookie =
       typeof document === 'undefined'

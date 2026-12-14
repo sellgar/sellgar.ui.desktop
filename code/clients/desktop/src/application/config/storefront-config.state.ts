@@ -1,13 +1,15 @@
+import { Injectable } from '@sellgar/app';
 import { ApplicationStateInterface } from '@sellgar/app/next';
 
-import { parseStorefrontConfig, type StorefrontConfig } from './storefront-config';
+import { parseStorefrontConfig, readStorefrontConfig, type StorefrontConfig } from './storefront-config';
 
+@Injectable()
 export class StorefrontConfigState extends ApplicationStateInterface<StorefrontConfig> {
   static readonly key = 'storefrontConfig';
 
   static deserialize = parseStorefrontConfig;
 
-  constructor(private config: StorefrontConfig) {
+  constructor(private config: StorefrontConfig = readStorefrontConfig()) {
     super();
   }
 

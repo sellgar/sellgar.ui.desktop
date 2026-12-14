@@ -3,8 +3,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "update": "yarn upgrade-interactive",
-    "format": "yarn lint --fix && prettier --write \"{clients,layouts,library/design,library/domain,library/session,features,modules,pages,widgets}/**/*.{ts,tsx,json}\" eslint.config.js package.json",
-    "lint": "eslint clients layouts library/design library/domain library/session modules pages widgets features",
+    "format": "yarn lint --fix && prettier --write \"{clients,layouts,library/design,library/domain,features,modules,pages,widgets}/**/*.{ts,tsx,json}\" eslint.config.js package.json",
+    "lint": "eslint clients layouts library/design library/domain modules pages widgets features",
     "dev:desktop_ui": "yarn workspace @client/desktop dev",
     "dev:storybook": "yarn workspace @client/storybook start",
     "start:storybook": "yarn workspace @client/storybook start",

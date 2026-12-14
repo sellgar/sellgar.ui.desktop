@@ -9,7 +9,6 @@ const DEVICE_COOKIE = 'sellgar.deviceUuid';
 export async function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
 
-  headers.delete('x-sellgar-session');
   headers.set(NEXT_REQUEST_URL_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   const deviceUuid = request.cookies.get(DEVICE_COOKIE)?.value ?? crypto.randomUUID();
   const gatewayUrl = process.env.CLIENT_GATEWAY_URL ?? process.env.PUBLIC_CLIENT_GATEWAY_URL ?? 'http://localhost:4030';
@@ -32,7 +31,6 @@ export async function proxy(request: NextRequest) {
 
   if (!session.ok && session.status !== 401) return unavailable();
 
-  const principal: unknown = session.ok ? await session.json() : null;
   const cookies = new Map(request.cookies.getAll().map(({ name, value }) => [name, value]));
   const issuedCookies = session.headers.getSetCookie();
 
@@ -45,7 +43,6 @@ export async function proxy(request: NextRequest) {
   cookies.set(DEVICE_COOKIE, deviceUuid);
   headers.set('cookie', [...cookies].map(([name, value]) => `${name}=${value}`).join('; '));
   headers.set('x-device-id', deviceUuid);
-  headers.set('x-sellgar-session', JSON.stringify(principal));
 
   const response = NextResponse.next({ request: { headers } });
 

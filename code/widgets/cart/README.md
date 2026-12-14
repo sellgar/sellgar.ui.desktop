@@ -8,14 +8,14 @@
 @UseBindings(DesktopBindings, CartBindings)
 class DesktopApplication extends Application {
   protected configure(app: ApplicationConfiguratorInterface) {
-    app.initializers([SessionInitializer]);
-    app.states([SessionState, CartApplicationState]);
+    app.initializers([ResolveAuthStateInitializer]);
+    app.states([CartApplicationState]);
     app.providers([CartApplicationProvider]);
   }
 }
 ```
 
-`CartApplicationProvider.prepare` удерживает CartWidget через штатный WidgetPreloader. Внутренний CartProvider загружает корзину после инициализации сессии и активирует socket/session subscriptions. Runtime достигает ready после подготовки виджета. На SSR используется подготовленная proxy сессия и выполняется один GET корзины; CartApplicationState передаёт публичный снимок вместе со страницей. Браузер восстанавливает его до провайдеров, поэтому повторного startup GET нет.
+`CartApplicationProvider.prepare` удерживает CartWidget через штатный WidgetPreloader. Внутренний CartProvider загружает корзину после инициализации сессии и активирует socket subscriptions и подписку на штатную фазу авторизации. Runtime достигает ready после подготовки виджета. На SSR профиль подготавливает обычный инициализатор, после чего выполняется один GET корзины; CartApplicationState передаёт публичный снимок вместе со страницей. Браузер восстанавливает его до провайдеров, поэтому повторного startup GET нет.
 
 Модули внедряют только `CartWidgetServiceInterface` через публичный фасад:
 

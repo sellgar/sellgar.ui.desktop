@@ -1,7 +1,12 @@
-import { HttpException, Inject, Injectable, NetworkError, RevalidateServiceInterface } from '@sellgar/app';
+import {
+  ApplicationStoreInterface,
+  Inject,
+  Injectable,
+  RevalidateServiceInterface,
+  SessionRuntimeStateInterface,
+} from '@sellgar/app';
 
-import { AuthenticationServiceInterface } from '@library/domain';
-import { SessionAuthenticationInterface, SessionRequestError } from '@library/session';
+import { AuthenticationServiceInterface, ProfileEntity, ProfileServiceInterface } from '@library/domain';
 
 import { AuthenticationControllerInterface } from '../../controller/authentication/authentication-controller.interface';
 import { AuthenticationStateEntity } from './domain/authentication-state.entity';
@@ -13,7 +18,9 @@ export class SignInFlowService implements SignInFlowServiceInterface {
 
   constructor(
     @Inject(AuthenticationServiceInterface) private readonly authentication: AuthenticationServiceInterface,
-    @Inject(SessionAuthenticationInterface) private readonly sessions: SessionAuthenticationInterface,
+    @Inject(ProfileServiceInterface) private readonly profiles: ProfileServiceInterface,
+    @Inject(ApplicationStoreInterface) private readonly store: ApplicationStoreInterface,
+    @Inject(SessionRuntimeStateInterface) private readonly session: SessionRuntimeStateInterface,
     @Inject(RevalidateServiceInterface) private readonly revalidation: RevalidateServiceInterface,
   ) {}
 
@@ -76,22 +83,11 @@ export class SignInFlowService implements SignInFlowServiceInterface {
   }
 
   private async complete(signal?: AbortSignal): Promise<void> {
-    let session;
+    const profile = await this.profiles.get(signal);
 
-    try {
-      session = await this.sessions.refresh(signal);
-    } catch (error) {
-      if (signal?.aborted) throw error;
+    if (signal?.aborted) return;
 
-      if (error instanceof SessionRequestError) throw new HttpException('', error.status, { cause: error });
-
-      if (error instanceof TypeError) throw new NetworkError('Session refresh is unavailable.', { cause: error });
-
-      throw error;
-    }
-
-    if (!session) throw new Error('Authentication did not create a customer session');
-
-
+    this.store.set(ProfileEntity, profile);
+    this.session.setAuthenticated();
   }
 }

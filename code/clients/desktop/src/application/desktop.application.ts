@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { UseBindings, Metadata } from '@sellgar/app';
+import { Metadata, UseBindings } from '@sellgar/app';
 import {
   Application,
   type ApplicationConfiguratorInterface,
@@ -17,24 +17,18 @@ import { CartApplicationProvider, CartApplicationState, CartBindings, CartComman
 
 import { DesktopBindings } from './bindings/desktop.bindings';
 import { StorefrontConfigState } from './config/storefront-config.state';
+import { ResolveAuthStateInitializer } from './initializers/resolve-auth-state.initializer';
 import { NotificationView } from './presentations/notification';
 import { OrderConfirmationView } from './presentations/order-confirmation';
-import { SessionInitializer } from './session/session.initializer';
-import { SessionState } from './session/session.state';
 import { router } from './routing/routes';
 
 export function createApplication(context?: ApplicationFactoryContext): Application {
-  class RequestBindings extends DesktopBindings {
-    constructor() {
-      super(context);
-    }
-  }
-
-  @UseBindings(RequestBindings, CartBindings)
+  @UseBindings(DesktopBindings, CartBindings)
   @Metadata({ title: 'Sellgar', description: 'Интернет-магазин' })
   class DesktopApplication extends Application {
     protected configure(app: ApplicationConfiguratorInterface) {
       app.router(router);
+
       app.features([
         AuthenticationRequiredFeature,
         CartCommandsFeature,
@@ -51,15 +45,21 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
           }),
         }),
       ]);
+
       app.components({ fallback: React.createElement(PageLoader) });
-      app.initializers([SessionInitializer]);
-      app.states([StorefrontConfigState, SessionState, CartApplicationState]);
+
+      app.initializers([ResolveAuthStateInitializer]);
+
+      app.states([StorefrontConfigState, CartApplicationState]);
+
       app.providers([CartApplicationProvider]);
+
       app.metrics([]);
     }
   }
 
   if (!context?.routerBridge) throw new Error('Storefront requires the framework routing bridge.');
+
   const app = new DesktopApplication({ routerBridge: context.routerBridge });
 
   app.reporter([]);

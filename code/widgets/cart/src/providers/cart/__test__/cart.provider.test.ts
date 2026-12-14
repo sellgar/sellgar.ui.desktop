@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { CartEntity } from '@library/domain';
-import type { VisitorSession } from '@library/session';
 
+import { SessionRuntimeState } from '../../../../../../library/sellgar.app.ui/core/application/session/session-runtime-state';
 import { CartApplicationState } from '../../../cart.state.ts';
 import { CartStore } from '../../../classes/store/cart/cart.store.ts';
 import { CartProvider } from '../cart.provider.ts';
@@ -22,7 +22,9 @@ test('provider applies socket snapshots directly, isolates sessions and shops, a
   const state = new CartStore();
   const signal = new AbortController().signal;
   const handlers: ((cart: CartEntity) => void | Promise<void>)[] = [];
-  let sessionChanged: ((session: VisitorSession | undefined) => void) | undefined;
+  const session = new SessionRuntimeState();
+
+  session.setAuthenticated();
   let reads = 0;
   let disposals = 0;
   const provider = new CartProvider(
@@ -45,23 +47,7 @@ test('provider applies socket snapshots directly, isolates sessions and shops, a
       },
     },
     state,
-    {
-      getCurrent: () => ({
-        sessionUuid: 'first',
-        userUuid: '00000000-0000-4000-8000-000000000001',
-        expiresAt: '2099-01-01T00:00:00.000Z',
-      }),
-      subscribe: (handler) => {
-        sessionChanged = handler;
-
-        return () => {
-          sessionChanged = undefined;
-        };
-      },
-      issueSocketTicket: async () => {
-        throw new Error('Hub owns ticket retrieval');
-      },
-    },
+    session,
   );
   let cleanup: (() => void | Promise<void>) | undefined;
 
@@ -74,12 +60,9 @@ test('provider applies socket snapshots directly, isolates sessions and shops, a
     assert.equal(state.getSnapshot().cart?.version, '2');
     await handlers[0]!(cart('3', '00000000-0000-4000-8000-000000000002'));
     assert.equal(state.getSnapshot().cart?.version, '2');
-    assert.ok(sessionChanged);
-    sessionChanged({
-      sessionUuid: 'second',
-      userUuid: '00000000-0000-4000-8000-000000000001',
-      expiresAt: '2099-01-01T00:00:00.000Z',
-    });
+    session.setAnonymous();
+    assert.equal(state.getSnapshot().cart, null);
+    session.setAuthenticated();
     await handlers[0]!(cart('9'));
     await handlers[1]!(cart('4'));
     assert.equal(state.getSnapshot().cart?.version, '4');
@@ -90,7 +73,6 @@ test('provider applies socket snapshots directly, isolates sessions and shops, a
     else Reflect.deleteProperty(globalThis, 'window');
   }
   assert.equal(disposals, 2);
-  assert.equal(sessionChanged, undefined);
 });
 
 test('anonymous startup does not query Cart or subscribe to private updates', async () => {
@@ -111,13 +93,7 @@ test('anonymous startup does not query Cart or subscribe to private updates', as
       },
     },
     state,
-    {
-      getCurrent: () => undefined,
-      subscribe: () => () => {},
-      issueSocketTicket: async () => {
-        throw new Error('No session');
-      },
-    },
+    Object.assign(new SessionRuntimeState(), {}),
   );
 
   await provider.prepare({ signal: new AbortController().signal, params: {}, props: {} });
@@ -127,22 +103,16 @@ test('anonymous startup does not query Cart or subscribe to private updates', as
 
 test('anonymous Cart state survives SSR serialization without a guest cart', () => {
   const store = new CartStore();
-  const sessions = {
-    getCurrent: () => undefined,
-    subscribe: () => () => {},
-    issueSocketTicket: async () => {
-      throw new Error('No session');
-    },
-  };
+  const sessions = new SessionRuntimeState();
+
+  sessions.setAnonymous();
   const state = new CartApplicationState(store, sessions);
 
   assert.equal(state.serialize(), null);
   state.hydrate(CartApplicationState.deserialize(null));
   assert.equal(state.getSnapshot().cart, null);
-  const authenticated = new CartApplicationState(store, {
-    ...sessions,
-    getCurrent: () => ({ sessionUuid: 'session', userUuid: 'user', expiresAt: '2099-01-01T00:00:00Z' }),
-  });
+  sessions.setAuthenticated();
+  const authenticated = new CartApplicationState(store, sessions);
 
   assert.throws(() => authenticated.serialize(), /must be prepared/);
 });

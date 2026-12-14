@@ -1,6 +1,10 @@
-import { Inject, Provider, ProviderInterface, type RuntimeContextInterface } from '@sellgar/app';
-
-import { SessionContextInterface } from '@library/session';
+import {
+  Inject,
+  Provider,
+  ProviderInterface,
+  type RuntimeContextInterface,
+  SessionRuntimeStateInterface,
+} from '@sellgar/app';
 
 import { CartChangesHubInterface } from '../../classes/hub/cart-changes/cart-changes-hub.interface';
 import { CartWidgetService } from '../../classes/service/cart/cart.service';
@@ -12,13 +16,13 @@ export class CartProvider extends ProviderInterface {
     @Inject(CartWidgetService) private readonly cart: CartWidgetService,
     @Inject(CartChangesHubInterface) private readonly hub: CartChangesHubInterface,
     @Inject(CartStore) private readonly state: CartStore,
-    @Inject(SessionContextInterface) private readonly sessions: SessionContextInterface,
+    @Inject(SessionRuntimeStateInterface) private readonly sessions: SessionRuntimeStateInterface,
   ) {
     super();
   }
 
   async prepare({ signal }: RuntimeContextInterface): Promise<void> {
-    if (!this.sessions.getCurrent()) {
+    if (this.sessions.phase !== 'authenticated') {
       this.cart.clearCart();
 
       return;
@@ -30,12 +34,12 @@ export class CartProvider extends ProviderInterface {
   activate({ signal }: RuntimeContextInterface) {
     if (typeof window === 'undefined') return;
 
-    let sessionUuid = this.sessions.getCurrent()?.sessionUuid;
+    let authenticated = this.sessions.phase === 'authenticated';
     let requests = new AbortController();
     let loading = Promise.resolve();
     let unsubscribeHub: (() => Promise<void>) | undefined;
     const subscribe = () => {
-      if (!sessionUuid) return;
+      if (!authenticated) return;
 
       const requestSignal = AbortSignal.any([signal, requests.signal]);
 
@@ -52,16 +56,18 @@ export class CartProvider extends ProviderInterface {
     };
 
     subscribe();
-    const unsubscribeSession = this.sessions.subscribe((session) => {
-      if (session?.sessionUuid === sessionUuid) return;
+    const unsubscribeSession = this.sessions.subscribe(({ phase }) => {
+      const nextAuthenticated = phase === 'authenticated';
 
-      sessionUuid = session?.sessionUuid;
+      if (nextAuthenticated === authenticated) return;
+
+      authenticated = nextAuthenticated;
       requests.abort();
       requests = new AbortController();
       this.cart.clearCart();
       void unsubscribeHub?.();
       unsubscribeHub = undefined;
-      loading = sessionUuid
+      loading = authenticated
         ? this.cart.loadCart(AbortSignal.any([signal, requests.signal])).catch(() => undefined)
         : Promise.resolve();
       subscribe();

@@ -3,11 +3,18 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 
-import { type BindingRegistryInterface, Feature, RevalidateServiceInterface, UseBindings } from '@sellgar/app';
-import { Application, Module, Route, Router, type ApplicationConfiguratorInterface } from '@sellgar/app/next';
+import {
+  ApplicationStoreInterface,
+  type BindingRegistryInterface,
+  Feature,
+  HttpException,
+  RevalidateServiceInterface,
+  SessionRuntimeStateInterface,
+  UseBindings,
+} from '@sellgar/app';
+import { Application, type ApplicationConfiguratorInterface, Module, Route, Router } from '@sellgar/app/next';
 
-import { AuthenticationServiceInterface } from '@library/domain';
-import { SessionAuthenticationInterface, SessionRequestError } from '@library/session';
+import { AuthenticationServiceInterface, ProfileEntity, ProfileServiceInterface } from '@library/domain';
 
 import { SignInBindings } from '../../../classes.bindings';
 import { SignInControllerInterface } from '../sign-in-controller.interface';
@@ -16,16 +23,20 @@ import { SignInControllerInterface } from '../sign-in-controller.interface';
 class TestModule {}
 
 const INPUT = { login: 'customer@example.invalid', password: 'test-password' };
-const SESSION = { sessionUuid: 'session', userUuid: 'customer', expiresAt: '2099-01-01T00:00:00Z' };
+const PROFILE = Object.assign(new ProfileEntity(), { user: { uuid: 'customer' }, person: null });
 
 const setup = (
-  login: SessionAuthenticationInterface['login'],
+  login: AuthenticationServiceInterface['login'],
   revalidate: RevalidateServiceInterface['revalidate'],
 ) => {
   class TestBindings {
     register(registry: BindingRegistryInterface): void {
-      registry.bind(SessionAuthenticationInterface).toConstantValue({ login, refresh: async () => undefined });
+      registry.bind(ProfileServiceInterface).toConstantValue({ get: async () => PROFILE });
       registry.bind(AuthenticationServiceInterface).toConstantValue({
+        login,
+        issueSocketTicket: async () => {
+          throw new Error('Unused');
+        },
         requestCode: async () => {
           throw new Error('Unexpected OTP request');
         },
@@ -78,7 +89,7 @@ test('sign-in updates the session without revalidating a route that core may lea
       assert.ok(signal instanceof AbortSignal);
       operations.push('login');
 
-      return SESSION;
+      return;
     },
     async (token, options) => {
       assert.equal(token, SignInControllerInterface);
@@ -91,6 +102,8 @@ test('sign-in updates the session without revalidating a route that core may lea
     await app.start();
     assert.equal(await app.signIn(), undefined);
     assert.deepEqual(operations, ['login']);
+    assert.equal(app.getDependency(ApplicationStoreInterface).get(ProfileEntity), PROFILE);
+    assert.equal(app.getDependency(SessionRuntimeStateInterface).phase, 'authenticated');
     assert.equal(app.operation.error, undefined);
   } finally {
     await app.dispose();
@@ -105,7 +118,7 @@ for (const [status, message] of [
   test(`HTTP ${status} is a form error and does not revalidate`, async () => {
     const app = setup(
       async () => {
-        throw new SessionRequestError(status);
+        throw new HttpException('Rejected', status);
       },
       async () => assert.fail('Unexpected revalidation'),
     );

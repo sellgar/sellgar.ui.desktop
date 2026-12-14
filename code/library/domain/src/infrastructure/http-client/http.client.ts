@@ -1,4 +1,11 @@
-import { HttpException, Inject, Injectable, NetworkError, NotFoundException } from '@sellgar/app';
+import {
+  HttpException,
+  Inject,
+  Injectable,
+  NetworkError,
+  NotFoundException,
+  UnauthorizedException,
+} from '@sellgar/app';
 
 import { DeviceServiceInterface } from '../device/device-service.interface.ts';
 import { HttpClientInterface } from './http-client.interface.ts';
@@ -43,6 +50,8 @@ export class HttpClient implements HttpClientInterface {
     }
     if (!response.ok) {
       const payload = await response.text();
+
+      if (response.status === 401) throw new UnauthorizedException(payload, { request });
 
       if (response.status === 404) throw new NotFoundException(payload, { request });
 
