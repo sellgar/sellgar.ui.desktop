@@ -1,5 +1,5 @@
 import { Controller, Inject, NavigateServiceInterface } from '@sellgar/app';
-import {SignInRoute} from '@library/navigation';
+import { SignInRoute } from '@library/navigation';
 
 import { AuthenticationRequiredService } from '../../service/authentication-required/authentication-required.service';
 import { SignInControllerInterface } from './sign-in-controller.interface';
@@ -13,6 +13,6 @@ export class SignInController implements SignInControllerInterface {
 
   async action(): Promise<void> {
     this.authentication.close();
-    await this.navigation.to(SignInRoute);
+    await this.navigation.to(SignInRoute, { saveCurrentLocation: true });
   }
 }

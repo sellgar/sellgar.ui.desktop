@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {SignInRoute} from '@library/navigation';
+import { SignInRoute } from '@library/navigation';
 import { SignInController } from '../classes/controller/sign-in/sign-in.controller';
 import { AuthenticationRequiredService } from '../classes/service/authentication-required/authentication-required.service';
 
@@ -38,8 +38,8 @@ test('sign-in closes the dialog before navigation starts and does not wait for t
   });
   const controller = new SignInController(
     {
-      to: (href) => {
-        destinations.push(href);
+      to: (href, options) => {
+        destinations.push({ href, options });
         openedAtNavigation.push(process.getSnapshot());
 
         return pending;
@@ -53,7 +53,7 @@ test('sign-in closes the dialog before navigation starts and does not wait for t
 
   try {
     assert.equal(process.getSnapshot(), false);
-    assert.deepEqual(destinations, [SignInRoute]);
+    assert.deepEqual(destinations, [{ href: SignInRoute, options: { saveCurrentLocation: true } }]);
     assert.deepEqual(openedAtNavigation, [false]);
   } finally {
     finish();
