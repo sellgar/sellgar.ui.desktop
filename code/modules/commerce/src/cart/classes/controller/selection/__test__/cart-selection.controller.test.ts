@@ -29,6 +29,12 @@ const setup = (items: CartItemEntity[]) => {
     error: null,
   };
   const carts: CartWidgetServiceInterface = {
+    getCart: async (signal) => {
+      signal.throwIfAborted();
+      if (!snapshot.cart) throw new Error('Cart unavailable');
+
+      return snapshot.cart;
+    },
     getSnapshot: () => snapshot,
     subscribe: () => () => {},
     setQuantity: async () => assert.fail('Selection must not mutate Cart quantities'),
@@ -100,8 +106,7 @@ test('removed and unavailable items leave the selection; switching carts clears 
   fixture.update({ cart: Object.assign(new CartEntity(), { uuid: other, items: [item(uuid, '1.00')] }) });
   assert.deepEqual((await fixture.load()).selectedRecordUuids, [uuid]);
   fixture.update({ cart: null, failedToLoad: true });
-  assert.equal((await fixture.load()).failedToLoad, true);
-  assert.equal((await fixture.load()).cart, null);
+  await assert.rejects(fixture.load(), /Cart unavailable/);
 });
 
 test('loader preserves large decimal amounts and unknown subtotals; aborted selection cannot change the choice', async () => {

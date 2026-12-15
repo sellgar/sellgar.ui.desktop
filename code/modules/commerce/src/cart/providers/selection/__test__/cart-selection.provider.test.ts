@@ -23,6 +23,7 @@ test('Cart snapshots trigger loader revalidation, processing metadata does not; 
   };
   const listeners = new Set<() => void>();
   const carts: CartWidgetServiceInterface = {
+    getCart: async () => assert.fail('Subscription must not request Cart'),
     getSnapshot: () => snapshot,
     subscribe: (listener) => {
       listeners.add(listener);

@@ -1,5 +1,5 @@
 import type { NotificationServiceInterface, RevalidateServiceInterface } from '@sellgar/app';
-import type {NavigateServiceInterface} from '@sellgar/app';
+import type { NavigateServiceInterface } from '@sellgar/app';
 
 import { CartEntity, CartItemEntity, OrderEntity, type OrderServiceInterface } from '@library/domain';
 import type { CartWidgetServiceInterface } from '@widget/cart';
@@ -79,6 +79,7 @@ export const notifications: NotificationServiceInterface = { show: () => ({ id: 
 export const item = (recordUuid: string, quantity = 1, version = '1', canCheckout = true): CartItemEntity =>
   Object.assign(new CartItemEntity(), { recordUuid, quantity, version, canCheckout });
 export const carts = (items: CartItemEntity[]): CartWidgetServiceInterface => ({
+  getCart: async () => Object.assign(new CartEntity(), { uuid, items }),
   getSnapshot: () => ({
     cart: Object.assign(new CartEntity(), { uuid, items }),
     busy: false,

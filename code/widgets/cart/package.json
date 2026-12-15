@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./control": "./src/view/control/index.ts"
+    ".": "./src/index.ts"
   },
   "dependencies": {
     "@feature/authentication-required": "workspace:*",

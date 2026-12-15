@@ -21,14 +21,15 @@ export class CartSelectionController implements CartSelectionControllerInterface
 
   async loader(args: Parameters<CartSelectionControllerInterface['loader']>[0]): Promise<CartSelectionResultEntity> {
     args.signal.throwIfAborted();
-    const { cart, failedToLoad } = this.carts.getSnapshot();
+    const cart = await this.carts.getCart(args.signal);
 
-    this.useCart(cart?.uuid ?? null);
-    const available = cart?.items.filter((item) => item.canCheckout) ?? [];
+    args.signal.throwIfAborted();
+
+    this.useCart(cart.uuid);
+    const available = cart.items.filter((item) => item.canCheckout);
     const selected = available.filter((item) => !this.excluded.has(item.recordUuid));
     const result = Object.assign(new CartSelectionResultEntity(), {
       cart,
-      failedToLoad,
       selectedRecordUuids: selected.map((item) => item.recordUuid),
       availableCount: available.length,
       total: this.total(selected),

@@ -11,6 +11,8 @@ export interface CartSnapshot {
 }
 
 export abstract class CartWidgetServiceInterface {
+  abstract getCart(signal: AbortSignal): Promise<CartEntity>;
+
   abstract getSnapshot(): CartSnapshot;
 
   abstract subscribe(listener: () => void): () => void;

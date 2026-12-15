@@ -12,9 +12,8 @@ import {
 } from '@sellgar/app/next';
 import { Button, Checkbox, Typography } from '@sellgar/kit';
 
-import { CartApplicationState } from '@widget/cart';
-
 import { CatalogRoute } from '@library/navigation';
+import { CartApplicationState } from '@widget/cart';
 
 import { formatMoney } from '../../presentation/format-money';
 import { CartControllerInterface } from '../classes/controller/cart/cart-controller.interface';
@@ -44,15 +43,7 @@ export const ModuleView: React.FC = () => {
       <Typography size="h4" weight="semi-bold">
         <h1>Корзина</h1>
       </Typography>
-      {selection.failedToLoad ? (
-        <Typography size="body-s" weight="regular">
-          <p role="alert">Не удалось загрузить корзину. Обновите страницу.</p>
-        </Typography>
-      ) : !cart ? (
-        <Typography size="body-s" weight="regular">
-          <p role="status">Загружаем корзину…</p>
-        </Typography>
-      ) : cart.items.length === 0 ? (
+      {cart.items.length === 0 ? (
         <section className={s.panel}>
           <Typography size="h6" weight="semi-bold">
             <h2>В корзине пока пусто</h2>

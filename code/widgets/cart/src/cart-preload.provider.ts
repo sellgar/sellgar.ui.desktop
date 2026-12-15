@@ -9,7 +9,7 @@ import {
 import { CartWidget } from './cart.widget';
 
 @Provider()
-export class CartApplicationProvider extends ProviderInterface {
+export class CartPreloadProvider extends ProviderInterface {
   constructor(@Inject(WidgetPreloaderInterface) private readonly widgets: WidgetPreloaderInterface) {
     super();
   }

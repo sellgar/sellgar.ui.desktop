@@ -2,12 +2,11 @@
 
 import React from 'react';
 
-import { type LayoutViewProps, NavLink } from '@sellgar/app/next';
+import { type LayoutViewProps, NavLink, WidgetHost } from '@sellgar/app/next';
 import { Scrollbar, Typography } from '@sellgar/kit';
 
-import { CartControl } from '@widget/cart/control';
-
 import { CatalogRoute } from '@library/navigation';
+import { CartWidget } from '@widget/cart';
 
 import s from './default.module.css';
 
@@ -45,7 +44,7 @@ export const LayoutView: React.FC<LayoutViewProps> = (props) => {
             </Typography>
           </nav>
           <div className={s.cart}>
-            <CartControl />
+            <WidgetHost token={CartWidget} />
           </div>
         </header>
         <section className={s.content}>{props.children}</section>

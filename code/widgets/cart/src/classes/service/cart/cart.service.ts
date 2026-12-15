@@ -1,6 +1,6 @@
 import { Inject, Injectable, isHttpException, NotificationServiceInterface } from '@sellgar/app';
 
-import { type CartItemMutationEntity, CartServiceInterface } from '@library/domain';
+import { type CartEntity, type CartItemMutationEntity, CartServiceInterface } from '@library/domain';
 
 import { CartWidgetServiceInterface } from '../../../cart-service.interface';
 import { CartStore } from '../../store/cart/cart.store';
@@ -8,6 +8,8 @@ import { CartStore } from '../../store/cart/cart.store';
 @Injectable()
 export class CartWidgetService extends CartWidgetServiceInterface {
   private sessionRequests = new AbortController();
+
+  private loading: Promise<void> | undefined;
 
   constructor(
     @Inject(CartServiceInterface) private readonly carts: CartServiceInterface,
@@ -17,6 +19,17 @@ export class CartWidgetService extends CartWidgetServiceInterface {
     super();
   }
 
+  async getCart(signal: AbortSignal): Promise<CartEntity> {
+    signal.throwIfAborted();
+    await this.loadCart(signal);
+    signal.throwIfAborted();
+    const cart = this.state.getSnapshot().cart;
+
+    if (!cart) throw new Error('Cart preparation completed without a Cart.');
+
+    return cart;
+  }
+
   getSnapshot = () => this.state.getSnapshot();
 
   subscribe = (listener: () => void) => this.state.subscribe(listener);
@@ -24,6 +37,7 @@ export class CartWidgetService extends CartWidgetServiceInterface {
   clearCart(): void {
     this.sessionRequests.abort();
     this.sessionRequests = new AbortController();
+    this.loading = undefined;
     this.state.clear();
   }
 
@@ -31,8 +45,19 @@ export class CartWidgetService extends CartWidgetServiceInterface {
     this.sessionRequests.abort();
   }
 
-  loadCart(operationSignal: AbortSignal): Promise<void> {
-    return this.readCart(AbortSignal.any([operationSignal, this.sessionRequests.signal]));
+  async loadCart(operationSignal: AbortSignal): Promise<void> {
+    operationSignal.throwIfAborted();
+    if (this.state.getSnapshot().loaded) return Promise.resolve();
+
+    if (this.loading) return this.loading;
+
+    const loading = this.readCart(AbortSignal.any([operationSignal, this.sessionRequests.signal])).finally(() => {
+      if (this.loading === loading) this.loading = undefined;
+    });
+
+    this.loading = loading;
+
+    return loading;
   }
 
   async setQuantity(recordUuid: string, quantity: number, operationSignal?: AbortSignal): Promise<void> {

@@ -1,5 +1,5 @@
-import { param, Route, segments } from '@sellgar/app';
-import { Router } from '@sellgar/app/next';
+import { param, segments } from '@sellgar/app';
+import { Route, Router } from '@sellgar/app/next';
 
 import { RootLayout } from '@layout/root';
 import { CartRoute, CatalogRoute, CheckoutRoute, OfferRoute, OrderRoute, SignInRoute } from '@library/navigation';
@@ -13,35 +13,39 @@ const authenticated = RequireAuthenticatedSessionPolicy.configure().onFail(
 const anonymous = RequireAnonymousSessionPolicy.configure().onFail(Router.redirectToSaved({ replace: true }));
 
 export const router = new Router({
-  layouts: [RootLayout],
   routes: [
-    new Route({ token: CatalogRoute, load: () => import('@module/catalog') }),
     new Route({
-      token: OfferRoute,
-      address: segments('offers', param('uuid')),
-      load: () => import('@module/offer-details'),
-    }),
-    new Route({
-      token: SignInRoute,
-      address: segments('sign-in'),
-      canMatch: [anonymous],
-      canAction: [anonymous],
-      load: () => import('@module/sign-in'),
-    }),
-    new Route({
-      canMatch: [authenticated],
-      canAction: [authenticated],
+      layouts: [RootLayout],
       routes: [
-        new Route({ token: CartRoute, address: segments('cart'), load: () => import('@module/commerce/cart') }),
+        new Route({ token: CatalogRoute, load: () => import('@module/catalog') }),
         new Route({
-          token: CheckoutRoute,
-          address: segments('checkout', param('externalUuid')),
-          load: () => import('@module/commerce/checkout'),
+          token: OfferRoute,
+          address: segments('offers', param('uuid')),
+          load: () => import('@module/offer-details'),
         }),
         new Route({
-          token: OrderRoute,
-          address: segments('orders', param('externalUuid')),
-          load: () => import('@module/commerce/order'),
+          token: SignInRoute,
+          address: segments('sign-in'),
+          canMatch: [anonymous],
+          canAction: [anonymous],
+          load: () => import('@module/sign-in'),
+        }),
+        new Route({
+          canMatch: [authenticated],
+          canAction: [authenticated],
+          routes: [
+            new Route({ token: CartRoute, address: segments('cart'), load: () => import('@module/commerce/cart') }),
+            new Route({
+              token: CheckoutRoute,
+              address: segments('checkout', param('externalUuid')),
+              load: () => import('@module/commerce/checkout'),
+            }),
+            new Route({
+              token: OrderRoute,
+              address: segments('orders', param('externalUuid')),
+              load: () => import('@module/commerce/order'),
+            }),
+          ],
         }),
       ],
     }),

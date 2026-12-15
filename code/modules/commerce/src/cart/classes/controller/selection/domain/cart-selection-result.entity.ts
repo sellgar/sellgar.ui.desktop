@@ -1,18 +1,13 @@
 import { Expose, Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsInt, IsString, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { IsArray, IsInt, IsString, Min, ValidateIf, ValidateNested } from 'class-validator';
 
 import { CartEntity } from '@library/domain';
 
 export class CartSelectionResultEntity {
   @Expose()
-  @ValidateIf((_object, value) => value !== null)
   @ValidateNested()
   @Type(() => CartEntity)
-  cart: CartEntity | null;
-
-  @Expose()
-  @IsBoolean()
-  failedToLoad: boolean;
+  cart: CartEntity;
 
   @Expose()
   @IsArray()

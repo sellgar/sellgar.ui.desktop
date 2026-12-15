@@ -64,15 +64,15 @@ test('provider applies socket snapshots directly, isolates sessions and shops, a
     assert.equal(state.getSnapshot().cart, null);
     session.setAuthenticated();
     await handlers[0]!(cart('9'));
-    await handlers[1]!(cart('4'));
-    assert.equal(state.getSnapshot().cart?.version, '4');
-    assert.equal(reads, 2);
+    assert.equal(state.getSnapshot().cart, null);
+    assert.equal(reads, 1);
+    assert.equal(handlers.length, 1);
   } finally {
     await cleanup?.();
     if (windowDescriptor) Object.defineProperty(globalThis, 'window', windowDescriptor);
     else Reflect.deleteProperty(globalThis, 'window');
   }
-  assert.equal(disposals, 2);
+  assert.equal(disposals, 1);
 });
 
 test('anonymous startup does not query Cart or subscribe to private updates', async () => {

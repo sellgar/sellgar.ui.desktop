@@ -12,6 +12,8 @@ import { CartStore } from '../../classes/store/cart/cart.store';
 
 @Provider()
 export class CartProvider extends ProviderInterface {
+  private readonly requests = new AbortController();
+
   constructor(
     @Inject(CartWidgetService) private readonly cart: CartWidgetService,
     @Inject(CartChangesHubInterface) private readonly hub: CartChangesHubInterface,
@@ -28,59 +30,45 @@ export class CartProvider extends ProviderInterface {
       return;
     }
 
-    if (!this.cart.getSnapshot().loaded) await this.cart.loadCart(signal);
+    if (!this.cart.getSnapshot().loaded) await this.cart.loadCart(AbortSignal.any([signal, this.requests.signal]));
   }
 
   activate({ signal }: RuntimeContextInterface) {
     if (typeof window === 'undefined') return;
 
-    let authenticated = this.sessions.phase === 'authenticated';
-    let requests = new AbortController();
-    let loading = Promise.resolve();
-    let unsubscribeHub: (() => Promise<void>) | undefined;
-    const subscribe = () => {
-      if (!authenticated) return;
+    const requestSignal = AbortSignal.any([signal, this.requests.signal]);
+    let unsubscribeHub =
+      this.sessions.phase === 'authenticated'
+        ? this.hub.subscribe((cart) => {
+            if (requestSignal.aborted) return;
 
-      const requestSignal = AbortSignal.any([signal, requests.signal]);
+            const current = this.state.getSnapshot().cart;
 
-      unsubscribeHub = this.hub.subscribe(async (cart) => {
-        await loading;
-        if (requestSignal.aborted) return;
+            if (!current || current.shop.uuid !== cart.shop.uuid) return;
 
-        const current = this.state.getSnapshot().cart;
+            this.state.load(cart);
+          })
+        : undefined;
+    const disconnect = async () => {
+      const unsubscribe = unsubscribeHub;
 
-        if (!current || current.shop.uuid !== cart.shop.uuid) return;
-
-        this.state.load(cart);
-      });
-    };
-
-    subscribe();
-    const unsubscribeSession = this.sessions.subscribe(({ phase }) => {
-      const nextAuthenticated = phase === 'authenticated';
-
-      if (nextAuthenticated === authenticated) return;
-
-      authenticated = nextAuthenticated;
-      requests.abort();
-      requests = new AbortController();
-      this.cart.clearCart();
-      void unsubscribeHub?.();
       unsubscribeHub = undefined;
-      loading = authenticated
-        ? this.cart.loadCart(AbortSignal.any([signal, requests.signal])).catch(() => undefined)
-        : Promise.resolve();
-      subscribe();
+      await unsubscribe?.();
+    };
+    const unsubscribeSession = this.sessions.subscribe(() => {
+      this.requests.abort();
+      this.cart.clearCart();
+      void disconnect();
     });
 
     return async () => {
       unsubscribeSession();
-      requests.abort();
-      await unsubscribeHub?.();
+      this.requests.abort();
+      await disconnect();
     };
   }
 
   dispose(): void {
-    this.cart.dispose();
+    this.requests.abort();
   }
 }

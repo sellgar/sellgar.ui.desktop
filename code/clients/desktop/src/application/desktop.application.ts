@@ -13,7 +13,7 @@ import {
 
 import { AuthenticationRequiredFeature } from '@feature/authentication-required';
 import { PageLoader } from '@library/design';
-import { CartApplicationProvider, CartApplicationState, CartBindings, CartCommandsFeature } from '@widget/cart';
+import { CartApplicationState, CartBindings, CartCommandsFeature } from '@widget/cart';
 
 import { DesktopBindings } from './bindings/desktop.bindings';
 import { StorefrontConfigState } from './config/storefront-config.state';
@@ -51,8 +51,6 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
       app.initializers([ResolveAuthStateInitializer]);
 
       app.states([StorefrontConfigState, CartApplicationState]);
-
-      app.providers([CartApplicationProvider]);
 
       app.metrics([]);
     }
