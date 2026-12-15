@@ -92,7 +92,7 @@ export const Record: React.FC<IProps> = (props) => {
                 outline={true}
                 value={quantity}
                 loadingAction={props.loading ? (props.pendingAction === 'decrease' ? 'left' : 'right') : undefined}
-                leftActionType="subtract"
+                leftActionType={quantity === 1 ? 'delete' : 'subtract'}
                 leftActionDisabled={!canDecrease}
                 rightActionDisabled={!canIncrease}
                 onLeftActionClick={() => {

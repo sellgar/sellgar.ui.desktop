@@ -27,6 +27,7 @@
   grid-column: -2;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--numbers-8);
   font-variant-numeric: tabular-nums;
 }
@@ -45,7 +46,6 @@
 .control {
   display: grid;
   align-items: center;
-  width: var(--numbers-128);
   min-height: var(--numbers-32);
 }
 
