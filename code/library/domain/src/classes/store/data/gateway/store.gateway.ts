@@ -11,6 +11,7 @@ import { StoreOfferEntity } from '../../domain/store-offer.entity.ts';
 import { StoreOfferDetailsEntity } from '../../domain/store-offer-details.entity.ts';
 import { StoreOfferResultEntity } from '../../domain/store-offer-result.entity.ts';
 import { StoreQueryDto } from './dto/store-query.dto.ts';
+import type { StoreOfferQueryInput } from './input/store-offer-query.input.ts';
 import { StoreOfferMapper } from './mapper/store-offer.mapper.ts';
 import { StoreGatewayInterface } from './store-gateway.interface.ts';
 
@@ -22,14 +23,8 @@ export class StoreGateway implements StoreGatewayInterface {
     @Inject(RequestExecutorInterface) private readonly requestExecutor: RequestExecutorInterface,
   ) {}
 
-  async getAll(
-    brandCode?: string | string[],
-    categoryUuid?: string | string[],
-    signal?: AbortSignal,
-    limit?: number,
-    nextToken?: string,
-  ): Promise<StoreOfferResultEntity> {
-    const dto = plainToInstance(StoreQueryDto, { brandCode, categoryUuid, limit, nextToken });
+  async getAll(input: StoreOfferQueryInput = {}, signal?: AbortSignal): Promise<StoreOfferResultEntity> {
+    const dto = plainToInstance(StoreQueryDto, input, { excludeExtraneousValues: true });
 
     await validateOrReject(dto);
     const url = resolveGatewayUrl('/v1/products', this.config.getGatewayUrl());

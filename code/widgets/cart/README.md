@@ -1,50 +1,11 @@
-# Общая корзина витрины
+# Cart widget
 
-`@widget/cart` владеет состоянием корзины, командами изменения количества и подпиской на полные снимки из Socket Gateway. Экземпляр один на приложение браузера; серверные приложения не разделяют персональное состояние.
+CartWidget подключается через WidgetHost, CartPreloadProvider использует штатный WidgetPreloader. Его локальные bindings подключены декларацией @UseBindings, публичный фасад содержит только CartWidget и CartPreloadProvider.
 
-Подключение следует обычной схеме виджетов админки: layout размещает `WidgetHost` по публичному токену, а интерфейс принадлежит `CartWidget.view`.
+Loader CartController возвращает CartEntity для authenticated и null для anonymous. Ошибка загрузки передаётся runtime; WidgetHost управляет fallback/exception. Штатный SSR transfer восстанавливает Entity без повторного browser GET. Специальных application states, сериализаторов, hydration API или CartStore нет.
 
-```tsx
-@Layout({ view: LayoutView, providers: [CartPreloadProvider] })
-class RootLayout {}
+View читает useLoaderData, reactive наблюдает CartEntity. Количество меняет локальный CartQuantityController через CartService.changeQuantity; useSubmit предоставляет pending/error. Направление спиннера и фокус принадлежат UI. Контролы QuantityStepper сохраняют удаление при количестве 1 и восстановление фокуса после удаления строки.
 
-// В LayoutView:
-<WidgetHost token={CartWidget} />
-```
+CartModule и OfferDetails имеют собственные controllers и loader results. Они не зависят от виджета. Общий CartService выбирает доменную команду и ожидает подтверждённую Cart.version по socket; после HTTP 409 обновляет Cart. Подписка освобождается при отмене и завершении команды.
 
-RootLayout подключён к общему родительскому Route каталога, товара, входа и commerce. `CartPreloadProvider.prepare` удерживает CartWidget через штатный WidgetPreloader в scope этого же Route. Host использует подготовленный экземпляр; отдельного UI entrypoint и пустого view нет. Fallback и exception отображает штатный WidgetHost по состоянию widget runtime.
-
-CartProvider загружает корзину в `prepare` после ResolveAuthStateInitializer. На SSR выполняется один GET авторизованной корзины, CartApplicationState передаёт снимок браузеру до запуска провайдеров. При анонимной сессии запросов и приватных socket subscriptions нет. Состояние сессии в WidgetView читается синхронно, без guard-effect, скрывающего готовый SSR интерфейс до гидратации.
-
-При смене сессии core пересоздаёт маршруты. Вместе с родительским Route создаётся и подготавливается новый экземпляр CartWidget; возврат после входа завершается после подготовки корзины. Подписка старого CartProvider только отменяет его работу, очищает данные и закрывает socket subscriptions — HTTP из неё не запускается. Освобождение старого виджета не отменяет работу нового экземпляра.
-
-DesktopApplication по-прежнему регистрирует CartBindings, CartCommandsFeature и CartApplicationState. Обычная навигация между дочерними маршрутами сохраняет общий root Route, виджет и подписку.
-
-Модули внедряют только `CartWidgetServiceInterface` через публичный фасад:
-
-- `getCart(signal)` — асинхронное получение подготовленной корзины для loader модуля; параллельные потребители разделяют одно чтение, готовый снимок возвращается без HTTP;
-- `getSnapshot()` и `subscribe(listener)` — единый Cart, состояние загрузки, busy, активная позиция, направление pendingAction и ошибка;
-- `setQuantity(recordUuid, quantity, signal)` — желаемое количество; ноль удаляет позицию. Сервис сам выбирает add/change/remove и дожидается сокетного подтверждения. Результат команды не раскрывает внутренние версии и подтверждения backend.
-
-В React `useApplicationState(CartApplicationState)` читает готовый серверный снимок, затем подписывается на общий store браузерного приложения. Для команды страница ожидает `useReadyApplication()` и получает `CartWidgetServiceInterface` из приложения. Счётчики и доступность присутствуют уже в SSR-разметке; переходной надписи, splash и отключения на время bootstrap нет.
-
-Команда без внешнего AbortSignal живёт до завершения или смены сессии/остановки приложения; уход со страницы её не отменяет. Модули не создают свой store/hub/provider и не загружают Cart в loader. Визуальная корзина подключается только через WidgetHost; страницы используют публичный сервис и общий application state.
-
-`busy`, `activeRecordUuid` и `pendingAction` показывают ожидание в нажатом контроле до подтверждения версии по сокету. Подтверждённое количество остаётся видимым. Ошибка снимает ожидание и оставляет прежнее количество. CartStore не рассылает обновления через глобальную EntityRegistry: потребители разделяют один снимок, а серверные приложения разных посетителей остаются изолированы.
-
-После записи и по socket-событиям HTTP-чтение не выполняется. Новая загрузка нужна только при старте приложения и смене сессии. Busy общий для всех потребителей; выход с одной страницы не удаляет корзину и подписку. Смена сессии отменяет старые запросы и очищает состояние. Framework освобождает подписки при остановке приложения.
-
-Проверки из корня storefront: `yarn test:storefront`, `yarn typecheck`, `yarn lint`. Тесты виджета покрывают startup/SSR, общий экземпляр, socket snapshots, команды, отмену, session isolation и cleanup.
-
-
-## Контрол в шапке
-
-`<WidgetHost token={CartWidget} />` подключает общий контрол с иконкой кита и счётчиком количества единиц. Нажатие открывает Popover из кита: товары, параметры, количество, суммы строк и итог `itemsTotal` из Cart. Сообщения недоступности приходят из того же снимка. В строках QuantityStepper кита размера `sm` (24 px) с `outline={true}` отображается рядом с ценой единицы (`[− 1 +] × цена`) и вызывает общий CartWidgetServiceInterface: изменение количества и удаление последней единицы не создают отдельный data flow. Состояние busy и направление синего спиннера берутся из общего snapshot; после удаления фокус возвращается в список или к закрытию пустой корзины. Прокруткой списка управляет `Scrollbar` кита; вложенной нативной области прокрутки нет. Список ограничен по высоте токеном `--numbers-320` и половиной высоты viewport; прокручивается только список, заголовок и итог остаются видимыми.
-
-Открытие Popover не запускает GET и не создаёт второй экземпляр виджета.
-
-Публичный фасад экспортирует CartWidget и CartPreloadProvider. Root layout только размещает WidgetHost; внутренние presentation-компоненты наружу не экспортируются. Закрытие — повторным нажатием, крестиком, Escape или кликом снаружи; ссылка товара закрывает Popover перед переходом.
-
-Миниатюра строки использует `imageUuid` из проекции Cart, а не данные открытой карточки. HTTP gateway домена и socket hub подготавливают URL через Config.getImageUrl: CDN из runtime-конфигурации, а без него — публичный `/v1/files/:uuid`. `imageUrl` сохраняется в SSR-снимке. В UI используется `Image` кита, при отсутствии изображения — нейтральная заглушка. Дополнительных запросов Offer или Cart для миниатюры нет.
-
-Модуль `/cart` имеет собственные CartController (оформление) и CartSelectionController (loader, выбор строк и итог). Его loader ожидает getCart, затем возвращает готовый результат. Модуль использует общее состояние и команды корзины; отдельный CartWidget на странице не создаётся. Прелоадер родителя и loader модуля могут выполняться параллельно, поэтому синхронный snapshot не используется вместо ожидаемой загрузки.
+Общая доставка принадлежит CartUpdatesProvider родительского layout, а transport — CartEventsGateway доменного пакета. Provider применяется только в authenticated browser runtime, проверяет жизненный цикл и обновляет живые CartEntity через updateEntity с защитой от старых версий. Private socket и HTTP используют существующую cookie-сессию.

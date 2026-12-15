@@ -34,16 +34,16 @@ export const router = new Router({
           canMatch: [authenticated],
           canAction: [authenticated],
           routes: [
-            new Route({ token: CartRoute, address: segments('cart'), load: () => import('@module/commerce/cart') }),
+            new Route({ token: CartRoute, address: segments('cart'), load: () => import('@module/cart') }),
             new Route({
               token: CheckoutRoute,
               address: segments('checkout', param('externalUuid')),
-              load: () => import('@module/commerce/checkout'),
+              load: () => import('@module/checkout'),
             }),
             new Route({
               token: OrderRoute,
               address: segments('orders', param('externalUuid')),
-              load: () => import('@module/commerce/order'),
+              load: () => import('@module/order'),
             }),
           ],
         }),

@@ -7,15 +7,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@feature/authentication-required": "workspace:*",
     "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
     "@library/navigation": "workspace:*",
-    "@library/socket-io": "workspace:*",
     "@sellgar/app": "workspace:*",
     "@sellgar/kit": "workspace:*",
-    "class-transformer": "0.5.1",
-    "class-validator": "0.15.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "reflect-metadata": "0.2.2"

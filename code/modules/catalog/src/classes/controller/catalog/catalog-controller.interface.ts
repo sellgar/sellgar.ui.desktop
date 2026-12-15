@@ -1,7 +1,9 @@
 import type { ControllerArgs, RuntimeController } from '@sellgar/app';
 
-import type { CatalogResultEntity } from './domain/catalog-result.entity.ts';
+import type { StoreOfferEntity } from '@library/domain';
 
 export abstract class CatalogControllerInterface implements RuntimeController {
-  abstract loader(args: ControllerArgs): Promise<CatalogResultEntity>;
+  abstract readonly hasMore: boolean;
+
+  abstract loader(args: ControllerArgs): Promise<StoreOfferEntity[]>;
 }

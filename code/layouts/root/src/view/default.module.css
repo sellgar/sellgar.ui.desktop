@@ -25,6 +25,12 @@
   color: var(--text-base-primary);
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--numbers-8);
+}
+
 .nav {
   margin-inline-start: auto;
   display: flex;
@@ -63,7 +69,7 @@
     padding: var(--numbers-16) var(--numbers-20);
   }
 
-  .cart {
+  .actions {
     grid-column: 2;
     grid-row: 1;
   }

@@ -13,7 +13,6 @@ import {
 
 import { AuthenticationRequiredFeature } from '@feature/authentication-required';
 import { PageLoader } from '@library/design';
-import { CartApplicationState, CartBindings, CartCommandsFeature } from '@widget/cart';
 
 import { DesktopBindings } from './bindings/desktop.bindings';
 import { StorefrontConfigState } from './config/storefront-config.state';
@@ -23,7 +22,7 @@ import { OrderConfirmationView } from './presentations/order-confirmation';
 import { router } from './routing/routes';
 
 export function createApplication(context?: ApplicationFactoryContext): Application {
-  @UseBindings(DesktopBindings, CartBindings)
+  @UseBindings(DesktopBindings)
   @Metadata({ title: 'Sellgar', description: 'Интернет-магазин' })
   class DesktopApplication extends Application {
     protected configure(app: ApplicationConfiguratorInterface) {
@@ -31,7 +30,6 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
 
       app.features([
         AuthenticationRequiredFeature,
-        CartCommandsFeature,
         UserRequestFeature.configure({
           presentation: UserRequestPresentation.define((registry) => {
             registry.confirm(OrderConfirmationView);
@@ -50,7 +48,7 @@ export function createApplication(context?: ApplicationFactoryContext): Applicat
 
       app.initializers([ResolveAuthStateInitializer]);
 
-      app.states([StorefrontConfigState, CartApplicationState]);
+      app.states([StorefrontConfigState]);
 
       app.metrics([]);
     }

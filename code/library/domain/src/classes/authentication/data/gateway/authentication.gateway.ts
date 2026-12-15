@@ -23,6 +23,10 @@ export class AuthenticationGateway implements AuthenticationGatewayInterface {
     @Inject(HttpClientInterface) private readonly http: HttpClientInterface,
   ) {}
 
+  async signOut(signal?: AbortSignal): Promise<void> {
+    await this.request('logout', {}, signal);
+  }
+
   async login(input: LoginInput, signal?: AbortSignal): Promise<void> {
     await this.request('login', await this.validated(LoginDto, input), signal);
   }

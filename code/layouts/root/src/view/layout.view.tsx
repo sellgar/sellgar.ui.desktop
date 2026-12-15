@@ -7,6 +7,7 @@ import { Scrollbar, Typography } from '@sellgar/kit';
 
 import { CatalogRoute } from '@library/navigation';
 import { CartWidget } from '@widget/cart';
+import { UserWidget } from '@widget/user';
 
 import s from './default.module.css';
 
@@ -43,8 +44,9 @@ export const LayoutView: React.FC<LayoutViewProps> = (props) => {
               </NavLink>
             </Typography>
           </nav>
-          <div className={s.cart}>
+          <div className={s.actions}>
             <WidgetHost token={CartWidget} />
+            <WidgetHost token={UserWidget} />
           </div>
         </header>
         <section className={s.content}>{props.children}</section>

@@ -1,0 +1,25 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-16);
+  width: min(var(--numbers-320), calc(100vw - var(--numbers-24)));
+  padding: var(--numbers-16);
+  color: var(--text-base-primary);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--numbers-16);
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 0;
+  color: var(--text-base-secondary);
+}

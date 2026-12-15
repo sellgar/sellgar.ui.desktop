@@ -1,18 +1,10 @@
-import type { AddCartItemInput } from '../data/gateway/input/add-cart-item.input.ts';
-import type { SetCartItemQuantityInput } from '../data/gateway/input/set-cart-item-quantity.input.ts';
 import type { CartEntity } from '../domain/cart.entity.ts';
-import type { CartItemMutationEntity } from '../domain/cart-item-mutation.entity.ts';
+import type { ChangeCartQuantityInput } from './input/change-cart-quantity.input.ts';
 
 export abstract class CartServiceInterface {
   abstract get(signal?: AbortSignal): Promise<CartEntity>;
 
-  abstract addItem(input: AddCartItemInput, signal?: AbortSignal): Promise<CartItemMutationEntity>;
+  abstract changeQuantity(input: ChangeCartQuantityInput, signal: AbortSignal): Promise<void>;
 
-  abstract setItemQuantity(
-    recordUuid: string,
-    input: SetCartItemQuantityInput,
-    signal?: AbortSignal,
-  ): Promise<CartItemMutationEntity>;
-
-  abstract removeItem(recordUuid: string, version: string, signal?: AbortSignal): Promise<CartItemMutationEntity>;
+  abstract subscribe(changed: (cart: CartEntity) => void | Promise<void>): () => Promise<void>;
 }

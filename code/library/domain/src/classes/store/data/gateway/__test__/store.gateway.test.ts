@@ -112,7 +112,7 @@ test('catalog forwards both cancellation sources through RequestExecutor and byp
 
     return Response.json({ items: [], meta: { limit: 50, nextToken: null } });
   });
-  await gateway.getAll(undefined, undefined, loader.signal);
+  await gateway.getAll({}, loader.signal);
   const init = requested[1] as RequestInit;
 
   assert.equal(String(requested[0]), 'https://gateway.example.test/v1/products');
@@ -123,7 +123,7 @@ test('catalog forwards both cancellation sources through RequestExecutor and byp
   assert.equal(signal.aborted, true);
   const secondLoader = new AbortController();
 
-  await gateway.getAll(undefined, undefined, secondLoader.signal);
+  await gateway.getAll({}, secondLoader.signal);
   const secondSignal = (requested[1] as RequestInit).signal!;
 
   executor.abort.abort();
@@ -138,7 +138,7 @@ test('catalog serializes brand codes as repeated URL parameters without changing
 
     return Response.json({ items: [], meta: { limit: 50, nextToken: null } });
   });
-  await gateway.getAll(['brand & company', 'бренд/один']);
+  await gateway.getAll({ brandCode: ['brand & company', 'бренд/один'] });
   assert.deepEqual(requested.searchParams.getAll('brandCode'), ['brand & company', 'бренд/один']);
   assert.equal(requested.pathname, '/v1/products');
 });
@@ -152,7 +152,7 @@ test('catalog serializes one or several categories together with brands', async 
     return Response.json({ items: [], meta: { limit: 50, nextToken: null } });
   });
   for (const categoryUuid of [categories[0].categoryUuid, categories.map((path) => path.categoryUuid)]) {
-    await gateway.getAll(['apple', 'samsung'], categoryUuid);
+    await gateway.getAll({ brandCode: ['apple', 'samsung'], categoryUuid });
     assert.deepEqual(
       requested.searchParams.getAll('categoryUuid'),
       Array.isArray(categoryUuid) ? categoryUuid : [categoryUuid],
@@ -238,10 +238,10 @@ test('catalog carries the opaque continuation and rejects invalid page size befo
     return Response.json({ items: [], meta: { limit: 2, nextToken: 'next.cursor' } });
   });
   const { gateway } = createGateway();
-  const page = await gateway.getAll(undefined, undefined, undefined, 2, 'previous.cursor');
+  const page = await gateway.getAll({ limit: 2, nextToken: 'previous.cursor' });
 
   assert.equal(requested!.searchParams.get('limit'), '2');
   assert.equal(requested!.searchParams.get('nextToken'), 'previous.cursor');
   assert.equal(page.meta.nextToken, 'next.cursor');
-  await assert.rejects(gateway.getAll(undefined, undefined, undefined, 101));
+  await assert.rejects(gateway.getAll({ limit: 101 }));
 });

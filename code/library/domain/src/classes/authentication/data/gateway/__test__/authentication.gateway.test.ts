@@ -10,6 +10,29 @@ const challenge = { requestId, expiresAt: '2099-01-01T00:00:00Z', retryAt: '2098
 const setup = (request: (...args: any[]) => Promise<unknown>) =>
   new AuthenticationGateway({ getGatewayUrl: () => 'http://gateway.test' } as never, { request } as never);
 
+test('sign-out awaits the session transport and propagates request failures', async () => {
+  const signal = new AbortController().signal;
+  const gateway = setup(async (url, input) => {
+    assert.equal(url.toString(), 'http://gateway.test/v1/auth/logout');
+    assert.equal(input.method, 'POST');
+    assert.equal(input.withSession, true);
+    assert.equal(input.signal, signal);
+    assert.deepEqual(input.body, {});
+
+    return { loggedOut: true };
+  });
+
+  await gateway.signOut(signal);
+  const failure = new Error('Logout unavailable');
+
+  await assert.rejects(
+    setup(async () => {
+      throw failure;
+    }).signOut(signal),
+    failure,
+  );
+});
+
 test('authentication sends a validated challenge request through the session transport', async () => {
   const gateway = setup(async (url, input) => {
     assert.equal(url.toString(), 'http://gateway.test/v1/auth/code');

@@ -11,7 +11,8 @@ FROM dependencies AS builder
 RUN node .yarn/releases/yarn-4.18.0.cjs build:desktop_ui
 
 FROM dependencies AS tests
-RUN node .yarn/releases/yarn-4.18.0.cjs test:storefront
+RUN node .yarn/releases/yarn-4.18.0.cjs test:storefront \
+    && node .yarn/releases/yarn-4.18.0.cjs workspace @sellgar/app test:next
 
 FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS application
 LABEL io.sellgar.image-role=application

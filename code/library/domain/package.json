@@ -8,6 +8,7 @@
     "./gateway-url": "./src/infrastructure/config/gateway-url.ts"
   },
   "dependencies": {
+    "@library/socket-io": "workspace:*",
     "@sellgar/app": "0.0.1",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",

@@ -1,19 +1,32 @@
-import { Controller, GuardFailure, Inject, UseGuards } from '@sellgar/app';
+import { Controller, Inject, NotificationServiceInterface } from '@sellgar/app';
 
-import { CartWidgetServiceInterface } from '../../../cart-service.interface';
-import { CartCommandSessionGuard } from '../../guard/cart-command-session/cart-command-session.guard';
+import { CartServiceInterface } from '@library/domain';
+
 import { CartQuantityControllerInterface } from './cart-quantity-controller.interface';
 
 @Controller()
 export class CartQuantityController implements CartQuantityControllerInterface {
-  constructor(@Inject(CartWidgetServiceInterface) private readonly cart: CartWidgetServiceInterface) {}
+  constructor(
+    @Inject(CartServiceInterface) private readonly carts: CartServiceInterface,
+    @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
+  ) {}
 
-  @UseGuards(CartCommandSessionGuard.configure().failureStrategy(GuardFailure.returnUndefined()))
-  async action(
-    args: Parameters<CartQuantityControllerInterface['action']>[0],
-  ): ReturnType<CartQuantityControllerInterface['action']> {
-    await this.cart.setQuantity(args.payload.recordUuid, args.payload.quantity, args.signal);
+  async action(args: Parameters<CartQuantityControllerInterface['action']>[0]): Promise<true> {
+    try {
+      await this.carts.changeQuantity(args.payload, args.signal);
 
-    return true;
+      return true;
+    } catch (error) {
+      if (!args.signal.aborted)
+        this.notifications.show({
+          status: 'destructive',
+          placement: 'top-center',
+          autoClose: true,
+          title: 'Не удалось обновить корзину',
+          description: 'Не удалось изменить количество. Попробуйте ещё раз.',
+        });
+
+      throw error;
+    }
   }
 }

@@ -8,10 +8,12 @@
   "license": "ISC",
   "main": "src/index.ts",
   "dependencies": {
+    "@library/domain": "workspace:*",
     "@library/navigation": "workspace:*",
     "@sellgar/app": "workspace:*",
     "@sellgar/kit": "workspace:*",
     "@widget/cart": "workspace:*",
+    "@widget/user": "workspace:*",
     "classnames": "2.5.1",
     "next": "16.5.1",
     "react": "19.3.1"

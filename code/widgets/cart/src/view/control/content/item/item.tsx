@@ -2,16 +2,15 @@
 
 import React from 'react';
 
-import { NavLink, useApplicationState, useModuleReady, useSubmit } from '@sellgar/app/next';
+import { NavLink, reactive, useLoaderData, useModuleReady, useSubmit } from '@sellgar/app/next';
 import { LinkTypography, QuantityStepper, Typography } from '@sellgar/kit';
 import { ImageLineIcon } from '@sellgar/kit/icons';
 
 import { Image } from '@library/design';
 import type { CartItemEntity } from '@library/domain';
-
 import { OfferRoute } from '@library/navigation';
 
-import { CartApplicationState } from '../../../../cart.state';
+import { CartControllerInterface } from '../../../../classes/controller/cart/cart-controller.interface';
 import { CartQuantityControllerInterface } from '../../../../classes/controller/quantity/cart-quantity-controller.interface';
 import { formatMoney } from '../../formatter/cart.formatter';
 import s from './default.module.css';
@@ -23,22 +22,29 @@ interface IProps {
   onRemoved(): void;
 }
 
-export const Item: React.FC<IProps> = (props) => {
-  const state = useApplicationState(CartApplicationState);
+export const Item: React.FC<IProps> = reactive((props) => {
+  const cart = useLoaderData(CartControllerInterface);
+  const [direction, setDirection] = React.useState<'left' | 'right'>('right');
+  const [activeRecordUuid, setActiveRecordUuid] = React.useState<string | null>(null);
   const ready = useModuleReady();
   const submit = useSubmit(CartQuantityControllerInterface);
   const item = props.item;
   const name = item.productName ?? 'Товар';
   const parameters = [item.variantName, ...item.clarifications].filter(Boolean).join(' · ');
-  const active = state.activeRecordUuid === item.recordUuid;
+  const active = activeRecordUuid === item.recordUuid;
   const loading = submit.inProcess && active;
   const canDecrease = item.quantity === 1 ? item.canRemove : item.canDecrease;
   const changeQuantity = (quantity: number) => {
-    if (!ready || submit.inProcess) return;
+    if (!ready || submit.inProcess || !cart) return;
 
-    void submit({ recordUuid: item.recordUuid, quantity }).then((applied) => {
-      if (applied && quantity === 0) props.onRemoved();
-    });
+    setDirection(quantity < item.quantity ? 'left' : 'right');
+    setActiveRecordUuid(item.recordUuid);
+
+    void submit({ cart, recordUuid: item.recordUuid, quantity })
+      .then((applied) => {
+        if (applied && quantity === 0) props.onRemoved();
+      })
+      .catch(() => undefined);
   };
 
   return (
@@ -118,7 +124,7 @@ export const Item: React.FC<IProps> = (props) => {
               leftActionType={item.quantity === 1 ? 'delete' : 'subtract'}
               leftActionDisabled={!ready || !canDecrease || (submit.inProcess && !active)}
               rightActionDisabled={!ready || !item.canIncrease || (submit.inProcess && !active)}
-              loadingAction={loading ? (state.pendingAction === 'decrease' ? 'left' : 'right') : undefined}
+              loadingAction={loading ? direction : undefined}
               onLeftActionClick={() => {
                 if (canDecrease) changeQuantity(item.quantity - 1);
               }}
@@ -136,4 +142,4 @@ export const Item: React.FC<IProps> = (props) => {
       </div>
     </li>
   );
-};
+});

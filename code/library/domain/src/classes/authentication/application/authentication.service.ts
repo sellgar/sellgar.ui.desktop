@@ -8,6 +8,10 @@ import { AuthenticationServiceInterface } from './authentication-service.interfa
 export class AuthenticationService implements AuthenticationServiceInterface {
   constructor(@Inject(AuthenticationGatewayInterface) private readonly gateway: AuthenticationGatewayInterface) {}
 
+  signOut(signal?: AbortSignal) {
+    return this.gateway.signOut(signal);
+  }
+
   login(input: LoginInput, signal?: AbortSignal) {
     return this.gateway.login(input, signal);
   }

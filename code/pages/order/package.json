@@ -1,0 +1,15 @@
+{
+  "name": "@page/order",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@library/design": "workspace:*",
+    "@library/domain": "workspace:*",
+    "@sellgar/kit": "workspace:*",
+    "react": "19.3.1"
+  }
+}

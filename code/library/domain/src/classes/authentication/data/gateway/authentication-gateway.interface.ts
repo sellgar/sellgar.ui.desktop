@@ -4,6 +4,8 @@ import type { SocketTicketEntity } from '../../domain/socket-ticket.entity';
 import type { LoginInput } from '../../input/login.input';
 
 export abstract class AuthenticationGatewayInterface {
+  abstract signOut(signal?: AbortSignal): Promise<void>;
+
   abstract login(input: LoginInput, signal?: AbortSignal): Promise<void>;
 
   abstract issueSocketTicket(signal?: AbortSignal): Promise<SocketTicketEntity>;

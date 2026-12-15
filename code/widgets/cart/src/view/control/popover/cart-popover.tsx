@@ -2,17 +2,17 @@
 
 import React from 'react';
 
-import { useApplicationState } from '@sellgar/app/next';
+import { reactive, useLoaderData } from '@sellgar/app/next';
 import { Badge, Button, Popover } from '@sellgar/kit';
 import { ShoppingCart2LineIcon } from '@sellgar/kit/icons';
 
-import { CartApplicationState } from '../../../cart.state';
+import { CartControllerInterface } from '../../../classes/controller/cart/cart-controller.interface';
 import { Content } from '../content';
 
-export const CartPopover: React.FC = () => {
-  const state = useApplicationState(CartApplicationState);
+export const CartPopover: React.FC = reactive(() => {
+  const cart = useLoaderData(CartControllerInterface);
   const [open, setOpen] = React.useState(false);
-  const quantity = state.cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
+  const quantity = cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
   return (
     <Popover open={open} onOpenChange={setOpen} placement="bottom-end">
@@ -35,4 +35,4 @@ export const CartPopover: React.FC = () => {
       </Popover.Content>
     </Popover>
   );
-};
+});

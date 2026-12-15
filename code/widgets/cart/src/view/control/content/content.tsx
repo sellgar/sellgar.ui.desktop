@@ -2,14 +2,14 @@
 
 import React from 'react';
 
-import { NavLink, useApplicationState, useDependency } from '@sellgar/app/next';
 import { NavigateServiceInterface } from '@sellgar/app';
+import { NavLink, reactive, useDependency, useLoaderData } from '@sellgar/app/next';
 import { Button, LinkTypography, Scrollbar, Typography } from '@sellgar/kit';
 import { ArrowRightLineIcon, CloseLineIcon } from '@sellgar/kit/icons';
 
 import { CartRoute, CatalogRoute } from '@library/navigation';
 
-import { CartApplicationState } from '../../../cart.state';
+import { CartControllerInterface } from '../../../classes/controller/cart/cart-controller.interface';
 import { formatMoney } from '../formatter/cart.formatter';
 import s from './default.module.css';
 import { Item } from './item';
@@ -18,10 +18,9 @@ interface IProps {
   onClose(): void;
 }
 
-export const Content: React.FC<IProps> = (props) => {
-  const state = useApplicationState(CartApplicationState);
+export const Content: React.FC<IProps> = reactive((props) => {
+  const cart = useLoaderData(CartControllerInterface);
   const navigation = useDependency(NavigateServiceInterface);
-  const cart = state.cart;
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
 
@@ -49,13 +48,7 @@ export const Content: React.FC<IProps> = (props) => {
           onClick={props.onClose}
         />
       </div>
-      {state.failedToLoad ? (
-        <Typography size="caption-l" weight="regular">
-          <p className={s.message} role="alert">
-            Не удалось загрузить корзину. Обновите страницу и попробуйте снова.
-          </p>
-        </Typography>
-      ) : !cart ? (
+      {!cart ? (
         <Typography size="caption-l" weight="regular">
           <p className={s.message} role="status">
             Для работы с корзиной нужна авторизация.
@@ -128,4 +121,4 @@ export const Content: React.FC<IProps> = (props) => {
       )}
     </section>
   );
-};
+});

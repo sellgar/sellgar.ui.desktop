@@ -1,38 +1,38 @@
-import { instanceToPlain, plainToInstance } from 'class-transformer';
-import { validateOrReject } from 'class-validator';
+import { CollectorInterface, Controller, Inject, InjectCollector, RouteQueryServiceInterface } from '@sellgar/app';
 
-import { Controller, Inject, RouteQueryServiceInterface } from '@sellgar/app';
-
-import { StoreServiceInterface } from '@library/domain';
+import { StoreOfferEntity, StoreServiceInterface } from '@library/domain';
 
 import { CatalogControllerInterface } from './catalog-controller.interface.ts';
-import { CatalogResultEntity } from './domain/catalog-result.entity.ts';
-import { CatalogQueryDto } from './dto/catalog-query.dto.ts';
+import { CatalogQuery } from './query/catalog.query.ts';
+
+const PAGE_LIMIT = 50;
 
 @Controller()
 export class CatalogController implements CatalogControllerInterface {
   constructor(
     @Inject(StoreServiceInterface) private readonly storeService: StoreServiceInterface,
-    @Inject(RouteQueryServiceInterface) private readonly query: Pick<RouteQueryServiceInterface, 'current'>,
+    @Inject(RouteQueryServiceInterface) private readonly query: RouteQueryServiceInterface,
+    @InjectCollector('offers')
+    private readonly collector: CollectorInterface<StoreOfferEntity, { nextToken: string | null }>,
   ) {}
 
-  async loader(args: Parameters<CatalogControllerInterface['loader']>[0]): Promise<CatalogResultEntity> {
-    const query = plainToInstance(CatalogQueryDto, this.query.current(), { excludeExtraneousValues: true });
-
-    await validateOrReject(query);
-    const brandFiltered = query.brandCode !== undefined;
-    const categoryFiltered = query.categoryUuid !== undefined;
-
-    const result = await this.storeService.getAll(query.brandCode, query.categoryUuid, args.signal);
-
-    return this.toResult({ products: result.items, brandFiltered, categoryFiltered });
+  get hasMore(): boolean {
+    return this.collector.state.get('nextToken') !== null;
   }
 
-  private async toResult(value: CatalogResultEntity): Promise<CatalogResultEntity> {
-    const result = plainToInstance(CatalogResultEntity, value);
+  async loader(args: Parameters<CatalogControllerInterface['loader']>[0]): Promise<StoreOfferEntity[]> {
+    const query = this.query.get(CatalogQuery);
 
-    await validateOrReject(result);
+    return this.collector.execute(async (collection, state) => {
+      const nextToken = state.get('nextToken');
 
-    return instanceToPlain(result) as CatalogResultEntity;
+      if (nextToken === null) return collection.append([]);
+
+      const page = await this.storeService.getAll({ ...query, limit: PAGE_LIMIT, nextToken }, args.signal);
+
+      state.set('nextToken', page.meta.nextToken);
+
+      return collection.append(page.items);
+    });
   }
 }

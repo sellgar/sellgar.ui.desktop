@@ -3,11 +3,10 @@
 import React from 'react';
 
 import { NavLink } from '@sellgar/app/next';
-import { Badge, Typography } from '@sellgar/kit';
+import { Typography } from '@sellgar/kit';
 
 import { ProductCard } from '@library/design';
 import type { StoreOfferEntity } from '@library/domain';
-
 import { CatalogRoute, OfferRoute } from '@library/navigation';
 
 import { formatPrice, getInitials, getPreviewImage } from '../formatter/offer.formatter.ts';
@@ -19,7 +18,7 @@ interface IProps {
   categoryFiltered?: boolean;
 }
 
-export const HomeComponent: React.FC<IProps> = (props) => {
+export const HomeComponent: React.FC<React.PropsWithChildren<IProps>> = (props) => {
   const filtered = props.brandFiltered || props.categoryFiltered;
   const filterDescription = props.categoryFiltered
     ? props.brandFiltered
@@ -53,7 +52,6 @@ export const HomeComponent: React.FC<IProps> = (props) => {
             </p>
           </Typography>
         </div>
-        <Badge label={props.products.length} color="gray" />
       </section>
       {props.products.length === 0 ? (
         <section className={s.status}>
@@ -84,6 +82,7 @@ export const HomeComponent: React.FC<IProps> = (props) => {
           })}
         </section>
       )}
+      {props.children}
     </div>
   );
 };

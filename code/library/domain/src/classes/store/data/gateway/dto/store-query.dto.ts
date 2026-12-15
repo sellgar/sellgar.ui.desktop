@@ -1,7 +1,9 @@
 import { Expose } from 'class-transformer';
 import { IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 
-export class StoreQueryDto {
+import type { StoreOfferQueryInput } from '../input/store-offer-query.input.ts';
+
+export class StoreQueryDto implements StoreOfferQueryInput {
   @Expose()
   @ValidateIf((_object, value) => value !== undefined)
   @IsString({ each: true })
