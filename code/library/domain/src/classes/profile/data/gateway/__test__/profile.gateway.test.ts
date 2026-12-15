@@ -45,3 +45,58 @@ test('validates account identity and the complete nullable person contract', asy
 
   assert.deepEqual({ ...profile.person }, person);
 });
+
+test('updates profile fields through one session-bound PATCH without sending identity fields', async () => {
+  const signal = new AbortController().signal;
+  let requests = 0;
+  const person = {
+    uuid,
+    name: 'Анна',
+    surname: null,
+    patronymic: null,
+    birthday: '2000-02-29T00:00:00.000Z',
+    sex: null,
+  };
+  const gateway = new ProfileGateway(
+    { getGatewayUrl: () => 'http://gateway.test' } as never,
+    {
+      request: async (url, input) => {
+        requests++;
+        assert.equal(url.toString(), 'http://gateway.test/v1/auth/profile');
+        assert.equal(input.method, 'PATCH');
+        assert.equal(input.withSession, true);
+        assert.equal(input.signal.aborted, false);
+        assert.deepEqual(JSON.parse(JSON.stringify(input.body)), {
+          name: 'Анна',
+          surname: null,
+          birthday: '2000-02-29',
+        });
+        return { user: { uuid }, person };
+      },
+    } as never,
+    {
+      run: (options, operation) => {
+        assert.equal(options.scope, 'profile:update');
+        return operation({ signal });
+      },
+    } as never,
+  );
+  const profile = await gateway.update(
+    { name: ' Анна ', surname: ' ', birthday: '2000-02-29', accountUuid: 'forged' } as never,
+    signal,
+  );
+  assert.equal(profile.person?.name, 'Анна');
+  assert.equal(requests, 1);
+});
+
+test('invalid profile changes never reach HTTP', async () => {
+  const gateway = setup({});
+  for (const input of [
+    { name: 'a'.repeat(257) },
+    { birthday: '2025-02-29' },
+    { birthday: '2000-01-01T12:00:00Z' },
+    { sex: 'other' },
+    { surname: 42 },
+  ])
+    await assert.rejects(gateway.update(input as never));
+});

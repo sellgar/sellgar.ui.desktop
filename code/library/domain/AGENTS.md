@@ -22,3 +22,4 @@
 - Цены, резерв и FSM остаются в backend. Domain не содержит UI flags, navigation, polling или имитацию успешной оплаты. Изменение складских остатков и admin-only auth/CRUD вне frontend-контракта.
 
 - ProfileService.get читает текущего покупателя через GET /v1/auth/profile. ProfileEntity содержит UserEntity с UUID и nullable PersonEntity; admin-only поля не добавляются. Инициализатор и sign-in используют профиль через публичный фасад.
+- ProfileService.update принимает UpdateProfileInput и возвращает сохранённый ProfileEntity через PATCH того же endpoint. DTO валидирует/нормализует поля, не пропускает идентификаторы аккаунта. PersonEntity — штатная Entity с identity=uuid, восстанавливается трансфером loader без ручного codec.

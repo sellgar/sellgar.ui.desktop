@@ -12,7 +12,7 @@ import { ProfileEntity, ProfileServiceInterface } from '@library/domain';
 @Initializer()
 export class ResolveAuthStateInitializer implements ApplicationInitializerInterface {
   constructor(
-    @Inject(ProfileServiceInterface) private readonly profiles: ProfileServiceInterface,
+    @Inject(ProfileServiceInterface) private readonly profiles: Pick<ProfileServiceInterface, 'get'>,
     @Inject(ApplicationStoreInterface) private readonly store: ApplicationStoreInterface,
   ) {}
 

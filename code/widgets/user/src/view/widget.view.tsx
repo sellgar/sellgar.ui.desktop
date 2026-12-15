@@ -3,11 +3,12 @@
 import React from 'react';
 
 import { ApplicationStoreInterface } from '@sellgar/app';
-import { useDependency, useSubmit } from '@sellgar/app/next';
-import { Button, Popover, Typography } from '@sellgar/kit';
+import { NavLink, useDependency, useSubmit } from '@sellgar/app/next';
+import { Button, LinkTypography, Popover, Typography } from '@sellgar/kit';
 import { CloseLineIcon, LogoutBoxLineIcon, UserLineIcon } from '@sellgar/kit/icons';
 
 import { ProfileEntity } from '@library/domain';
+import { ProfileRoute } from '@library/navigation';
 
 import { UserControllerInterface } from '../classes/controller/user/user-controller.interface';
 import s from './default.module.css';
@@ -63,6 +64,23 @@ export const WidgetView: React.FC = () => {
               onClick={() => setOpen(false)}
             />
           </div>
+          <NavLink navigation={(navigate) => navigate.to(ProfileRoute)}>
+            {({ anchor }) => (
+              <Typography size="caption-l" weight="medium">
+                <LinkTypography>
+                  <a
+                    {...anchor}
+                    onClick={(event) => {
+                      setOpen(false);
+                      anchor.onClick?.(event);
+                    }}
+                  >
+                    Редактировать профиль
+                  </a>
+                </LinkTypography>
+              </Typography>
+            )}
+          </NavLink>
           {submit.error ? (
             <Typography size="caption-l" weight="regular">
               <p className={s.error} role="alert">

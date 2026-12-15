@@ -2,7 +2,15 @@ import { param, segments } from '@sellgar/app';
 import { Route, Router } from '@sellgar/app/next';
 
 import { RootLayout } from '@layout/root';
-import { CartRoute, CatalogRoute, CheckoutRoute, OfferRoute, OrderRoute, SignInRoute } from '@library/navigation';
+import {
+  CartRoute,
+  CatalogRoute,
+  CheckoutRoute,
+  OfferRoute,
+  OrderRoute,
+  ProfileRoute,
+  SignInRoute,
+} from '@library/navigation';
 
 import { RequireAnonymousSessionPolicy } from '../policies/anonymous/require-anonymous-session.policy';
 import { RequireAuthenticatedSessionPolicy } from '../policies/authenticated/require-authenticated-session.policy';
@@ -34,6 +42,7 @@ export const router = new Router({
           canMatch: [authenticated],
           canAction: [authenticated],
           routes: [
+            new Route({ token: ProfileRoute, address: segments('profile'), load: () => import('@module/profile') }),
             new Route({ token: CartRoute, address: segments('cart'), load: () => import('@module/cart') }),
             new Route({
               token: CheckoutRoute,

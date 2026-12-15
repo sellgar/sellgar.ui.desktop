@@ -1,6 +1,9 @@
 import { Expose } from 'class-transformer';
 import { IsDateString, IsIn, IsString, IsUUID, ValidateIf } from 'class-validator';
 
+import { Entity } from '@sellgar/app';
+
+@Entity({ identity: 'uuid' })
 export class PersonEntity {
   @Expose()
   @IsUUID()

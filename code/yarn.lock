@@ -147,6 +147,7 @@ __metadata:
     "@module/checkout": "workspace:*"
     "@module/offer-details": "npm:0.0.1"
     "@module/order": "workspace:*"
+    "@module/profile": "workspace:*"
     "@module/sign-in": "workspace:*"
     "@sellgar/app": "npm:0.0.1"
     "@sellgar/kit": "npm:0.0.1"
@@ -1019,6 +1020,25 @@ __metadata:
     class-validator: "npm:0.15.1"
     react: "npm:19.3.1"
   peerDependencies:
+    react-dom: ^19
+    reflect-metadata: ^0.2.2
+  languageName: unknown
+  linkType: soft
+
+"@module/profile@workspace:*, @module/profile@workspace:modules/profile":
+  version: 0.0.0-use.local
+  resolution: "@module/profile@workspace:modules/profile"
+  dependencies:
+    "@hookform/resolvers": "npm:7.0.13"
+    "@library/domain": "workspace:*"
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    class-validator: "npm:0.15.1"
+    react: "npm:19.3.1"
+    react-hook-form: "npm:7.93.0"
+    yup: "npm:1.7.1"
+  peerDependencies:
+    class-transformer: ^0.5.1
     react-dom: ^19
     reflect-metadata: ^0.2.2
   languageName: unknown

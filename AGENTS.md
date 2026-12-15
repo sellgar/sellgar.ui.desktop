@@ -190,6 +190,8 @@
 
 ## Отсутствие аккаунта
 
+- `/profile` — отдельный защищённый `@module/profile`, доступный из виджета пользователя. Loader берёт PersonEntity из подготовленного ApplicationStore без второго GET; SSR transfer восстанавливает Entity или null. Action сохраняет UpdateProfileInput через ProfileService, обновляет ProfileEntity в ApplicationStore и ревалидирует только свой controller. Форма RHF/Yup использует компоненты кита; ФИО, дата рождения и пол необязательны. Сохранение не меняет логин/пароль или сессию. Отмена action после выхода не восстанавливает прежний профиль.
+
 - `@widget/user` подключается рядом с CartWidget через WidgetHost; RootLayout подготавливает его UserPreloadProvider. Профиль читается из ApplicationStore без HTTP. Вход сохраняет текущую страницу; выход выполняется widget action через AuthenticationServiceInterface.signOut, очищает ApplicationStore после успешного ответа и вызывает setAnonymous. Политики приложения управляют дальнейшей навигацией. Детали: code/widgets/user/README.md.
 - Docker stage tests запускает test:storefront и framework test:next; CI блокирует публикацию при нарушении контракта слоёв frame < modal < notification. Проверки скомпилированного SCSS принадлежат Next OverlayLayerHost, а runtime-переходы после выхода — виджету пользователя.
 

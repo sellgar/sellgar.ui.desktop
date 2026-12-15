@@ -1,0 +1,15 @@
+.wrapper {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.label {
+  padding: 0;
+  margin-bottom: var(--numbers-12);
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--numbers-16);
+}

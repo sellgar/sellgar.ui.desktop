@@ -19,6 +19,7 @@
     "@module/checkout": "workspace:*",
     "@module/offer-details": "0.0.1",
     "@module/order": "workspace:*",
+    "@module/profile": "workspace:*",
     "@module/sign-in": "workspace:*",
     "@sellgar/app": "0.0.1",
     "@sellgar/kit": "0.0.1",

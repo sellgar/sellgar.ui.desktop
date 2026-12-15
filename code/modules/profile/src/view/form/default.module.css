@@ -1,0 +1,16 @@
+.wrapper {
+  padding: var(--numbers-24);
+  border: var(--numbers-1) solid var(--border-base-divider);
+  border-radius: var(--measurements-radius-md);
+  background: var(--background-surface-default);
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-20);
+}
+@media (max-width: 600px) {
+  .wrapper {
+    padding: var(--numbers-16);
+  }
+}
