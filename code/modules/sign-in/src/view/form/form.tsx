@@ -8,7 +8,7 @@ import { Button } from '@sellgar/kit';
 import { AuthenticationControllerInterface } from '../../classes/controller/authentication/authentication-controller.interface';
 import type { SignInInput } from '../../classes/controller/sign-in/input/sign-in.input';
 import { SignInControllerInterface } from '../../classes/controller/sign-in/sign-in-controller.interface';
-import s from './default.module.scss';
+import s from './default.module.css';
 import { Password } from './password';
 import { SIGN_IN_SCHEMA } from './schema/sign-in.schema';
 

@@ -2,7 +2,7 @@
 
 import React from 'react';
 
-import s from './default.module.scss';
+import s from './default.module.css';
 import { Header } from './header';
 import { StepFactory } from './step-factory';
 

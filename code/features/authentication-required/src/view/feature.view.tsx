@@ -7,7 +7,7 @@ import { Button, Modal, Typography } from '@sellgar/kit';
 
 import { SignInControllerInterface } from '../classes/controller/sign-in/sign-in-controller.interface';
 import { AuthenticationRequiredService } from '../classes/service/authentication-required/authentication-required.service';
-import s from './default.module.scss';
+import s from './default.module.css';
 
 export const FeatureView: React.FC = () => {
   const authentication = useDependency(AuthenticationRequiredService);
