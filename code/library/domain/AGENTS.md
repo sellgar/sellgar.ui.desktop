@@ -23,3 +23,7 @@
 
 - ProfileService.get читает текущего покупателя через GET /v1/auth/profile. ProfileEntity содержит UserEntity с UUID и nullable PersonEntity; admin-only поля не добавляются. Инициализатор и sign-in используют профиль через публичный фасад.
 - ProfileService.update принимает UpdateProfileInput и возвращает сохранённый ProfileEntity через PATCH того же endpoint. DTO валидирует/нормализует поля, не пропускает идентификаторы аккаунта. PersonEntity — штатная Entity с identity=uuid, восстанавливается трансфером loader без ручного codec.
+
+- ReceivingService читает доступные способы и ПВЗ текущего магазина, собирает все cursor pages. ReceivingGateway использует session GET `/v1/fulfillment/receiving-methods` и `/v1/fulfillment/pickup-points`; shop UUID клиент не передаёт. Публичные Entity содержат только display-поля. Команд сохранения получения пока нет.
+
+- Способы Receiving имеют закрытые коды DeliveryMethodCode.Pickup/Courier, неизвестные значения отклоняются на границе. Checkout использует ПВЗ только для Pickup; Courier показывает адрес покупателя.

@@ -13,3 +13,4 @@ export * from './authentication/index.ts';
 export * from './profile';
 export * from './user';
 export * from './person';
+export * from './receiving';

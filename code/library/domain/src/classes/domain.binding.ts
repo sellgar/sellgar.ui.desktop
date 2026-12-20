@@ -5,6 +5,7 @@ import { AuthenticationBinding } from './authentication/authentication.binding';
 import { CartBinding } from './cart/cart.binding.ts';
 import { OrderBinding } from './order/order.binding.ts';
 import { ProfileBinding } from './profile/profile.binding';
+import { ReceivingBinding } from './receiving/receiving.binding';
 import { StoreBinding } from './store/store.binding.ts';
 
 export class DomainBinding extends BindingModuleInterface {
@@ -15,5 +16,6 @@ export class DomainBinding extends BindingModuleInterface {
     new AuthenticationBinding().register(registry);
     new CartBinding().register(registry);
     new OrderBinding().register(registry);
+    new ReceivingBinding().register(registry);
   }
 }

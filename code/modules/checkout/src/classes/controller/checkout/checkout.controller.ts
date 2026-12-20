@@ -1,11 +1,13 @@
-import { isEmail, isPhoneNumber } from 'class-validator';
+import { plainToInstance } from 'class-transformer';
+import { isEmail, isPhoneNumber, validateOrReject } from 'class-validator';
 
 import { Controller, Inject, NavigateServiceInterface, NotificationServiceInterface } from '@sellgar/app';
 
-import { type OrderEntity, OrderServiceInterface } from '@library/domain';
+import { DeliveryMethodCode, OrderServiceInterface, ReceivingServiceInterface } from '@library/domain';
 import { OrderRoute } from '@library/navigation';
 
 import { CheckoutControllerInterface } from './checkout-controller.interface';
+import { CheckoutPageEntity } from './domain/checkout-page.entity';
 
 @Controller()
 export class CheckoutController implements CheckoutControllerInterface {
@@ -19,12 +21,21 @@ export class CheckoutController implements CheckoutControllerInterface {
     @Inject(OrderServiceInterface) private readonly orders: OrderServiceInterface,
     @Inject(NavigateServiceInterface) private readonly navigation: Pick<NavigateServiceInterface, 'to'>,
     @Inject(NotificationServiceInterface) private readonly notifications: NotificationServiceInterface,
+    @Inject(ReceivingServiceInterface) private readonly receiving: ReceivingServiceInterface,
   ) {}
 
-  async loader(args: Parameters<CheckoutControllerInterface['loader']>[0]): Promise<OrderEntity> {
+  async loader(args: Parameters<CheckoutControllerInterface['loader']>[0]): Promise<CheckoutPageEntity> {
     const order = await this.orders.get(args.params.externalUuid, args.signal);
 
-    return structuredClone(order);
+    const methods = order.status === 'draft' ? await this.receiving.methods(args.signal) : [];
+    const pickupPoints = methods.some((method) => method.methodCode === DeliveryMethodCode.Pickup)
+      ? await this.receiving.pickupPoints(args.signal)
+      : [];
+    const page = plainToInstance(CheckoutPageEntity, { order, methods, pickupPoints });
+
+    await validateOrReject(page);
+
+    return structuredClone(page);
   }
 
   async action(args: Parameters<CheckoutControllerInterface['action']>[0]): Promise<void> {

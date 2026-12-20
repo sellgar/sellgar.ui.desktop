@@ -12,7 +12,7 @@ import { ConfirmationForm } from './confirmation-form';
 import s from './default.module.css';
 
 export const ModuleView: React.FC = () => {
-  const order = useLoaderData(CheckoutControllerInterface);
+  const { order } = useLoaderData(CheckoutControllerInterface);
   const revalidate = useRevalidate(CheckoutControllerInterface);
 
   return (

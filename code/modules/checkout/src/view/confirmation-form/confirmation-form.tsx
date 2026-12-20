@@ -1,6 +1,7 @@
 'use client';
 
 import { yupResolver } from '@hookform/resolvers/yup';
+import cn from 'classnames';
 import React from 'react';
 import * as ReactHookForm from 'react-hook-form';
 
@@ -8,6 +9,7 @@ import { useLoaderData, useModuleReady, useSubmit } from '@sellgar/app/next';
 import { Button, Typography } from '@sellgar/kit';
 
 import { formatMoney } from '@library/design';
+import { DeliveryMethodCode } from '@library/domain';
 import { OrderItems } from '@page/order';
 
 import { CheckoutControllerInterface } from '../../classes/controller/checkout/checkout-controller.interface';
@@ -16,16 +18,22 @@ import { EmailField } from './email-field';
 import { schema } from './form.schema';
 import type { ConfirmationFormData } from './form.types';
 import { PhoneField } from './phone-field';
+import { ReceivingOptions } from './receiving-options';
 
 export const ConfirmationForm: React.FC = () => {
-  const order = useLoaderData(CheckoutControllerInterface);
+  const { order, methods, pickupPoints } = useLoaderData(CheckoutControllerInterface);
   const ready = useModuleReady();
+  const receivingAvailable = methods.some(
+    (method) => method.methodCode === DeliveryMethodCode.Courier || pickupPoints.length > 0,
+  );
   const submit = useSubmit(CheckoutControllerInterface);
   const form = ReactHookForm.useForm<ConfirmationFormData>({
-    defaultValues: { email: '', phone: '' },
+    defaultValues: { email: '', phone: '', receivingMethod: '', pickupPoint: '', deliveryAddress: '' },
     resolver: yupResolver(schema),
   });
   const handleSubmit = form.handleSubmit((values) => submit({ email: values.email, phone: `+${values.phone}` }));
+
+  const summaryClassName = cn(s.panel, s.summary);
 
   return (
     <ReactHookForm.FormProvider {...form}>
@@ -35,6 +43,9 @@ export const ConfirmationForm: React.FC = () => {
             <h2>Проверьте состав</h2>
           </Typography>
           <OrderItems order={order} />
+          <div className={s.receiving}>
+            <ReceivingOptions />
+          </div>
           <div className={s.field}>
             <PhoneField />
           </div>
@@ -42,7 +53,7 @@ export const ConfirmationForm: React.FC = () => {
             <EmailField />
           </div>
         </section>
-        <aside className={`${s.panel} ${s.summary}`}>
+        <aside className={summaryClassName}>
           <Typography size="body-s" weight="medium">
             <p>{order.snapshot.shop.name}</p>
           </Typography>
@@ -54,9 +65,14 @@ export const ConfirmationForm: React.FC = () => {
               <span>{formatMoney(order.snapshot.itemsTotal, order.snapshot.currencyCode)}</span>
             </Typography>
           </div>
-          <Button type="submit" target="info" disabled={!ready} inProcess={submit.inProcess}>
+          <Button type="submit" target="info" disabled={!ready || !receivingAvailable} inProcess={submit.inProcess}>
             Подтвердить заказ
           </Button>
+          {!receivingAvailable ? (
+            <Typography size="body-s" weight="regular">
+              <p role="status">Магазин пока не настроил получение заказа. Оформление временно недоступно.</p>
+            </Typography>
+          ) : null}
           <Typography size="caption-l" weight="regular">
             <p className={s.secondary}>
               После подтверждения проверим наличие и зарезервируем товары. Оплата — следующим шагом.

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { NotFoundException } from '@sellgar/app';
 
 import type { ConfirmOrderInput, CreateOrderDraftInput } from '@library/domain';
+import { DeliveryMethodCode, type ReceivingMethodEntity } from '@library/domain';
 import { CheckoutRoute, OrderRoute } from '@library/navigation';
 
 import { CreateOrderController } from '../../../../../../modules/cart/src/classes/controller/create-order/create-order.controller';
@@ -94,7 +95,10 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
 
     return { order: order('ready'), accessToken: token };
   };
-  const controller = new CheckoutController(service, nav, notifications);
+  const controller = new CheckoutController(service, nav, notifications, {
+    methods: async () => [],
+    pickupPoints: async () => [],
+  });
   const args = {
     ...context(),
     signal: signal(),
@@ -123,7 +127,7 @@ test('confirmation preserves contacts and operation on retry, then navigates to 
   const snapshot = await controller.loader({ ...context(), signal: signal(), params: { externalUuid } });
 
   assert.equal(Object.getPrototypeOf(snapshot), Object.prototype);
-  assert.equal(Object.getPrototypeOf(snapshot.snapshot.items[0]), Object.prototype);
+  assert.equal(Object.getPrototypeOf(snapshot.order.snapshot.items[0]), Object.prototype);
 });
 
 test('linked order read and payment use the capability, not a browser-supplied owner; failed payment retry gets a new operation', async () => {
@@ -273,4 +277,64 @@ test('a cancelled order creation cannot navigate even when the transport complet
 
   await controller.action({ ...context(), signal: cancellation.signal, payload: { cart, recordUuids: [uuid] } });
   assert.equal(navigated, false);
+});
+
+test('checkout displays shop methods and independent pickup points only while the order is a draft', async () => {
+  const service = orders();
+  const calls: string[] = [];
+  const methods: ReceivingMethodEntity[] = [{ methodCode: DeliveryMethodCode.Pickup, name: 'Самовывоз' }];
+  const pickupPoints = [{ uuid, name: 'Пункт', address: 'Улица, дом 1', instructions: 'Вход со двора' }];
+  const controller = new CheckoutController(service, navigation(), notifications, {
+    methods: async () => {
+      calls.push('methods');
+
+      return methods;
+    },
+    pickupPoints: async () => {
+      calls.push('points');
+
+      return pickupPoints;
+    },
+  });
+  const args = { ...context(), signal: signal(), params: { externalUuid } };
+  const page = await controller.loader(args);
+
+  assert.deepEqual(page.methods, methods);
+  assert.deepEqual(page.pickupPoints, pickupPoints);
+  assert.equal(page.order.externalUuid, externalUuid);
+  assert.equal(Object.getPrototypeOf(page.pickupPoints[0]), Object.prototype);
+  service.get = async () => order('ready');
+  const accepted = await controller.loader(args);
+
+  assert.deepEqual(accepted.methods, []);
+  assert.deepEqual(accepted.pickupPoints, []);
+  assert.deepEqual(calls, ['methods', 'points']);
+});
+
+test('checkout does not disguise a receiving service failure as missing shop settings', async () => {
+  const controller = new CheckoutController(orders(), navigation(), notifications, {
+    methods: async () => {
+      throw new Error('Fulfillment unavailable');
+    },
+    pickupPoints: async () => [],
+  });
+
+  await assert.rejects(
+    controller.loader({ ...context(), signal: signal(), params: { externalUuid } }),
+    /Fulfillment unavailable/,
+  );
+});
+
+test('courier-only checkout needs no pickup points and does not request them', async () => {
+  const methods = [{ methodCode: DeliveryMethodCode.Courier, name: 'Курьерская доставка' }];
+  const controller = new CheckoutController(orders(), navigation(), notifications, {
+    methods: async () => methods,
+    pickupPoints: async () => {
+      throw new Error('Pickup points must not be requested');
+    },
+  });
+  const page = await controller.loader({ ...context(), signal: signal(), params: { externalUuid } });
+
+  assert.deepEqual(page.methods, methods);
+  assert.deepEqual(page.pickupPoints, []);
 });

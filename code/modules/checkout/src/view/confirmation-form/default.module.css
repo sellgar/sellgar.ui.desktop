@@ -44,3 +44,11 @@
     padding: var(--numbers-20);
   }
 }
+
+.receiving {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-20);
+  margin-top: var(--numbers-32);
+  max-width: var(--numbers-400);
+}
