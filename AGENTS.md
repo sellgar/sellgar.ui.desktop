@@ -141,6 +141,7 @@
 - `@module/cart`, `@module/checkout` и `@module/order` — независимые packages с собственными CartModule, CheckoutModule и OrderModule. Каждый facade экспортирует только свою декларацию; routes импортируют их напрямую. Общие OrderItems принадлежат @page/order, денежное форматирование — @library/design. Сквозные checkout tests принадлежат application host.
   Route entries: `/cart`, `/checkout/[externalUuid]`, `/orders/[externalUuid]`. Proxy готовит сессию для всех них.
 - CartModule самостоятельно загружает CartEntity, меняет количество через собственный controller и передаёт выбранные целые строки с ожидаемыми версиями в OrderService. Выбор строк — локальное UI-состояние модуля; снимок Cart хранится только в loader result.
+- Строка CartModule показывает фото через Image из @library/design: область 80 × 80, на узком экране 64 × 64, fit=contain. При отсутствии изображения используется штатная ImageLineIcon; название остаётся отдельной ссылкой. URL готовится доменным Cart adapter одинаково для HTTP и socket, view не запрашивает каталог. При узкой области цена и количество переходят под описание; выбор товара и серверные суммы не меняются.
 - Controllers владеют командами, стабильными commandId на повторе, navigation и обновлением
   статуса. Перед вызовом controller из effect проверять useModuleReady().
 - Domain Order: Entity, abstract Service/Gateway, приватные request DTO и DI binding.

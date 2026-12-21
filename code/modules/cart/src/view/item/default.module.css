@@ -1,8 +1,78 @@
-.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--numbers-16); padding-block: var(--numbers-20); }
-.item + .item { border-top: var(--numbers-1) solid var(--border-base-divider); }
-.details { display: grid; gap: var(--numbers-8); overflow-wrap: anywhere; }
-.purchase { display: grid; justify-items: end; gap: var(--numbers-12); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.secondary { color: var(--text-base-secondary); }
-.link { color: inherit; text-decoration: none; }
-.link:hover { text-decoration: underline; }
-@media (max-width: 480px) { .purchase { grid-column: 2; justify-items: start; } }
+.wrapper {
+  display: grid;
+  grid-template-columns: auto var(--numbers-80) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--numbers-16);
+  padding-block: var(--numbers-20);
+  container-type: inline-size;
+}
+
+.wrapper + .wrapper {
+  border-top: var(--numbers-1) solid var(--border-base-divider);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--numbers-80);
+  height: var(--numbers-80);
+  overflow: hidden;
+  border-radius: var(--measurements-radius-md);
+  background: var(--background-accent-gray-subtle);
+  color: var(--icon-base-secondary);
+}
+
+.details {
+  display: grid;
+  gap: var(--numbers-8);
+  overflow-wrap: anywhere;
+}
+
+.purchase {
+  display: grid;
+  justify-items: end;
+  gap: var(--numbers-12);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.secondary {
+  color: var(--text-base-secondary);
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+@container (max-width: 480px) {
+  .preview {
+    grid-row: span 2;
+  }
+
+  .details {
+    grid-column: 3 / -1;
+  }
+
+  .purchase {
+    grid-column: 3 / -1;
+    justify-items: start;
+  }
+}
+
+@media (max-width: 480px) {
+  .wrapper {
+    grid-template-columns: auto var(--numbers-64) minmax(0, 1fr);
+    gap: var(--numbers-12);
+  }
+
+  .preview {
+    width: var(--numbers-64);
+    height: var(--numbers-64);
+  }
+}

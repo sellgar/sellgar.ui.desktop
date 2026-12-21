@@ -4,8 +4,9 @@ import React from 'react';
 
 import { NavLink, useModuleReady, useSubmit } from '@sellgar/app/next';
 import { Checkbox, QuantityStepper, Typography } from '@sellgar/kit';
+import { ImageLineIcon } from '@sellgar/kit/icons';
 
-import { formatMoney } from '@library/design';
+import { formatMoney, Image } from '@library/design';
 import type { CartEntity, CartItemEntity } from '@library/domain';
 import { OfferRoute } from '@library/navigation';
 
@@ -36,7 +37,7 @@ export const Item: React.FC<IProps> = (props) => {
   };
 
   return (
-    <li className={s.item}>
+    <li className={s.wrapper}>
       <Checkbox
         size="sm"
         aria-label={`Выбрать ${item.productName ?? 'товар'}`}
@@ -44,6 +45,9 @@ export const Item: React.FC<IProps> = (props) => {
         disabled={!item.canCheckout || !ready || props.locked || submit.inProcess}
         onChange={(event) => props.onSelect(event.target.checked)}
       />
+      <div className={s.preview} aria-hidden="true">
+        {item.imageUrl ? <Image src={item.imageUrl} sizes="(max-width: 480px) 64px, 80px" alt="" /> : <ImageLineIcon />}
+      </div>
       <div className={s.details}>
         <Typography size="body-s" weight="medium">
           {item.canOpenProduct && item.offerUuid ? (

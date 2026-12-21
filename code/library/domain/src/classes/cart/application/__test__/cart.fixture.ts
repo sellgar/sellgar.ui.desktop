@@ -22,7 +22,7 @@ export const createCart = (quantity = 1, version = '1', cartUuid = uuid) =>
             variantName: 'Variant',
             article: 'TEST',
             clarifications: [],
-            imageUuid: null,
+            image: null,
             imageUrl: null,
             availableQuantity: 10,
             price: null,

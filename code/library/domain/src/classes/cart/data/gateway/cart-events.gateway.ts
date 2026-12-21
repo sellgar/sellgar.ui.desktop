@@ -49,7 +49,7 @@ export class CartEventsGateway implements CartEventsGatewayInterface {
         await validateOrReject(cart);
 
         for (const item of cart.items) {
-          item.imageUrl = item.imageUuid ? this.config.getImageUrl(item.imageUuid) : null;
+          item.imageUrl = item.image ? this.config.getImageUrl(item.image.uuid) : null;
         }
 
         await changed(cart);

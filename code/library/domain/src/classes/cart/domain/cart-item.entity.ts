@@ -13,6 +13,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import { CartImageEntity } from './cart-image.entity.ts';
 import { CartPriceEntity } from './cart-price.entity.ts';
 
 export class CartItemEntity {
@@ -57,8 +58,10 @@ export class CartItemEntity {
 
   @Expose()
   @ValidateIf((_object, value) => value !== null)
-  @IsUUID()
-  imageUuid: string | null;
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => CartImageEntity)
+  image: CartImageEntity | null;
 
   @Expose()
   @ValidateIf((_object, value) => value !== null)

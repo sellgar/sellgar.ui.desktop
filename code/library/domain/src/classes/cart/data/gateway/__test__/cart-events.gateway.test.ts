@@ -160,6 +160,7 @@ test('Cart Hub prepares the product thumbnail from the snapshot without fetching
     article: 'COFFEE',
     clarifications: [],
     imageUuid: uuid,
+    image: { uuid, fileName: 'coffee.jpg' },
     quantity: 1,
     version: '1',
     availableQuantity: 3,
@@ -181,7 +182,28 @@ test('Cart Hub prepares the product thumbnail from the snapshot without fetching
 
   assert.ok(handler);
   await handler({ ...cart, items: [item] }, delivery('cart.updated'));
-  await handler({ ...cart, items: [{ ...item, imageUuid: null }] }, delivery('cart.updated'));
-  assert.deepEqual(images, [`https://cdn.example.test/images/${uuid}`, null]);
+  await handler({ ...cart, items: [{ ...item, image: null }] }, delivery('cart.updated'));
+  const projectedUuid = '00000000-0000-4000-8000-000000000002';
+
+  await handler(
+    { ...cart, items: [{ ...item, image: { uuid: projectedUuid, fileName: 'coffee.jpg' } }] },
+    delivery('cart.projection.updated'),
+  );
+  await handler({ ...cart, items: [{ ...item, image: null }] }, delivery('cart.projection.updated'));
+  await assert.rejects(async () =>
+    handler({ ...cart, items: [{ ...item, image: undefined }] }, delivery('cart.projection.updated')),
+  );
+  await assert.rejects(async () =>
+    handler(
+      { ...cart, items: [{ ...item, image: { uuid: 'invalid', fileName: 'coffee.jpg' } }] },
+      delivery('cart.projection.updated'),
+    ),
+  );
+  assert.deepEqual(images, [
+    `https://cdn.example.test/images/${uuid}`,
+    null,
+    `https://cdn.example.test/images/${projectedUuid}`,
+    null,
+  ]);
   await cleanup();
 });

@@ -31,7 +31,7 @@ export class CartGateway implements CartGatewayInterface {
     const cart = await this.toEntity(CartEntity, result);
 
     for (const item of cart.items) {
-      item.imageUrl = item.imageUuid ? this.config.getImageUrl(item.imageUuid) : null;
+      item.imageUrl = item.image ? this.config.getImageUrl(item.image.uuid) : null;
     }
 
     return cart;
