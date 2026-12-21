@@ -114,8 +114,8 @@
 - Для собственных компонентов использовать CSS Modules (`*.module.css`) и нативные возможности CSS. SCSS допустим только при необходимой Sass-логике; Sass-переменные не использовать. Дизайн-значения берутся из CSS custom properties кита.
 - Стили приложения и прикладных пакетов переведены на CSS. PostCSS подключён в
   `clients/desktop/postcss.config.mjs` через `@sellgar/kit/postcss`; цепочку кита в
-  приложении не дублировать. `sass` пока нужен для SCSS активного `@sellgar/app`
-  и его проверок слоёв; удалять зависимость только после миграции этих потребителей.
+  приложении не дублировать. `@sellgar/app` и его проверки слоёв также используют
+  CSS; зависимости от Sass в приложении и фреймворке нет.
 
 - Цена записи отображается рядом с её кнопкой/степпером. В каталоге formatPrice отображает полученный priceRange: `1 000 руб. ... 3 000 руб.`; при min=max одна сумма. Frontend не вычисляет минимум/максимум и не использует цену соседней записи.
 - Дробные характеристики отображаются как полученная строка `valueDecimal`.
@@ -199,7 +199,7 @@
 - `/profile` — отдельный защищённый `@module/profile`, доступный из виджета пользователя. Loader берёт PersonEntity из подготовленного ApplicationStore без второго GET; SSR transfer восстанавливает Entity или null. Action сохраняет UpdateProfileInput через ProfileService, обновляет ProfileEntity в ApplicationStore и ревалидирует только свой controller. Форма RHF/Yup использует компоненты кита; ФИО, дата рождения и пол необязательны. Сохранение не меняет логин/пароль или сессию. Отмена action после выхода не восстанавливает прежний профиль.
 
 - `@widget/user` подключается рядом с CartWidget через WidgetHost; RootLayout подготавливает его UserPreloadProvider. Профиль читается из ApplicationStore без HTTP. Вход сохраняет текущую страницу; выход выполняется widget action через AuthenticationServiceInterface.signOut, очищает ApplicationStore после успешного ответа и вызывает setAnonymous. Политики приложения управляют дальнейшей навигацией. Детали: code/widgets/user/README.md.
-- Docker stage tests запускает test:storefront и framework test:next; CI блокирует публикацию при нарушении контракта слоёв frame < modal < notification. Проверки скомпилированного SCSS принадлежат Next OverlayLayerHost, а runtime-переходы после выхода — виджету пользователя.
+- Docker stage tests запускает test:storefront и framework test:next; CI блокирует публикацию при нарушении контракта слоёв frame < modal < notification. Проверки CSS принадлежат Next OverlayLayerHost, а runtime-переходы после выхода — виджету пользователя.
 
 - HTTP 401 при чтении профиля означает публичный просмотр. Инициализатор сохраняет отсутствие профиля в ApplicationStore; has отличает восстановленный anonymous результат от ещё не выполненной проверки. Ошибка 5xx прерывает bootstrap.
 - Cart loaders и CartUpdatesProvider не обращаются к приватной корзине до authenticated. Login обновляет ProfileEntity и штатную фазу авторизации, как в админке; гостевой аккаунт не создаётся.
