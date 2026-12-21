@@ -1,0 +1,7 @@
+.destination {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-8);
+  color: var(--text-base-primary);
+  overflow-wrap: anywhere;
+}

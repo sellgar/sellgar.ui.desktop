@@ -27,6 +27,14 @@ export class StorefrontConfigService implements ConfigInterface {
     return this.state.getSnapshot().socketGatewayUrl;
   }
 
+  getImageUrlByPath(imagePath: string): string {
+    const { cdnImagesUrl } = this.state.getSnapshot();
+
+    return cdnImagesUrl
+      ? new URL(imagePath, cdnImagesUrl).toString()
+      : resolveGatewayUrl(imagePath.replace(/^\/images\//, '/v1/files/'), this.getPublicGatewayUrl()).toString();
+  }
+
   getImageUrl(imageUuid: string, imageUrl?: string): string {
     const { cdnImagesUrl } = this.state.getSnapshot();
 

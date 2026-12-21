@@ -31,7 +31,10 @@ export class CheckoutController implements CheckoutControllerInterface {
     const pickupPoints = methods.some((method) => method.methodCode === DeliveryMethodCode.Pickup)
       ? await this.receiving.pickupPoints(args.signal)
       : [];
-    const page = plainToInstance(CheckoutPageEntity, { order, methods, pickupPoints });
+    const availableMethods = methods.filter(
+      (method) => method.methodCode !== DeliveryMethodCode.Pickup || pickupPoints.length > 0,
+    );
+    const page = plainToInstance(CheckoutPageEntity, { order, methods: availableMethods, pickupPoints });
 
     await validateOrReject(page);
 

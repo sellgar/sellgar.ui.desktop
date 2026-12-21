@@ -43,6 +43,7 @@ for (const missing of [false, true]) {
           getGatewayUrl: () => 'http://gateway.test',
           getPublicGatewayUrl: () => 'http://gateway.test',
           getImageUrl: () => 'http://image.test',
+          getImageUrlByPath: (path) => `https://cdn.example.test${path}`,
           getSocketGatewayUrl: () => 'http://socket.test',
         });
         registry.bind(NotificationServiceInterface).toConstantValue({ show: () => ({ id: 'saved', close() {} }) });
@@ -53,9 +54,12 @@ for (const missing of [false, true]) {
           request: async (_url, input) => {
             if (input.method === 'GET') {
               reads++;
+
               return { user: { uuid: UUID }, person: missing ? null : person };
             }
+
             writes++;
+
             return { user: { uuid: UUID }, person: { ...person, name: Reflect.get(input.body!, 'name') } };
           },
         });
@@ -71,15 +75,19 @@ for (const missing of [false, true]) {
     const factory: ApplicationFactory = (context) => new TestApplication({ routerBridge: context!.routerBridge! });
     const server = await startRoutingApplication(factory, {}, new ServerBridge('/'));
     let browser;
+
     try {
       const snapshot = JSON.parse(JSON.stringify(captureRoutingSnapshot(server.app, '/')));
+
       browser = await startRoutingApplication(factory, { snapshot: snapshot.states }, new ServerBridge('/'), snapshot);
       assert.equal(reads, 1);
       const route = browser.app.routingRuntime.getActiveRouteRuntimes()[0]!;
       const runtime = route.getModuleRuntime();
       const restored = runtime.getLoaderData(ProfileControllerInterface);
+
       assert.equal(restored === null, missing);
       if (!missing) assert.ok(restored instanceof PersonEntity);
+
       await route.action(ProfileControllerInterface, { name: 'Updated' });
       assert.equal(writes, 1);
       assert.equal(reads, 1);

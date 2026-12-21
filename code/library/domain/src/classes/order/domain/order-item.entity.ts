@@ -1,4 +1,4 @@
-import { Expose, Type } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsDefined,
@@ -53,6 +53,19 @@ export class OrderItemEntity {
   @ValidateIf((_object, value) => value !== null)
   @IsUUID()
   imageUuid: string | null;
+
+  @Expose()
+  @ValidateIf((_object, value) => value !== null)
+  @IsString()
+  @Matches(/^\/images\/[0-9a-f-]{36}$/i)
+  @Transform(({ value }) => value ?? null)
+  imagePath: string | null = null;
+
+  @Expose()
+  @ValidateIf((_object, value) => value !== null)
+  @IsString()
+  @Transform(({ value }) => value ?? null)
+  imageUrl: string | null = null;
 
   @Expose()
   @IsInt()

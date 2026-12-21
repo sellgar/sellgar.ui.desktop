@@ -144,6 +144,7 @@
 - Строка CartModule показывает фото через Image из @library/design: область 80 × 80, на узком экране 64 × 64, fit=contain. При отсутствии изображения используется штатная ImageLineIcon; название остаётся отдельной ссылкой. URL готовится доменным Cart adapter одинаково для HTTP и socket, view не запрашивает каталог. При узкой области цена и количество переходят под описание; выбор товара и серверные суммы не меняются.
 - Controllers владеют командами, стабильными commandId на повторе, navigation и обновлением
   статуса. Перед вызовом controller из effect проверять useModuleReady().
+- Изображения позиций Order читаются только из сохранённого `snapshot.items[].imagePath`. OrderGateway валидирует путь и готовит imageUrl через Config.getImageUrlByPath во всех ответах, включая команды и персональные ссылки; общий OrderItems показывает фото 80/64 или заглушку. Старые снимки без пути остаются без фото, imageUuid и текущий каталог не используются для восстановления. Config присоединяет путь к CDN origin; без CDN использует публичный file endpoint по тому же сохранённому пути.
 - Domain Order: Entity, abstract Service/Gateway, приватные request DTO и DI binding.
   Деньги не пересчитывать и FSM сервера не дублировать. Одинаковые response DTO запрещены.
 - Personal-link token передаётся в query `access`; Order loader/action читают props.searchParams и передают ключ BFF в POST body. В публичном OrderEntity контактов нет.

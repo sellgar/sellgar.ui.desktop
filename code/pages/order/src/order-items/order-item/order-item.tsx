@@ -1,8 +1,9 @@
 import React from 'react';
 
 import { Typography } from '@sellgar/kit';
+import { ImageLineIcon } from '@sellgar/kit/icons';
 
-import { formatMoney } from '@library/design';
+import { formatMoney, Image } from '@library/design';
 import type { OrderEntity, OrderItemEntity } from '@library/domain';
 
 import s from './default.module.css';
@@ -14,6 +15,13 @@ interface IProps {
 
 export const OrderItem: React.FC<IProps> = (props) => (
   <li className={s.item}>
+    <div className={s.preview} aria-hidden="true">
+      {props.item.imageUrl ? (
+        <Image src={props.item.imageUrl} sizes="(max-width: 480px) 64px, 80px" alt="" />
+      ) : (
+        <ImageLineIcon />
+      )}
+    </div>
     <div className={s.details}>
       <Typography size="body-s" weight="medium">
         <p>{props.item.productName}</p>

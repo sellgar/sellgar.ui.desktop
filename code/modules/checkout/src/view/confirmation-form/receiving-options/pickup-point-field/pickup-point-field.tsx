@@ -4,16 +4,22 @@ import React from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { useLoaderData } from '@sellgar/app/next';
-import { Caption, Field, Label, NewSelect, Option } from '@sellgar/kit';
+import { Caption, Field, Label, NewSelect, Option, Typography } from '@sellgar/kit';
 
 import { CheckoutControllerInterface } from '../../../../classes/controller/checkout/checkout-controller.interface';
 import type { ConfirmationFormData } from '../../form.types';
+import s from './default.module.css';
 
 export const PickupPointField: React.FC = () => {
   const { pickupPoints } = useLoaderData(CheckoutControllerInterface);
   const { control, formState } = useFormContext<ConfirmationFormData>();
   const { field } = useController({ name: 'pickupPoint', control });
   const point = pickupPoints.find((entry) => entry.uuid === field.value);
+  const error = formState.errors.pickupPoint?.message;
+  const describedBy =
+    [point ? 'checkout-pickup-point-address' : '', error ? 'checkout-pickup-point-error' : '']
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <Field>
@@ -24,7 +30,10 @@ export const PickupPointField: React.FC = () => {
         <NewSelect
           id="checkout-pickup-point"
           aria-label="Пункт выдачи"
-          aria-describedby={point ? 'checkout-pickup-point-address' : undefined}
+          aria-describedby={describedBy}
+          aria-required={true}
+          aria-invalid={Boolean(error)}
+          target={error ? 'destructive' : undefined}
           options={pickupPoints}
           value={field.value || undefined}
           onChange={(value) => field.onChange(value ?? '')}
@@ -36,12 +45,21 @@ export const PickupPointField: React.FC = () => {
           disabled={formState.isSubmitting || pickupPoints.length === 0}
         />
       </Field.Content>
+      {error ? (
+        <Field.Caption>
+          <div id="checkout-pickup-point-error" role="alert">
+            <Caption state="destructive" caption={error} />
+          </div>
+        </Field.Caption>
+      ) : null}
       {point ? (
         <Field.Caption>
-          <div id="checkout-pickup-point-address">
-            <Caption caption={point.address} />
+          <div className={s.destination} id="checkout-pickup-point-address">
+            <Typography size="body-s" weight="regular">
+              <p>{point.address}</p>
+            </Typography>
+            {point.instructions ? <Caption caption={point.instructions} /> : null}
           </div>
-          {point.instructions ? <Caption caption={point.instructions} /> : null}
         </Field.Caption>
       ) : null}
     </Field>

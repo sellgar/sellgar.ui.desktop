@@ -5,5 +5,7 @@ export abstract class ConfigInterface {
 
   abstract getImageUrl(imageUuid: string, imageUrl?: string): string;
 
+  abstract getImageUrlByPath(imagePath: string): string;
+
   abstract getSocketGatewayUrl(): string;
 }

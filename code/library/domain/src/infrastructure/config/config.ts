@@ -26,6 +26,12 @@ export class Config implements ConfigInterface {
     ).toString();
   }
 
+  getImageUrlByPath(imagePath: string): string {
+    if (this.cdnImagesUrl) return new URL(imagePath, this.cdnImagesUrl).toString();
+
+    return resolveGatewayUrl(imagePath.replace(/^\/images\//, '/v1/files/'), this.publicGatewayUrl).toString();
+  }
+
   getGatewayUrl(): string {
     return this.gatewayUrl;
   }

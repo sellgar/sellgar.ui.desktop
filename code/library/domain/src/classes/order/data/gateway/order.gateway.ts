@@ -33,13 +33,13 @@ export class OrderGateway implements OrderGatewayInterface {
   async createDraft(input: CreateOrderDraftInput, signal?: AbortSignal): Promise<OrderEntity> {
     const body = await this.entity(CreateDraftDto, input);
 
-    return this.entity(OrderEntity, await this.request('/v1/orders/drafts', body, signal));
+    return this.order(await this.request('/v1/orders/drafts', body, signal));
   }
 
   async get(externalUuid: string, signal?: AbortSignal): Promise<OrderEntity> {
     const reference = await this.entity(OrderReferenceDto, { externalUuid });
 
-    return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}`, undefined, signal));
+    return this.order(await this.request(`/v1/orders/${reference.externalUuid}`, undefined, signal));
   }
 
   async confirm(
@@ -50,44 +50,61 @@ export class OrderGateway implements OrderGatewayInterface {
     const reference = await this.entity(OrderReferenceDto, { externalUuid });
     const body = await this.entity(ConfirmOrderDto, input);
 
-    return this.entity(
+    const confirmation = await this.entity(
       OrderConfirmationEntity,
       await this.request(`/v1/orders/${reference.externalUuid}/confirm`, body, signal),
     );
+
+    confirmation.order = this.prepareOrder(confirmation.order);
+
+    return confirmation;
   }
 
   async pay(externalUuid: string, input: PayOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
     const reference = await this.entity(OrderReferenceDto, { externalUuid });
     const body = await this.entity(PayOrderDto, input);
 
-    return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}/pay`, body, signal));
+    return this.order(await this.request(`/v1/orders/${reference.externalUuid}/pay`, body, signal));
   }
 
   async cancel(externalUuid: string, input: CancelOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
     const reference = await this.entity(OrderReferenceDto, { externalUuid });
     const command = await this.entity(CancelOrderDto, input);
 
-    return this.entity(OrderEntity, await this.request(`/v1/orders/${reference.externalUuid}/cancel`, command, signal));
+    return this.order(await this.request(`/v1/orders/${reference.externalUuid}/cancel`, command, signal));
   }
 
   async cancelLinked(link: OrderLinkInput, input: CancelOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
     const reference = await this.entity(OrderLinkDto, link);
     const command = await this.entity(CancelOrderDto, input);
 
-    return this.entity(OrderEntity, await this.request('/v1/order-links/cancel', { ...reference, ...command }, signal));
+    return this.order(await this.request('/v1/order-links/cancel', { ...reference, ...command }, signal));
   }
 
   async getLinked(input: OrderLinkInput, signal?: AbortSignal): Promise<OrderEntity> {
     const body = await this.entity(OrderLinkDto, input);
 
-    return this.entity(OrderEntity, await this.request('/v1/order-links/resolve', body, signal));
+    return this.order(await this.request('/v1/order-links/resolve', body, signal));
   }
 
   async payLinked(input: OrderLinkInput, command: PayOrderInput, signal?: AbortSignal): Promise<OrderEntity> {
     const link = await this.entity(OrderLinkDto, input);
     const body = await this.entity(PayOrderDto, command);
 
-    return this.entity(OrderEntity, await this.request('/v1/order-links/pay', { ...link, ...body }, signal));
+    return this.order(await this.request('/v1/order-links/pay', { ...link, ...body }, signal));
+  }
+
+  private async order(value: unknown): Promise<OrderEntity> {
+    const order = await this.entity(OrderEntity, value);
+
+    return this.prepareOrder(order);
+  }
+
+  private prepareOrder(order: OrderEntity): OrderEntity {
+    for (const item of order.snapshot.items)
+      item.imageUrl = item.imagePath ? this.config.getImageUrlByPath(item.imagePath) : null;
+
+    return order;
   }
 
   private request(path: string, body: object | undefined, signal?: AbortSignal): Promise<unknown> {

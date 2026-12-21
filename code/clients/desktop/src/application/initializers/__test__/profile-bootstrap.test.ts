@@ -54,6 +54,7 @@ for (const authenticated of [true, false]) {
           getPublicGatewayUrl: () => 'http://gateway.test',
           getSocketGatewayUrl: () => 'http://socket.test',
           getImageUrl: () => 'http://image.test',
+          getImageUrlByPath: (path) => `https://cdn.example.test${path}`,
         });
         registry.bind(HttpClientInterface).toConstantValue({
           get: async () => {

@@ -338,3 +338,20 @@ test('courier-only checkout needs no pickup points and does not request them', a
   assert.deepEqual(page.methods, methods);
   assert.deepEqual(page.pickupPoints, []);
 });
+
+test('pickup without active points is not offered; courier remains available independently', async () => {
+  const methods = [
+    { methodCode: DeliveryMethodCode.Pickup, name: 'Самовывоз' },
+    { methodCode: DeliveryMethodCode.Courier, name: 'Курьерская доставка' },
+  ];
+  const receiving = { methods: async () => methods, pickupPoints: async () => [] };
+  const controller = new CheckoutController(orders(), navigation(), notifications, receiving);
+  const args = { ...context(), signal: signal(), params: { externalUuid } };
+  const page = await controller.loader(args);
+
+  assert.deepEqual(page.methods, [methods[1]]);
+  receiving.methods = async () => [methods[0]];
+  assert.deepEqual((await controller.loader(args)).methods, []);
+  receiving.methods = async () => [];
+  assert.deepEqual((await controller.loader(args)).methods, []);
+});

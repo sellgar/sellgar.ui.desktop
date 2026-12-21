@@ -1,0 +1,11 @@
+.wrapper {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--numbers-240)), 1fr));
+  gap: var(--numbers-24);
+}
