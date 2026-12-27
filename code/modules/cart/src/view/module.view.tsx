@@ -2,13 +2,14 @@
 
 import React from 'react';
 
-import { useLoaderData } from '@sellgar/app/next';
+import { reactive } from '@sellgar/app/next';
 
-import { CartControllerInterface } from '../classes/controller/cart/cart-controller.interface';
+import { useCart } from '@widget/cart';
+
 import { Content } from './content';
 
-export const ModuleView: React.FC = () => {
-  const cart = useLoaderData(CartControllerInterface);
+export const ModuleView: React.FC = reactive(() => {
+  const { cart } = useCart();
 
-  return <Content key={cart.uuid} cart={cart} />;
-};
+  return cart ? <Content key={cart.uuid} cart={cart} /> : null;
+});

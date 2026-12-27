@@ -2,10 +2,9 @@ import React from 'react';
 
 import { ProductCard } from '@library/design';
 import type { StoreOfferEntity } from '@library/domain';
-
 import { OfferRoute } from '@library/navigation';
 
-import { formatPrice, getInitials, getPreviewImage } from '../../../formatter/offer.formatter.ts';
+import { formatPrice, getInitials, getPreviewImage, getPriceDetails } from '../../../formatter/offer.formatter.ts';
 
 interface IProps {
   offer: StoreOfferEntity;
@@ -23,6 +22,7 @@ export const Variant: React.FC<IProps> = (props) => {
       imageUrl={image?.imageUrl}
       imagePlaceholder={getInitials(props.offer.product.name)}
       price={formatPrice(props.offer)}
+      priceDetails={getPriceDetails(props.offer)}
     />
   );
 };

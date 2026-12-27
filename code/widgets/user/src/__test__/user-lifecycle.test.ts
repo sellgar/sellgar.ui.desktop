@@ -18,21 +18,16 @@ import { AuthenticationRequiredServiceInterface } from '@feature/authentication-
 import { AuthenticationServiceInterface, CartEntity, CartServiceInterface } from '@library/domain';
 
 import { WidgetRuntimeRegistry } from '../../../../library/sellgar.app.ui/core/widget/runtime/widget-runtime-registry';
-import { OfferCartController } from '../../../../modules/offer-details/src/classes/controller/cart/offer-cart.controller';
-import { OfferCartControllerInterface } from '../../../../modules/offer-details/src/classes/controller/cart/offer-cart-controller.interface';
+import { CartWidget } from '../../../cart/src/cart.widget';
+import { CartPreloadProvider } from '../../../cart/src/cart-preload.provider';
+import { CartQuantityControllerInterface } from '../../../cart/src/classes/controller/quantity/cart-quantity-controller.interface';
 import { UserControllerInterface } from '../classes/controller/user/user-controller.interface';
 import { UserWidget } from '../user.widget';
 import { UserPreloadProvider } from '../user-preload.provider';
 
-@Layout({ view: ({ children }) => children, providers: [UserPreloadProvider] })
+@Layout({ view: ({ children }) => children, providers: [UserPreloadProvider, CartPreloadProvider] })
 class TestLayout {}
 
-class CartBindings {
-  register(registry: BindingRegistryInterface) {
-    registry.bind(OfferCartControllerInterface).to(OfferCartController);
-  }
-}
-@UseBindings(CartBindings)
 @Module({ view: () => null })
 class TestModule {}
 
@@ -109,11 +104,16 @@ for (const authenticated of [true, false]) {
         }
 
         addToCart() {
-          return this.getRouterRuntime().getBranchSnapshot().routes.at(-1)!.action(OfferCartControllerInterface, {
-            cart: null,
-            recordUuid: 'record',
-            quantity: 1,
-          });
+          return this.getDependency(WidgetRuntimeRegistry)
+            .get({
+              ownerScope: this.getRouterRuntime().getBranchSnapshot().routes[0]!.getRouteScope(),
+              token: CartWidget,
+            })!
+            .action(CartQuantityControllerInterface, {
+              cart: null,
+              recordUuid: 'record',
+              quantity: 1,
+            });
         }
 
         signIn() {

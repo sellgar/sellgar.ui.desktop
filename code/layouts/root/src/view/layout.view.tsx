@@ -6,7 +6,7 @@ import { type LayoutViewProps, NavLink, WidgetHost } from '@sellgar/app/next';
 import { Scrollbar, Typography } from '@sellgar/kit';
 
 import { CatalogRoute } from '@library/navigation';
-import { CartWidget } from '@widget/cart';
+import { CartProvider, CartWidget } from '@widget/cart';
 import { UserWidget } from '@widget/user';
 
 import s from './default.module.css';
@@ -49,7 +49,9 @@ export const LayoutView: React.FC<LayoutViewProps> = (props) => {
             <WidgetHost token={UserWidget} />
           </div>
         </header>
-        <section className={s.content}>{props.children}</section>
+        <section className={s.content}>
+          <CartProvider>{props.children}</CartProvider>
+        </section>
         <footer className={s.footer}>
           <Typography size="caption-l" weight="regular">
             <span>Sellgar marketplace</span>

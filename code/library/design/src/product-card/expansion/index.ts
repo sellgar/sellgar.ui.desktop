@@ -1,0 +1,1 @@
+export { ProductCardExpansion } from './expansion';

@@ -9,11 +9,12 @@ import { ProductCard } from '@library/design';
 import type { StoreOfferEntity } from '@library/domain';
 import { CatalogRoute, OfferRoute } from '@library/navigation';
 
-import { formatPrice, getInitials, getPreviewImage } from '../formatter/offer.formatter.ts';
+import { formatPrice, getInitials, getPreviewImage, getPriceDetails } from '../formatter/offer.formatter.ts';
 import s from './default.module.css';
 
 interface IProps {
   products: StoreOfferEntity[];
+  renderAction?: (offer: StoreOfferEntity) => React.ReactNode;
   brandFiltered?: boolean;
   categoryFiltered?: boolean;
 }
@@ -77,6 +78,8 @@ export const HomeComponent: React.FC<React.PropsWithChildren<IProps>> = (props) 
                 imageUrl={image?.imageUrl}
                 imagePlaceholder={getInitials(offer.product.name)}
                 price={formatPrice(offer)}
+                priceDetails={getPriceDetails(offer)}
+                action={props.renderAction?.(offer)}
               />
             );
           })}

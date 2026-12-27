@@ -2,38 +2,34 @@
 
 import React from 'react';
 
-import { NavLink, useModuleReady, useSubmit } from '@sellgar/app/next';
+import { NavLink, reactive } from '@sellgar/app/next';
 import { Checkbox, QuantityStepper, Typography } from '@sellgar/kit';
 import { ImageLineIcon } from '@sellgar/kit/icons';
 
 import { formatMoney, Image } from '@library/design';
-import type { CartEntity, CartItemEntity } from '@library/domain';
+import type { CartItemEntity } from '@library/domain';
 import { OfferRoute } from '@library/navigation';
+import { useCart } from '@widget/cart';
 
-import { CartQuantityControllerInterface } from '../../classes/controller/quantity/cart-quantity-controller.interface';
 import s from './default.module.css';
 
 interface IProps {
   item: CartItemEntity;
-  cart: CartEntity;
   currencyCode: string;
   checked: boolean;
   locked: boolean;
   onSelect(checked: boolean): void;
 }
-export const Item: React.FC<IProps> = (props) => {
-  const [direction, setDirection] = React.useState<'left' | 'right'>('right');
-  const [activeRecordUuid, setActiveRecordUuid] = React.useState<string | null>(null);
-  const ready = useModuleReady();
-  const submit = useSubmit(CartQuantityControllerInterface);
+export const Item: React.FC<IProps> = reactive((props) => {
+  const { ready, pending, change: changeQuantity } = useCart();
   const item = props.item;
-  const loading = submit.inProcess && activeRecordUuid === item.recordUuid;
+  const busy = pending.has(item.recordUuid);
+  const loading = busy;
+  const direction = pending.get(item.recordUuid) === 'decrease' ? 'left' : 'right';
   const change = (quantity: number) => {
-    if (!ready || submit.inProcess || props.locked) return;
+    if (!ready || busy || props.locked) return;
 
-    setDirection(quantity < item.quantity ? 'left' : 'right');
-    setActiveRecordUuid(item.recordUuid);
-    void submit({ cart: props.cart, recordUuid: item.recordUuid, quantity }).catch(() => undefined);
+    void changeQuantity(item.recordUuid, quantity);
   };
 
   return (
@@ -42,7 +38,7 @@ export const Item: React.FC<IProps> = (props) => {
         size="sm"
         aria-label={`Выбрать ${item.productName ?? 'товар'}`}
         checked={props.checked}
-        disabled={!item.canCheckout || !ready || props.locked || submit.inProcess}
+        disabled={!item.canCheckout || !ready || props.locked || busy}
         onChange={(event) => props.onSelect(event.target.checked)}
       />
       <div className={s.preview} aria-hidden="true">
@@ -82,9 +78,7 @@ export const Item: React.FC<IProps> = (props) => {
           aria-valuenow={item.quantity}
           aria-valuemin={0}
           aria-valuemax={Math.max(item.quantity, item.availableQuantity ?? item.quantity)}
-          aria-disabled={
-            !ready || props.locked || submit.inProcess || (!item.canIncrease && !item.canDecrease && !item.canRemove)
-          }
+          aria-disabled={!ready || props.locked || busy || (!item.canIncrease && !item.canDecrease && !item.canRemove)}
           aria-busy={loading}
           onKeyDown={(event) => {
             if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -104,10 +98,10 @@ export const Item: React.FC<IProps> = (props) => {
             leftActionDisabled={
               !ready ||
               props.locked ||
-              (submit.inProcess && !loading) ||
+              (busy && !loading) ||
               (item.quantity === 1 ? !item.canRemove : !item.canDecrease)
             }
-            rightActionDisabled={!ready || props.locked || (submit.inProcess && !loading) || !item.canIncrease}
+            rightActionDisabled={!ready || props.locked || (busy && !loading) || !item.canIncrease}
             loadingAction={loading ? direction : undefined}
             onLeftActionClick={() => change(item.quantity - 1)}
             onRightActionClick={() => change(item.quantity + 1)}
@@ -116,4 +110,4 @@ export const Item: React.FC<IProps> = (props) => {
       </div>
     </li>
   );
-};
+});

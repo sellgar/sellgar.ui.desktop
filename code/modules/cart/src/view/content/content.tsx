@@ -8,10 +8,10 @@ import { Button, Checkbox, Typography } from '@sellgar/kit';
 import { formatMoney } from '@library/design';
 import type { CartEntity } from '@library/domain';
 import { CatalogRoute } from '@library/navigation';
+import { useCart } from '@widget/cart';
 
 import { CreateOrderControllerInterface } from '../../classes/controller/create-order/create-order-controller.interface';
 import { CartSelectionError } from '../../classes/controller/create-order/error/cart-selection.error';
-import { CartQuantityControllerInterface } from '../../classes/controller/quantity/cart-quantity-controller.interface';
 import s from '../default.module.css';
 import { Item } from '../item';
 import { selectedTotal } from '../selection/selected-total';
@@ -23,14 +23,14 @@ interface IProps {
 export const Content: React.FC<IProps> = reactive(({ cart }) => {
   const ready = useModuleReady();
   const submit = useSubmit(CreateOrderControllerInterface);
-  const quantity = useSubmit(CartQuantityControllerInterface);
+  const { busy } = useCart();
   const [excluded, setExcluded] = React.useState<ReadonlySet<string>>(() => new Set());
   const available = cart.items.filter((item) => item.canCheckout);
   const selected = available.filter((item) => !excluded.has(item.recordUuid));
   const selectedRecordUuids = selected.map((item) => item.recordUuid);
   const availableCount = available.length;
   const total = selectedTotal(selected);
-  const locked = !ready || submit.inProcess || quantity.inProcess;
+  const locked = !ready || submit.inProcess || busy;
   const changeSelection = (recordUuid: string, checked: boolean) => {
     setExcluded((previous) => {
       const next = new Set(previous);
@@ -81,10 +81,9 @@ export const Content: React.FC<IProps> = reactive(({ cart }) => {
                 <Item
                   key={item.recordUuid}
                   item={item}
-                  cart={cart}
                   currencyCode={cart.currencyCode}
                   checked={selectedRecordUuids.includes(item.recordUuid)}
-                  locked={locked}
+                  locked={!ready || submit.inProcess}
                   onSelect={(selected) => changeSelection(item.recordUuid, selected)}
                 />
               ))}
@@ -97,7 +96,7 @@ export const Content: React.FC<IProps> = reactive(({ cart }) => {
             <Typography size="body-s" weight="regular">
               <p>Выбрано позиций: {selectedRecordUuids.length}</p>
             </Typography>
-            <div className={s.total} aria-live="polite" aria-atomic={true} aria-busy={quantity.inProcess}>
+            <div className={s.total} aria-live="polite" aria-atomic={true} aria-busy={busy}>
               <Typography size="body-s" weight="regular">
                 <span>Итого</span>
               </Typography>

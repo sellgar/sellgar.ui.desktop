@@ -10,6 +10,7 @@
     "@library/domain": "workspace:*",
     "@page/home": "workspace:*",
     "@sellgar/app": "workspace:*",
+    "@widget/cart": "workspace:*",
     "class-transformer": "0.5.1",
     "react": "19.3.1"
   },

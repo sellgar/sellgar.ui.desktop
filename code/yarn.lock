@@ -1698,6 +1698,7 @@ __metadata:
     "@library/navigation": "workspace:*"
     "@sellgar/app": "workspace:*"
     "@sellgar/kit": "workspace:*"
+    "@widget/cart": "workspace:*"
     class-transformer: "npm:0.5.1"
     class-validator: "npm:0.15.1"
     react: "npm:19.3.1"
@@ -1714,6 +1715,7 @@ __metadata:
     "@library/domain": "workspace:*"
     "@page/home": "workspace:*"
     "@sellgar/app": "workspace:*"
+    "@widget/cart": "workspace:*"
     class-transformer: "npm:0.5.1"
     react: "npm:19.3.1"
   peerDependencies:
@@ -1750,10 +1752,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@module/offer-details@workspace:modules/offer-details"
   dependencies:
-    "@feature/authentication-required": "workspace:*"
     "@library/domain": "workspace:*"
     "@page/home": "workspace:*"
     "@sellgar/app": "workspace:*"
+    "@widget/cart": "workspace:*"
     class-transformer: "npm:0.5.1"
     class-validator: "npm:0.15.1"
     react: "npm:19.3.1"
@@ -3243,6 +3245,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@widget/cart@workspace:widgets/cart"
   dependencies:
+    "@feature/authentication-required": "workspace:*"
     "@library/design": "workspace:*"
     "@library/domain": "workspace:*"
     "@library/navigation": "workspace:*"

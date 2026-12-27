@@ -1,0 +1,27 @@
+.wrapper,
+.button {
+  display: grid;
+  min-width: 0;
+}
+
+.added {
+  display: flex;
+  align-items: center;
+  gap: var(--numbers-8);
+  min-width: 0;
+}
+
+.counter {
+  display: flex;
+  flex: 0 0 auto;
+  border-radius: var(--measurements-radius-lg);
+
+  &:focus-visible {
+    outline: var(--numbers-2) solid var(--border-action-focus-info);
+    outline-offset: var(--numbers-2);
+  }
+}
+
+.button {
+  flex: 1 1 auto;
+}

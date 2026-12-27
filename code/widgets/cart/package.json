@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@feature/authentication-required": "workspace:*",
     "@library/design": "workspace:*",
     "@library/domain": "workspace:*",
     "@library/navigation": "workspace:*",

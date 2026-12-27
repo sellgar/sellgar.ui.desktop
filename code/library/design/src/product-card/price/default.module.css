@@ -1,0 +1,17 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--numbers-4);
+  color: var(--text-base-primary);
+}
+
+.value {
+  white-space: nowrap;
+}
+
+.details {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+}

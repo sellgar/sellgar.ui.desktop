@@ -1,0 +1,56 @@
+.wrapper,
+.selected {
+  display: grid;
+  gap: var(--numbers-8);
+  min-width: 0;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-16);
+  width: var(--numbers-400);
+  max-width: calc(100vw - var(--numbers-64));
+  padding: var(--numbers-24);
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: 0;
+  padding-right: var(--numbers-32);
+}
+
+.scroll {
+  display: grid;
+  min-height: 0;
+  max-height: min(var(--numbers-400), 60vh);
+}
+
+.content {
+  width: 100%;
+  min-width: 0;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-8);
+}
+
+.footerAction {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--numbers-8);
+  min-width: 0;
+
+  > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}

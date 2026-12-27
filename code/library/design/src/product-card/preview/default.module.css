@@ -1,0 +1,13 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--numbers-192);
+  height: var(--numbers-192);
+  max-width: 100%;
+}
+
+.compact {
+  width: var(--numbers-80);
+  height: var(--numbers-80);
+}
