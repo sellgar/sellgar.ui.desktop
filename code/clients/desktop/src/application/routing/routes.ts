@@ -5,6 +5,7 @@ import { RootLayout } from '@layout/root';
 import {
   CartRoute,
   CatalogRoute,
+  CategoriesRoute,
   CheckoutRoute,
   OfferRoute,
   OrderRoute,
@@ -26,6 +27,11 @@ export const router = new Router({
       layouts: [RootLayout],
       routes: [
         new Route({ token: CatalogRoute, load: () => import('@module/catalog') }),
+        new Route({
+          token: CategoriesRoute,
+          address: segments('catalog', param('[[...path]]')),
+          load: () => import('@module/categories'),
+        }),
         new Route({
           token: OfferRoute,
           address: segments('offers', param('uuid')),

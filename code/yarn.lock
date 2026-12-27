@@ -144,6 +144,7 @@ __metadata:
     "@library/socket-io": "workspace:*"
     "@module/cart": "workspace:*"
     "@module/catalog": "npm:0.0.1"
+    "@module/categories": "workspace:*"
     "@module/checkout": "workspace:*"
     "@module/offer-details": "npm:0.0.1"
     "@module/order": "workspace:*"
@@ -154,6 +155,7 @@ __metadata:
     "@types/node": "npm:26.6.12"
     "@types/react": "npm:19.3.3"
     "@types/react-dom": "npm:19.3.0"
+    "@widget/category-navigation": "workspace:*"
     class-transformer: "npm:0.5.1"
     class-validator: "npm:0.15.1"
     next: "npm:16.5.1"
@@ -1645,7 +1647,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@library/design@workspace:*, @library/design@workspace:library/design":
+"@library/design@npm:0.0.1, @library/design@workspace:*, @library/design@workspace:library/design":
   version: 0.0.0-use.local
   resolution: "@library/design@workspace:library/design"
   dependencies:
@@ -1723,6 +1725,24 @@ __metadata:
     class-validator: ^0.15.1
     react-dom: ^19
     reflect-metadata: ^0.2.2
+  languageName: unknown
+  linkType: soft
+
+"@module/categories@workspace:*, @module/categories@workspace:modules/categories":
+  version: 0.0.0-use.local
+  resolution: "@module/categories@workspace:modules/categories"
+  dependencies:
+    "@library/design": "npm:0.0.1"
+    "@library/domain": "workspace:*"
+    "@library/navigation": "workspace:*"
+    "@page/home": "workspace:*"
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    "@widget/cart": "workspace:*"
+    "@widget/category-navigation": "workspace:*"
+    class-transformer: "npm:0.5.1"
+    class-validator: "npm:0.15.1"
+    react: "npm:19.3.1"
   languageName: unknown
   linkType: soft
 
@@ -3254,6 +3274,23 @@ __metadata:
     next: "npm:16.5.1"
     react: "npm:19.3.1"
     reflect-metadata: "npm:0.2.2"
+  languageName: unknown
+  linkType: soft
+
+"@widget/category-navigation@workspace:*, @widget/category-navigation@workspace:widgets/category-navigation":
+  version: 0.0.0-use.local
+  resolution: "@widget/category-navigation@workspace:widgets/category-navigation"
+  dependencies:
+    "@library/domain": "workspace:*"
+    "@library/navigation": "workspace:*"
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    class-transformer: "npm:0.5.1"
+    class-validator: "npm:0.15.1"
+    react: "npm:19.3.1"
+  peerDependencies:
+    react-dom: ^19
+    reflect-metadata: ^0.2.2
   languageName: unknown
   linkType: soft
 

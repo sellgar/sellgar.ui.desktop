@@ -1,0 +1,26 @@
+.wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--numbers-224)), 1fr));
+  gap: var(--numbers-16);
+}
+.details {
+  display: grid;
+  gap: var(--numbers-16);
+}
+
+.children {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-8);
+  margin: var(--numbers-0);
+  /* Align the text, compensating ButtonLink sm text padding and transparent border. */
+  margin-inline-start: calc(-1 * (var(--numbers-4) + var(--numbers-1)));
+  padding: var(--numbers-0);
+  list-style: none;
+  overflow-wrap: anywhere;
+
+  a {
+    position: relative;
+    z-index: 1;
+  }
+}

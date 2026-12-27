@@ -14,6 +14,7 @@ import s from './default.module.css';
 
 interface IProps {
   products: StoreOfferEntity[];
+  embedded?: boolean;
   renderAction?: (offer: StoreOfferEntity) => React.ReactNode;
   brandFiltered?: boolean;
   categoryFiltered?: boolean;
@@ -28,32 +29,34 @@ export const HomeComponent: React.FC<React.PropsWithChildren<IProps>> = (props) 
     : 'Товары выбранного бренда.';
 
   return (
-    <div className={s.page}>
-      <section className={s.summary}>
-        <div>
-          <Typography size="h4" weight="semi-bold">
-            <h1>Каталог товаров</h1>
-          </Typography>
-          <Typography size="body-s" weight="regular">
-            <p>
-              {filtered ? (
-                <>
-                  {filterDescription}{' '}
-                  <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
-                    {({ anchor }) => (
-                      <a {...anchor} className={s.link}>
-                        Все товары
-                      </a>
-                    )}
-                  </NavLink>
-                </>
-              ) : (
-                'Доступные позиции магазина'
-              )}
-            </p>
-          </Typography>
-        </div>
-      </section>
+    <div className={s.wrapper} data-embedded={props.embedded}>
+      {props.embedded ? null : (
+        <section className={s.summary}>
+          <div>
+            <Typography size="h4" weight="semi-bold">
+              <h1>Каталог товаров</h1>
+            </Typography>
+            <Typography size="body-s" weight="regular">
+              <p>
+                {filtered ? (
+                  <>
+                    {filterDescription}{' '}
+                    <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+                      {({ anchor }) => (
+                        <a {...anchor} className={s.link}>
+                          Все товары
+                        </a>
+                      )}
+                    </NavLink>
+                  </>
+                ) : (
+                  'Доступные позиции магазина'
+                )}
+              </p>
+            </Typography>
+          </div>
+        </section>
+      )}
       {props.products.length === 0 ? (
         <section className={s.status}>
           <Typography size="h6" weight="semi-bold">

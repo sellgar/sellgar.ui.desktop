@@ -1,5 +1,6 @@
 .wrapper {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--numbers-4);
   color: var(--text-base-primary);

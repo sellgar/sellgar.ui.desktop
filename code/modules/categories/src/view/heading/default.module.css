@@ -1,0 +1,7 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--numbers-16);
+  padding-bottom: var(--numbers-16);
+  border-bottom: var(--numbers-1) solid var(--border-base-divider);
+}

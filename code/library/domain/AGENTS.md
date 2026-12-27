@@ -28,3 +28,11 @@
 - ReceivingService читает доступные способы и ПВЗ текущего магазина, собирает все cursor pages. ReceivingGateway использует session GET `/v1/fulfillment/receiving-methods` и `/v1/fulfillment/pickup-points`; shop UUID клиент не передаёт. Публичные Entity содержат только display-поля. Команд сохранения получения пока нет.
 
 - Способы Receiving имеют закрытые коды DeliveryMethodCode.Pickup/Courier, неизвестные значения отклоняются на границе. Checkout использует ПВЗ только для Pickup; Courier показывает адрес покупателя.
+
+## Категории
+
+Срез category содержит CategoryNodeEntity/CategoryTreeEntity и CategoryService.getTree(signal).
+Gateway читает существующий /v1/categories без shopUuid/query, с RequestExecutor и
+объединённым AbortSignal; каждый code обязателен и валидируется на любой глубине.
+CategoryPathItemEntity в карточке предложения также сохраняет code. Сохранённые
+имена/коды приходят из Store; генерации slug и фильтрации продуктов здесь нет.

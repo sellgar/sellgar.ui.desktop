@@ -64,22 +64,20 @@
   color: var(--text-base-secondary);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    flex-wrap: wrap;
     gap: var(--numbers-12);
     padding: var(--numbers-16) var(--numbers-20);
   }
 
   .actions {
-    grid-column: 2;
-    grid-row: 1;
+    margin-inline-start: auto;
   }
 
   .nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    order: 1;
+    flex-basis: 100%;
     margin-inline-start: 0;
     flex-wrap: wrap;
     gap: var(--numbers-20);

@@ -4,7 +4,7 @@ import { NavLink } from '@sellgar/app/next';
 import { Breadcrumb, LinkTypography } from '@sellgar/kit';
 
 import type { CategoryPathEntity } from '@library/domain';
-import { CatalogRoute } from '@library/navigation';
+import { CategoriesRoute } from '@library/navigation';
 
 import s from './default.module.css';
 
@@ -15,10 +15,10 @@ interface IProps {
 
 export const Categories: React.FC<IProps> = (props) => {
   const catalogLink = (
-    <NavLink navigation={(navigate) => navigate.to(CatalogRoute)}>
+    <NavLink navigation={(navigate) => navigate.to(CategoriesRoute, { params: { path: [] } })}>
       {({ anchor }) => (
         <LinkTypography>
-          <a {...anchor}>Каталог</a>
+          <a {...anchor}>Весь каталог</a>
         </LinkTypography>
       )}
     </NavLink>
@@ -33,9 +33,15 @@ export const Categories: React.FC<IProps> = (props) => {
             wrap={true}
             items={[
               { label: catalogLink },
-              ...path.items.map((item) => ({
+              ...path.items.map((item, index) => ({
                 label: (
-                  <NavLink navigation={(navigate) => navigate.to(CatalogRoute, { query: { categoryUuid: item.uuid } })}>
+                  <NavLink
+                    navigation={(navigate) =>
+                      navigate.to(CategoriesRoute, {
+                        params: { path: path.items.slice(0, index + 1).map((parent) => parent.code) },
+                      })
+                    }
+                  >
                     {({ anchor }) => (
                       <LinkTypography>
                         <a {...anchor}>{item.name}</a>

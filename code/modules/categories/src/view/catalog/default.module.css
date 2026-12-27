@@ -1,0 +1,23 @@
+.wrapper {
+  display: grid;
+  grid-template-columns: clamp(var(--numbers-220), 22vw, var(--numbers-300)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--numbers-24);
+}
+
+.products {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--numbers-24);
+  }
+
+  .products {
+    order: -1;
+  }
+}

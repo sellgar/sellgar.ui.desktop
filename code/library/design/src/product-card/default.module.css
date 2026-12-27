@@ -40,10 +40,11 @@
 
 .preview {
   display: flex;
-  flex: 0 0 var(--numbers-224);
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  height: var(--numbers-224);
+  aspect-ratio: 1;
+  max-height: var(--numbers-224);
   padding: var(--numbers-16);
   overflow: hidden;
   border-radius: var(--measurements-radius-xxl) var(--measurements-radius-xxl) 0 0;
@@ -178,5 +179,20 @@
   .wrapper,
   .expansion {
     transition: none;
+  }
+}
+
+.wrapper:not(.size--compact) {
+  container: product-card / inline-size;
+}
+
+@container product-card (max-width: 200px) {
+  .preview {
+    padding: var(--numbers-12);
+  }
+
+  .body {
+    gap: var(--numbers-16);
+    padding: var(--numbers-8) var(--numbers-12) var(--numbers-12);
   }
 }

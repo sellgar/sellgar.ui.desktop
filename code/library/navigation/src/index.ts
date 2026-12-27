@@ -1,5 +1,8 @@
 /** Application route contracts. URL structure belongs to the host Router declaration. */
 export abstract class CatalogRoute {}
+export abstract class CategoriesRoute {
+  abstract readonly path: readonly string[];
+}
 export abstract class OfferRoute {
   abstract readonly uuid: string;
 }

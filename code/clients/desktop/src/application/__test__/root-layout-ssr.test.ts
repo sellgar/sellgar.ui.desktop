@@ -9,6 +9,8 @@ import { renderToString } from 'react-dom/server';
 import {
   type BindingRegistryInterface,
   NotificationServiceInterface,
+  param,
+  segments,
   UnauthorizedException,
   UseBindings,
 } from '@sellgar/app';
@@ -30,7 +32,7 @@ import {
   ProfileServiceInterface,
   StoreAccountingRecordEntity,
 } from '@library/domain';
-import { CatalogRoute } from '@library/navigation';
+import { CatalogRoute, CategoriesRoute } from '@library/navigation';
 import { CartAction, useCart } from '@widget/cart';
 
 import {
@@ -127,7 +129,14 @@ for (const authenticated of [false, true]) {
             routes: [
               new Route({
                 layouts: [RootLayout],
-                routes: [new Route({ token: CatalogRoute, load: async () => ({ CatalogModule }) })],
+                routes: [
+                  new Route({ token: CatalogRoute, load: async () => ({ CatalogModule }) }),
+                  new Route({
+                    token: CategoriesRoute,
+                    address: segments('catalog', param('[[...path]]')),
+                    load: async () => ({ CatalogModule }),
+                  }),
+                ],
               }),
             ],
           }),
