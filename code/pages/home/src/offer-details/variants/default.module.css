@@ -17,9 +17,3 @@
   gap: var(--numbers-12);
   min-width: 0;
 }
-
-@media (max-width: 360px) {
-  .wrapper {
-    padding-inline: var(--numbers-16);
-  }
-}

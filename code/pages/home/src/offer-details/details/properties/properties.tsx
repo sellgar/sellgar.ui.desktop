@@ -12,13 +12,13 @@ interface IProps {
 
 export const Properties: React.FC<IProps> = (props) => {
   return (
-    <div className={s.fields}>
+    <dl className={s.fields}>
       {props.productFields.map((field) => (
         <Property key={`product:${field.propertyCode}`} field={field} />
       ))}
       {props.variantFields.map((field) => (
         <Property key={`variant:${field.propertyCode}`} field={field} />
       ))}
-    </div>
+    </dl>
   );
 };

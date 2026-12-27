@@ -50,6 +50,9 @@
   display: flex;
   flex-direction: column;
   flex: 1 0;
+  width: min(var(--numbers-1400), 100%);
+  min-width: 0;
+  margin-inline: auto;
 }
 
 .footer {

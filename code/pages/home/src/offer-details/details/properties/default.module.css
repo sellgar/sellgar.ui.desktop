@@ -2,9 +2,10 @@
   column-count: 2;
   column-gap: var(--numbers-64);
   column-fill: balance;
+  margin: 0;
 }
 
-@media (max-width: 768px) {
+@container (max-width: 600px) {
   .fields {
     column-count: 1;
   }

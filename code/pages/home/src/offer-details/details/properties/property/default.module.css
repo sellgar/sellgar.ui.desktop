@@ -3,7 +3,7 @@
   grid-template-columns: minmax(min-content, max-content) minmax(var(--numbers-64), 1fr) minmax(0, max-content);
   align-items: baseline;
   column-gap: var(--numbers-8);
-  margin-bottom: var(--numbers-12);
+  margin-bottom: var(--numbers-16);
   break-inside: avoid;
 }
 .leader {
@@ -14,16 +14,17 @@
 .label {
   grid-column: 1;
   grid-row: 1;
-  min-width: min-content;
+  min-width: 0;
   color: var(--text-base-secondary);
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
 }
 .values {
   grid-column: 3;
   grid-row: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  text-align: justify;
+  text-align: start;
+  margin: 0;
 }
 .option {
   display: inline-flex;

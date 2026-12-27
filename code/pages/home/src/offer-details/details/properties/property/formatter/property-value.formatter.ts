@@ -1,4 +1,5 @@
 import type { ProductFieldEntity } from '@library/domain';
+import { numberFormat } from '@utils/format';
 
 export const formatPropertyValue = (
   kind: ProductFieldEntity['property']['kind'],
@@ -8,9 +9,9 @@ export const formatPropertyValue = (
     case 'TEXT':
       return value.valueText ?? '';
     case 'INTEGER':
-      return value.valueInteger ?? '';
+      return value.valueInteger === null ? '' : numberFormat(value.valueInteger);
     case 'DECIMAL':
-      return value.valueDecimal ?? '';
+      return value.valueDecimal === null ? '' : numberFormat(value.valueDecimal);
     case 'BOOLEAN':
       return value.valueBoolean === null ? '' : value.valueBoolean ? 'Да' : 'Нет';
     case 'DATE': {

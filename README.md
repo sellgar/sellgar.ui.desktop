@@ -10,6 +10,44 @@ yarn install --immutable
 yarn dev:desktop_ui
 ```
 
+## Локальная проверка Markdown
+
+Карточка предложения выводит полное Markdown-описание товара и отличающееся
+описание варианта через `@sellgar/kit/md`, затем компактные характеристики.
+Проверяйте пустые данные, только описание, только характеристики, одинаковые
+описания (включая крайние пробелы), только описание варианта и оба описания.
+Для заголовков, таблиц и ссылок проверьте desktop и экран шириной 390px: широкая
+таблица прокручивается внутри описания, страница не расширяется; характеристики
+занимают две колонки на desktop и одну на mobile.
+
+Длительный локальный dev-запуск закреплён за пользовательским transient-сервисом
+`sellgar-storefront-ui-dev.service`, созданным через `systemd-run --user` с
+`Restart=on-failure`. Он использует окружение ниже и доступен на
+`http://localhost:3100`. Это не enabled-unit для автоматического старта после
+перезагрузки. Состояние проверяется через
+`systemctl --user status sellgar-storefront-ui-dev.service`; при работающем сервисе
+не запускайте второй dev-процесс на том же порту и не останавливайте его ради сборки.
+
+Для проверки с dev-данными сначала поднимите туннель к Client gateway VM на локальный
+порт 4030. Если сервис не запущен, ручной запуск из `code/` использует то же окружение:
+
+```bash
+CLIENT_GATEWAY_URL=http://127.0.0.1:4030 \
+PUBLIC_CLIENT_GATEWAY_URL=https://dev.sellgar.ru/api/client \
+PUBLIC_SOCKET_GATEWAY_URL=https://dev.sellgar.ru \
+PUBLIC_CDN_IMAGES_URL=https://cdn.dev.sellgar.ru/images \
+NEXT_DEV_DIST_DIR=.next-md-dev \
+yarn dev:desktop_ui
+```
+
+Это переменные окружения процесса; локальный env-файл в Git не добавлять. Для
+проверки production-сборки отдельно от работающего dev-сервера используйте
+`NEXT_BUILD_DIST_DIR=.next-md-build yarn build:desktop_ui` с теми же gateway/CDN
+переменными. Остальные проверки: `yarn typecheck`, `yarn lint`, `yarn test:storefront`.
+Тест форматтера перенесён вместе с компонентом в
+`code/pages/home/src/offer-details/details/properties/property/formatter/property-value.formatter.test.ts`
+и остаётся в охвате `test:storefront`.
+
 ## Структура
 
 ```text

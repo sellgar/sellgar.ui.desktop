@@ -17,12 +17,12 @@ export const Property: React.FC<IProps> = (props) => {
 
   return (
     <div className={s.wrapper}>
-      <Typography size="caption-m" weight="regular">
-        <div className={s.label}>{props.field.property.name}</div>
+      <Typography size="caption-l" weight="regular">
+        <dt className={s.label}>{props.field.property.name}</dt>
       </Typography>
       <div className={s.leader} aria-hidden="true" />
-      <Typography size="caption-m" weight="semi-bold">
-        <div className={s.values}>
+      <Typography size="caption-l" weight="medium">
+        <dd className={s.values}>
           {props.field.values.length === 0 ? (
             <span>Не указано</span>
           ) : props.field.property.kind === 'OPTIONS' ? (
@@ -59,7 +59,7 @@ export const Property: React.FC<IProps> = (props) => {
               {props.field.property.unit.symbol}
             </span>
           ) : null}
-        </div>
+        </dd>
       </Typography>
     </div>
   );
