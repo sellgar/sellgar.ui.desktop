@@ -56,7 +56,7 @@ const createGateway = () => {
     executor,
     gateway: new StoreGateway(
       new Config('https://gateway.example.test', 'https://socket.example.test'),
-      new HttpClient({ getUniqueId: () => 'browser-device' }),
+      new HttpClient({ getUniqueId: () => 'browser-device' }, { server: false, headers: {} }),
       executor,
     ),
   };
@@ -221,7 +221,7 @@ test('SSR requests use the internal gateway while image URLs use the public gate
   });
   const gateway = new StoreGateway(
     new Config('http://gateway.internal', 'https://socket.public.test', 'https://gateway.public.test'),
-    new HttpClient({ getUniqueId: () => 'browser-device' }),
+    new HttpClient({ getUniqueId: () => 'browser-device' }, { server: false, headers: {} }),
     new TestRequestExecutor(),
   );
   const result = await gateway.getAll();

@@ -59,7 +59,7 @@ const createGateway = (cdnImagesUrl?: string) => {
     executor,
     gateway: new CartGateway(
       new Config('https://gateway.example.test', 'https://socket.example.test', undefined, cdnImagesUrl),
-      new HttpClient({ getUniqueId: () => 'browser-device' }),
+      new HttpClient({ getUniqueId: () => 'browser-device' }, { server: false, headers: {} }),
       executor,
     ),
   };

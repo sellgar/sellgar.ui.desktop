@@ -6,18 +6,17 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@sellgar/app';
+import { ApplicationRequestInterface } from '@sellgar/app/next';
 
 import { DeviceServiceInterface } from '../device/device-service.interface.ts';
 import { HttpClientInterface } from './http-client.interface.ts';
 import type { HttpRequestInput } from './http-request.input.ts';
-import { HttpSessionContextInterface } from './http-session-context.interface';
 
 @Injectable()
 export class HttpClient implements HttpClientInterface {
   constructor(
     @Inject(DeviceServiceInterface) private readonly device: DeviceServiceInterface,
-    @Inject(HttpSessionContextInterface)
-    private readonly sessionContext: HttpSessionContextInterface = { getHeaders: () => ({}) },
+    @Inject(ApplicationRequestInterface) private readonly requestContext: ApplicationRequestInterface,
   ) {}
 
   get(url: URL, signal?: AbortSignal): Promise<unknown> {
@@ -36,9 +35,13 @@ export class HttpClient implements HttpClientInterface {
         signal,
         credentials: input.withSession ? 'include' : 'omit',
         headers: {
-          ...(input.withSession
-            ? { ...this.sessionContext.getHeaders(), 'x-device-id': this.device.getUniqueId() }
+          ...(input.withSession && this.requestContext.server
+            ? {
+                cookie: this.requestContext.headers.cookie ?? '',
+                'user-agent': this.requestContext.headers['user-agent'] ?? '',
+              }
             : {}),
+          ...(input.withSession ? { 'x-device-id': this.device.getUniqueId() } : {}),
           ...(input.body ? { 'Content-Type': 'application/json' } : {}),
         },
         body: input.body ? JSON.stringify(input.body) : undefined,

@@ -52,7 +52,7 @@ const createGateway = (cdnImagesUrl: string | undefined = 'https://cdn.example.t
       'https://gateway.example.test/api/client',
       cdnImagesUrl,
     ),
-    new HttpClient({ getUniqueId: () => 'browser-device' }),
+    new HttpClient({ getUniqueId: () => 'browser-device' }, { server: false, headers: {} }),
     new TestRequestExecutor(),
   );
 const snapshot = () => {
@@ -149,7 +149,7 @@ test('snapshot image URLs use the public file endpoint when CDN is not configure
   );
   const gateway = new OrderGateway(
     config,
-    new HttpClient({ getUniqueId: () => 'browser-device' }),
+    new HttpClient({ getUniqueId: () => 'browser-device' }, { server: false, headers: {} }),
     new TestRequestExecutor(),
   );
 
