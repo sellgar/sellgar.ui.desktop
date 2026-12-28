@@ -37,13 +37,13 @@
 
 .sidebar {
   grid-area: purchase;
-  align-self: stretch;
+  align-self: start;
+  position: sticky;
+  inset-block-start: var(--numbers-24);
   min-width: 0;
 }
 
 .purchase {
-  position: sticky;
-  inset-block-start: var(--numbers-24);
   max-height: calc(100dvh - var(--numbers-48));
   border-radius: var(--measurements-radius-xl);
 }
@@ -113,8 +113,11 @@
     gap: var(--numbers-32);
   }
 
-  .purchase {
+  .sidebar {
     position: static;
+  }
+
+  .purchase {
     max-height: none;
   }
 }
