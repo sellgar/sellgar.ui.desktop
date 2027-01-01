@@ -70,7 +70,7 @@ test('Cart Hub validates full cart snapshots without ready-triggered reads and r
     {
       getGatewayUrl: () => 'http://localhost:4030',
       getPublicGatewayUrl: () => 'http://localhost:4030',
-      getImageUrl: (imageUuid) => `https://cdn.example.test/images/${imageUuid}`,
+      getImageUrl: (path) => `https://cdn.example.test/files/${path}`,
       getImageUrlByPath: (path) => `https://cdn.example.test${path}`,
       getSocketGatewayUrl: () => 'http://localhost:4040',
     },
@@ -115,7 +115,7 @@ test('Cart Hub propagates a failed snapshot so the transport cannot acknowledge 
     {
       getGatewayUrl: () => 'http://localhost:4030',
       getPublicGatewayUrl: () => 'http://localhost:4030',
-      getImageUrl: (imageUuid) => `https://cdn.example.test/images/${imageUuid}`,
+      getImageUrl: (path) => `https://cdn.example.test/files/${path}`,
       getImageUrlByPath: (path) => `https://cdn.example.test${path}`,
       getSocketGatewayUrl: () => 'http://localhost:4040',
     },
@@ -142,7 +142,7 @@ test('Cart Hub prepares the product thumbnail from the snapshot without fetching
     {
       getGatewayUrl: () => 'http://localhost:4030',
       getPublicGatewayUrl: () => 'http://localhost:4030',
-      getImageUrl: (imageUuid) => `https://cdn.example.test/images/${imageUuid}`,
+      getImageUrl: (path) => `https://cdn.example.test/files/${path}`,
       getImageUrlByPath: (path) => `https://cdn.example.test${path}`,
       getSocketGatewayUrl: () => 'http://localhost:4040',
     },
@@ -163,7 +163,7 @@ test('Cart Hub prepares the product thumbnail from the snapshot without fetching
     article: 'COFFEE',
     clarifications: [],
     imageUuid: uuid,
-    image: { uuid, fileName: 'coffee.jpg' },
+    image: { uuid, fileName: 'coffee.jpg', source: 's3', path: 'images/coffee.jpg' },
     quantity: 1,
     version: '1',
     availableQuantity: 3,
@@ -189,7 +189,12 @@ test('Cart Hub prepares the product thumbnail from the snapshot without fetching
   const projectedUuid = '00000000-0000-4000-8000-000000000002';
 
   await handler(
-    { ...cart, items: [{ ...item, image: { uuid: projectedUuid, fileName: 'coffee.jpg' } }] },
+    {
+      ...cart,
+      items: [
+        { ...item, image: { uuid: projectedUuid, fileName: 'coffee.jpg', source: 's3', path: 'images/coffee.jpg' } },
+      ],
+    },
     delivery('cart.projection.updated'),
   );
   await handler({ ...cart, items: [{ ...item, image: null }] }, delivery('cart.projection.updated'));
@@ -198,14 +203,19 @@ test('Cart Hub prepares the product thumbnail from the snapshot without fetching
   );
   await assert.rejects(async () =>
     handler(
-      { ...cart, items: [{ ...item, image: { uuid: 'invalid', fileName: 'coffee.jpg' } }] },
+      {
+        ...cart,
+        items: [
+          { ...item, image: { uuid: 'invalid', fileName: 'coffee.jpg', source: 's3', path: 'images/coffee.jpg' } },
+        ],
+      },
       delivery('cart.projection.updated'),
     ),
   );
   assert.deepEqual(images, [
-    `https://cdn.example.test/images/${uuid}`,
+    `https://cdn.example.test/files/images/coffee.jpg`,
     null,
-    `https://cdn.example.test/images/${projectedUuid}`,
+    `https://cdn.example.test/files/images/coffee.jpg`,
     null,
   ]);
   await cleanup();

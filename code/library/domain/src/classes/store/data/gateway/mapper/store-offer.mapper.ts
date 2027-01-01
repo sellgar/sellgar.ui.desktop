@@ -11,7 +11,7 @@ export class StoreOfferMapper {
             ...offer.brand,
             images: [...offer.brand.images]
               .sort((left, right) => left.sortOrder - right.sortOrder)
-              .map((image) => ({ ...image, imageUrl: config.getImageUrl(image.imageUuid) })),
+              .map((image) => ({ ...image, imageUrl: config.getImageUrl(image.path, image.source) })),
           }
         : null,
       product: { ...offer.product, properties: this.toFields(offer.product.properties, config) },
@@ -22,7 +22,7 @@ export class StoreOfferMapper {
           .sort((left, right) => left.order - right.order)
           .map((image) => ({
             ...image,
-            imageUrl: config.getImageUrl(image.imageUuid, image.imageUrl),
+            imageUrl: config.getImageUrl(image.path, image.source),
           })),
       },
       records: offer.records.map((record) => ({
@@ -48,7 +48,10 @@ export class StoreOfferMapper {
               .sort((left, right) => left.sortOrder - right.sortOrder)
               .map((extra) => ({
                 ...extra,
-                imageUrl: extra.type === 'IMAGE' && extra.imageUuid ? config.getImageUrl(extra.imageUuid) : undefined,
+                imageUrl:
+                  extra.type === 'IMAGE' && extra.imagePath && extra.imageSource
+                    ? config.getImageUrl(extra.imagePath, extra.imageSource)
+                    : undefined,
               })),
           })),
         },

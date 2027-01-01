@@ -17,19 +17,25 @@ export class Config implements ConfigInterface {
     return this.publicGatewayUrl;
   }
 
-  getImageUrl(imageUuid: string, imageUrl?: string): string {
-    if (this.cdnImagesUrl) return resolveGatewayUrl(encodeURIComponent(imageUuid), this.cdnImagesUrl).toString();
-
-    return resolveGatewayUrl(
-      imageUrl ?? `/v1/files/${encodeURIComponent(imageUuid)}`,
-      this.publicGatewayUrl,
-    ).toString();
+  getImageUrl(path: string, source: 's3' | 'external'): string {
+    if (source === 'external') {
+      const url = new URL(path);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password)
+        throw new Error('Invalid external image URL');
+      return url.toString();
+    }
+    if (
+      source !== 's3' ||
+      !/^(?!.*(?:^|\/)\.{1,2}(?:\/|$))(?:images|files)\/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)*$/.test(path)
+    )
+      throw new Error('Invalid S3 image path');
+    return this.cdnImagesUrl
+      ? resolveGatewayUrl(path, this.cdnImagesUrl.replace(/\/images\/?$/, '/files/')).toString()
+      : resolveGatewayUrl('/v1/files/content/' + path, this.publicGatewayUrl).toString();
   }
 
-  getImageUrlByPath(imagePath: string): string {
-    if (this.cdnImagesUrl) return new URL(imagePath, this.cdnImagesUrl).toString();
-
-    return resolveGatewayUrl(imagePath.replace(/^\/images\//, '/v1/files/'), this.publicGatewayUrl).toString();
+  getImageUrlByPath(imagePath: string, source: 's3' | 'external'): string {
+    return this.getImageUrl(imagePath, source);
   }
 
   getGatewayUrl(): string {

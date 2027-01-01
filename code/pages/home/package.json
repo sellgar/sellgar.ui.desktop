@@ -14,6 +14,7 @@
     "@sellgar/app": "workspace:*",
     "@sellgar/kit": "workspace:*",
     "@utils/format": "workspace:*",
+    "@widget/thumbs": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1"
   },

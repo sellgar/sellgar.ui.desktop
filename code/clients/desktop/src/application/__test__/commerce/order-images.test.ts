@@ -43,7 +43,7 @@ class TestRequestExecutor extends RequestExecutorInterface {
   }
 }
 
-const imagePath = `/images/${other}`;
+const imagePath = `images/${other}.webp`;
 const createGateway = (cdnImagesUrl: string | undefined = 'https://cdn.example.test/images') =>
   new OrderGateway(
     new Config(
@@ -60,6 +60,7 @@ const snapshot = () => {
 
   Object.assign(value.snapshot.items[0], {
     imagePath,
+    imageSource: 's3',
     imageUuid: uuid,
     imageUrl: 'https://untrusted.example.test/replacement.jpg',
   });
@@ -99,8 +100,11 @@ test('all order responses prepare the frozen image path without catalog or cart 
 
   for (const result of results) {
     assert.equal(result.snapshot.items[0].imagePath, imagePath);
-    assert.equal(result.snapshot.items[0].imageUrl, `https://cdn.example.test${imagePath}`);
-    assert.equal(JSON.parse(JSON.stringify(result)).snapshot.items[0].imageUrl, `https://cdn.example.test${imagePath}`);
+    assert.equal(result.snapshot.items[0].imageUrl, `https://cdn.example.test/files/${imagePath}`);
+    assert.equal(
+      JSON.parse(JSON.stringify(result)).snapshot.items[0].imageUrl,
+      `https://cdn.example.test/files/${imagePath}`,
+    );
   }
   assert.equal(source.snapshot.items[0].imageUrl, 'https://untrusted.example.test/replacement.jpg');
   assert.equal(requested.length, results.length);
@@ -140,6 +144,19 @@ test('noncanonical image paths are rejected before image URL preparation', async
   }
 });
 
+test('explicit external snapshot locations are independent of the configured CDN', async () => {
+  const source = snapshot();
+  Object.assign(source.snapshot.items[0], {
+    imageSource: 'external',
+    imagePath: 'https://images.example.test/own.jpg',
+  });
+  mock.method(globalThis, 'fetch', async () => Response.json(source));
+  assert.equal(
+    (await createGateway().get(externalUuid)).snapshot.items[0].imageUrl,
+    'https://images.example.test/own.jpg',
+  );
+});
+
 test('snapshot image URLs use the public file endpoint when CDN is not configured', async () => {
   mock.method(globalThis, 'fetch', async () => Response.json(snapshot()));
   const config = new Config(
@@ -155,7 +172,7 @@ test('snapshot image URLs use the public file endpoint when CDN is not configure
 
   assert.equal(
     (await gateway.get(externalUuid)).snapshot.items[0].imageUrl,
-    `https://gateway.example.test/api/client/v1/files/${other}`,
+    `https://gateway.example.test/api/client/v1/files/content/${imagePath}`,
   );
 });
 
@@ -167,15 +184,15 @@ test('SSR and browser host configurations resolve the same snapshot URL', () => 
       cdnImagesUrl,
     });
     const expected = cdnImagesUrl
-      ? `https://cdn.example.test${imagePath}`
-      : `https://gateway.example.test/api/client/v1/files/${other}`;
+      ? `https://cdn.example.test/files/${imagePath}`
+      : `https://gateway.example.test/api/client/v1/files/content/${imagePath}`;
 
     for (const server of [true, false]) {
       const config = new StorefrontConfigService(state, { server } as ConstructorParameters<
         typeof StorefrontConfigService
       >[1]);
 
-      assert.equal(config.getImageUrlByPath(imagePath), expected);
+      assert.equal(config.getImageUrlByPath(imagePath, 's3'), expected);
     }
   }
 });

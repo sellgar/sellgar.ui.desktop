@@ -1,0 +1,25 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  border-radius: var(--measurements-radius-sm);
+
+  &:focus-visible {
+    outline: var(--numbers-2) solid var(--border-action-focus-info);
+    outline-offset: var(--numbers-2);
+  }
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--background-surface-default);
+  color: var(--icon-base-secondary);
+}

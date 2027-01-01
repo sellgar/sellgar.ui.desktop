@@ -2072,6 +2072,7 @@ __metadata:
     "@sellgar/kit": "workspace:*"
     "@types/react": "npm:19.3.3"
     "@utils/format": "workspace:*"
+    "@widget/thumbs": "workspace:*"
     next: "npm:16.5.1"
     react: "npm:19.3.1"
   peerDependencies:
@@ -3308,6 +3309,20 @@ __metadata:
   peerDependencies:
     class-transformer: ^0.5.1
     class-validator: ^0.15.1
+    react-dom: ^19
+    reflect-metadata: ^0.2.2
+  languageName: unknown
+  linkType: soft
+
+"@widget/thumbs@workspace:*, @widget/thumbs@workspace:widgets/thumbs":
+  version: 0.0.0-use.local
+  resolution: "@widget/thumbs@workspace:widgets/thumbs"
+  dependencies:
+    "@library/design": "workspace:*"
+    "@sellgar/app": "workspace:*"
+    "@sellgar/kit": "workspace:*"
+    react: "npm:19.3.1"
+  peerDependencies:
     react-dom: ^19
     reflect-metadata: ^0.2.2
   languageName: unknown

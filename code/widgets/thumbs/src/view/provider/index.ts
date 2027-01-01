@@ -1,0 +1,1 @@
+export { ThumbsProvider } from './provider';

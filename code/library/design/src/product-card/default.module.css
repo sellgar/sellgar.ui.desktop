@@ -10,6 +10,7 @@
   background: var(--background-surface-default);
   color: var(--text-base-primary);
   text-decoration: none;
+  cursor: pointer;
   transition:
     border-color var(--measurements-transition) ease-out,
     box-shadow var(--measurements-transition) ease-out,

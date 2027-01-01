@@ -10,11 +10,20 @@ import {
   Min,
   ValidateIf,
   ValidateNested,
+  IsIn,
+  MaxLength,
+  MinLength,
 } from 'class-validator';
 
 import { OrderPriceEntity } from './order-price.entity.ts';
 
 export class OrderItemEntity {
+  @Expose()
+  @ValidateIf((_object, value) => value !== null)
+  @IsIn(['s3', 'external'])
+  @Transform(({ value }) => value ?? null)
+  imageSource: 's3' | 'external' | null = null;
+
   @Expose()
   @IsUUID()
   recordUuid: string;
@@ -57,7 +66,8 @@ export class OrderItemEntity {
   @Expose()
   @ValidateIf((_object, value) => value !== null)
   @IsString()
-  @Matches(/^\/images\/[0-9a-f-]{36}$/i)
+  @MinLength(1)
+  @MaxLength(2048)
   @Transform(({ value }) => value ?? null)
   imagePath: string | null = null;
 

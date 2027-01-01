@@ -2,12 +2,13 @@
 
 import React from 'react';
 
-import { NavLink } from '@sellgar/app/next';
+import { NavLink, WidgetHost } from '@sellgar/app/next';
 import { Typography } from '@sellgar/kit';
 
 import { ProductCard } from '@library/design';
 import type { StoreOfferEntity } from '@library/domain';
 import { CatalogRoute, OfferRoute } from '@library/navigation';
+import { ThumbsWidget } from '@widget/thumbs';
 
 import { formatPrice, getInitials, getPreviewImage, getPriceDetails } from '../formatter/offer.formatter.ts';
 import s from './default.module.css';
@@ -80,6 +81,19 @@ export const HomeComponent: React.FC<React.PropsWithChildren<IProps>> = (props) 
                 brandName={offer.brand?.name}
                 imageUrl={image?.imageUrl}
                 imagePlaceholder={getInitials(offer.product.name)}
+                preview={
+                  <WidgetHost
+                    token={ThumbsWidget}
+                    runtimeKey={offer.uuid}
+                    props={{
+                      images: offer.variant.images.map((image) => image.imageUrl),
+                      alt: offer.product.name,
+                      loading: 'lazy',
+                      fit: 'contain',
+                      sizes: '192px',
+                    }}
+                  />
+                }
                 price={formatPrice(offer)}
                 priceDetails={getPriceDetails(offer)}
                 action={props.renderAction?.(offer)}

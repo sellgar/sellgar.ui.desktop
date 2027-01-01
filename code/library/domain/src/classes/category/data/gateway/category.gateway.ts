@@ -33,7 +33,7 @@ export class CategoryGateway implements CategoryGatewayInterface {
     while (pending.length > 0) {
       const node = pending.pop()!;
 
-      for (const image of node.images) image.imageUrl = this.config.getImageUrl(image.imageUuid);
+      for (const image of node.images) image.imageUrl = this.config.getImageUrl(image.path, image.source);
       pending.push(...node.children);
     }
 

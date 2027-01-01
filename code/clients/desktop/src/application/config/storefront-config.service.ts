@@ -1,8 +1,7 @@
 import { Inject, Injectable } from '@sellgar/app';
 import { ApplicationRequestInterface } from '@sellgar/app/next';
 
-import { ConfigInterface } from '@library/domain';
-import { resolveGatewayUrl } from '@library/domain/gateway-url';
+import { Config, ConfigInterface } from '@library/domain';
 
 import { StorefrontConfigState } from './storefront-config.state';
 
@@ -27,22 +26,17 @@ export class StorefrontConfigService implements ConfigInterface {
     return this.state.getSnapshot().socketGatewayUrl;
   }
 
-  getImageUrlByPath(imagePath: string): string {
-    const { cdnImagesUrl } = this.state.getSnapshot();
-
-    return cdnImagesUrl
-      ? new URL(imagePath, cdnImagesUrl).toString()
-      : resolveGatewayUrl(imagePath.replace(/^\/images\//, '/v1/files/'), this.getPublicGatewayUrl()).toString();
+  getImageUrlByPath(path: string, source: 's3' | 'external'): string {
+    return this.getImageUrl(path, source);
   }
 
-  getImageUrl(imageUuid: string, imageUrl?: string): string {
-    const { cdnImagesUrl } = this.state.getSnapshot();
-
-    return cdnImagesUrl
-      ? resolveGatewayUrl(encodeURIComponent(imageUuid), cdnImagesUrl).toString()
-      : resolveGatewayUrl(
-          imageUrl ?? `/v1/files/${encodeURIComponent(imageUuid)}`,
-          this.getPublicGatewayUrl(),
-        ).toString();
+  getImageUrl(path: string, source: 's3' | 'external'): string {
+    const config = new Config(
+      this.getGatewayUrl(),
+      this.getSocketGatewayUrl(),
+      this.getPublicGatewayUrl(),
+      this.state.getSnapshot().cdnImagesUrl,
+    );
+    return config.getImageUrl(path, source);
   }
 }

@@ -222,3 +222,10 @@
 цепочка даёт предусмотренное состояние отсутствия категории, без выдачи всех товаров.
 Подробнее — code/modules/categories/AGENTS.md. Framework, kit и Next business routes
 для этого модуля не изменяются.
+
+## Доменные ссылки на изображения
+
+Сохранённое вложение передаёт source=s3|external, path, fileName и локальный imageUuid.
+UUID не использовать как File lookup/URL. S3 URL — CDN /files/<path>, external URL — path.
+Brand/Category допускают максимум одну запись; Variant — несколько. Существующие
+FormData сохраняют метаданные ссылки. Framework/Kit и дерево компонентов не меняются.

@@ -211,7 +211,13 @@ test('SSR requests use the internal gateway while image URLs use the public gate
   const offer = instanceToPlain(createStoreOffer());
 
   offer.variant.images = [
-    { imageUuid: '50000000-0000-4000-8000-000000000001', fileName: 'image.jpg', imageUrl: '/v1/files/image', order: 0 },
+    {
+      imageUuid: '50000000-0000-4000-8000-000000000001',
+      fileName: 'image.jpg',
+      source: 's3',
+      path: 'images/image.jpg',
+      order: 0,
+    },
   ];
 
   mock.method(globalThis, 'fetch', async (url: URL) => {
@@ -226,7 +232,10 @@ test('SSR requests use the internal gateway while image URLs use the public gate
   );
   const result = await gateway.getAll();
 
-  assert.equal(result.items[0].variant.images[0].imageUrl, 'https://gateway.public.test/v1/files/image');
+  assert.equal(
+    result.items[0].variant.images[0].imageUrl,
+    'https://gateway.public.test/v1/files/content/images/image.jpg',
+  );
 });
 
 test('catalog carries the opaque continuation and rejects invalid page size before HTTP', async () => {

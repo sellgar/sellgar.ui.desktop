@@ -33,6 +33,7 @@ export const Image: React.FC<IProps> = (props) => {
     <span className={s.wrapper} aria-busy={status === 'loading'} aria-hidden={props['aria-hidden']}>
       <NextImage
         {...imageProps}
+        unoptimized={imageProps.unoptimized ?? (typeof imageProps.src === 'string' && /^https?:\/\//.test(imageProps.src))}
         key={imageKey}
         ref={imageRef}
         fill={true}

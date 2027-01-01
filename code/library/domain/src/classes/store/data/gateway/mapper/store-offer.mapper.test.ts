@@ -58,10 +58,7 @@ test('разрешает CDN-ссылки бренда в сохранённом
   const source = createOffer();
   const secondImageUuid = '00000000-0000-4000-8000-000000000011';
 
-  source.brand!.images = [
-    { imageUuid: secondImageUuid, sortOrder: 1 },
-    { imageUuid, sortOrder: 0 },
-  ];
+  source.brand!.images = [{ imageUuid, source: 's3', path: 'images/brand.webp', sortOrder: 0 }];
   const before = instanceToPlain(source);
   const result = StoreOfferMapper.toOffer(
     source,
@@ -70,7 +67,7 @@ test('разрешает CDN-ссылки бренда в сохранённом
 
   assert.deepEqual(
     result.brand?.images.map((image) => image.imageUrl),
-    [`https://cdn.test/images/${imageUuid}`, `https://cdn.test/images/${secondImageUuid}`],
+    ['https://cdn.test/files/images/brand.webp'],
   );
   assert.deepEqual(instanceToPlain(source), before);
 });
@@ -87,8 +84,22 @@ test('разрешает изображения варианта и опций �
   const source = createOffer();
 
   source.variant.images = [
-    { imageUuid, imageUrl: '/v1/files/second', fileName: 'second.png', order: 1 },
-    { imageUuid, imageUrl: 'https://cdn.example.test/first.png', fileName: 'first.png', order: 0 },
+    {
+      imageUuid,
+      source: 's3',
+      path: 'images/second.png',
+      imageUrl: '/ignored/old-url',
+      fileName: 'second.png',
+      order: 1,
+    },
+    {
+      imageUuid,
+      source: 'external',
+      path: 'https://cdn.example.test/first.png',
+      imageUrl: '/ignored/old-url',
+      fileName: 'first.png',
+      order: 0,
+    },
   ];
   source.product.properties = plainToInstance(ProductFieldEntity, [
     {
@@ -115,7 +126,8 @@ test('разрешает изображения варианта и опций �
                 textDisplay: null,
                 valueText: null,
                 valueColor: null,
-                imageUuid,
+                imageSource: 's3',
+                imagePath: 'images/extra.webp',
               },
               {
                 type: 'COLOR',
@@ -123,7 +135,8 @@ test('разрешает изображения варианта и опций �
                 textDisplay: null,
                 valueText: null,
                 valueColor: '#0000ff',
-                imageUuid: null,
+                imagePath: null,
+                imageSource: null,
               },
             ],
           },
@@ -146,11 +159,14 @@ test('разрешает изображения варианта и опций �
 
   assert.deepEqual(
     result.variant.images.map((image) => image.imageUrl),
-    ['https://cdn.example.test/first.png', 'http://localhost:4030/v1/files/second'],
+    ['https://cdn.example.test/first.png', 'http://localhost:4030/v1/files/content/images/second.png'],
   );
   const field = result.product.properties[0];
 
-  assert.equal(field.property.options[0].extras[1].imageUrl, `http://localhost:4030/v1/files/${imageUuid}`);
+  assert.equal(
+    field.property.options[0].extras[1].imageUrl,
+    `http://localhost:4030/v1/files/content/images/extra.webp`,
+  );
   assert.equal(field.values[0].valueOptionCode, 'blue');
   assert.deepEqual(instanceToPlain(source), before);
 
@@ -161,11 +177,11 @@ test('разрешает изображения варианта и опций �
 
   assert.deepEqual(
     cdnResult.variant.images.map((image) => image.imageUrl),
-    [`https://cdn.test/images/${imageUuid}`, `https://cdn.test/images/${imageUuid}`],
+    ['https://cdn.example.test/first.png', 'https://cdn.test/files/images/second.png'],
   );
   assert.equal(
     cdnResult.product.properties[0].property.options[0].extras[1].imageUrl,
-    `https://cdn.test/images/${imageUuid}`,
+    'https://cdn.test/files/images/extra.webp',
   );
   assert.deepEqual(instanceToPlain(source), before);
 });

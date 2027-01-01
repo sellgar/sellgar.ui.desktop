@@ -1,10 +1,12 @@
 import { Expose } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, ValidateIf } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, IsUUID, ValidateIf, IsIn } from 'class-validator';
 
 import { PropertyOptionExtraKind } from './property-option-extra-kind.enum.ts';
 import { PropertyOptionTextDisplay } from './property-option-text-display.enum.ts';
 
 export class PropertyOptionExtraEntity {
+  @Expose() @IsOptional() @IsIn(['s3', 'external']) imageSource: 's3' | 'external' | null;
+
   @Expose()
   @IsEnum(PropertyOptionExtraKind)
   type: PropertyOptionExtraKind;
@@ -30,8 +32,8 @@ export class PropertyOptionExtraEntity {
 
   @Expose()
   @ValidateIf((_object, value) => value !== null)
-  @IsUUID()
-  imageUuid: string | null;
+  @IsString()
+  imagePath: string | null;
 
   @Expose()
   @IsOptional()

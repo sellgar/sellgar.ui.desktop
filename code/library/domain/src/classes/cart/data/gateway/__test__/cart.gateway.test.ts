@@ -122,7 +122,7 @@ test('cart reads validate nested data and preserve exact money strings', async (
     article: 'COFFEE',
     clarifications: ['250 г'],
     imageUuid: recordUuid,
-    image: { uuid: recordUuid, fileName: 'coffee.jpg' },
+    image: { uuid: recordUuid, fileName: 'coffee.jpg', source: 's3', path: 'images/coffee.jpg' },
     quantity: 1,
     version: '1',
     availableQuantity: 3,
@@ -151,13 +151,19 @@ test('cart reads validate nested data and preserve exact money strings', async (
   assert.ok(result instanceof CartEntity);
   assert.ok(result.items[0] instanceof CartItemEntity);
   assert.equal('imageUuid' in result.items[0], false);
-  assert.equal(result.items[0].imageUrl, `https://gateway.example.test/v1/files/${recordUuid}`);
+  assert.equal(result.items[0].imageUrl, `https://gateway.example.test/v1/files/content/images/coffee.jpg`);
   assert.equal(result.items[0].price?.value, item.price.value);
   assert.equal(result.itemsTotal, item.subtotal);
   const cdnResult = await createGateway('https://cdn.example.test/images').gateway.get();
 
-  assert.equal(cdnResult.items[0].imageUrl, `https://cdn.example.test/images/${recordUuid}`);
-  const image = { uuid: shopUuid, fileName: 'coffee.jpg', storageKey: 'private-storage-key' };
+  assert.equal(cdnResult.items[0].imageUrl, `https://cdn.example.test/files/images/coffee.jpg`);
+  const image = {
+    uuid: shopUuid,
+    fileName: 'coffee.jpg',
+    source: 's3',
+    path: 'images/coffee.jpg',
+    storageKey: 'private-storage-key',
+  };
 
   mock.method(globalThis, 'fetch', async () => Response.json({ ...cart, items: [{ ...item, image }] }));
   const projectedResult = await gateway.get();
@@ -166,8 +172,10 @@ test('cart reads validate nested data and preserve exact money strings', async (
   assert.deepEqual(JSON.parse(JSON.stringify(projectedResult.items[0].image)), {
     uuid: shopUuid,
     fileName: 'coffee.jpg',
+    source: 's3',
+    path: 'images/coffee.jpg',
   });
-  assert.equal(projectedResult.items[0].imageUrl, `https://gateway.example.test/v1/files/${shopUuid}`);
+  assert.equal(projectedResult.items[0].imageUrl, `https://gateway.example.test/v1/files/content/images/coffee.jpg`);
   mock.method(globalThis, 'fetch', async () => Response.json({ ...cart, items: [{ ...item, image: null }] }));
   assert.equal((await gateway.get()).items[0].imageUrl, null);
   mock.method(globalThis, 'fetch', async () => Response.json({ ...cart, items: [{ ...item, image: undefined }] }));

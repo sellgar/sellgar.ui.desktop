@@ -102,7 +102,7 @@ export class OrderGateway implements OrderGatewayInterface {
 
   private prepareOrder(order: OrderEntity): OrderEntity {
     for (const item of order.snapshot.items)
-      item.imageUrl = item.imagePath ? this.config.getImageUrlByPath(item.imagePath) : null;
+      item.imageUrl = item.imagePath ? this.config.getImageUrlByPath(item.imagePath, item.imageSource!) : null;
 
     return order;
   }

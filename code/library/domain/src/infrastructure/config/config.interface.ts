@@ -3,9 +3,9 @@ export abstract class ConfigInterface {
 
   abstract getPublicGatewayUrl(): string;
 
-  abstract getImageUrl(imageUuid: string, imageUrl?: string): string;
+  abstract getImageUrl(path: string, source: 's3' | 'external'): string;
 
-  abstract getImageUrlByPath(imagePath: string): string;
+  abstract getImageUrlByPath(imagePath: string, source: 's3' | 'external'): string;
 
   abstract getSocketGatewayUrl(): string;
 }

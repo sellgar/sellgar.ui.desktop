@@ -72,7 +72,15 @@ for (const path of [
             if (request.pathname === '/v1/categories') {
               const tree = instanceToPlain(createTree());
 
-              tree.nodes[0].images = [{ imageUuid: categoryImageUuid, fileName: 'category.png', sortOrder: 0 }];
+              tree.nodes[0].images = [
+                {
+                  imageUuid: categoryImageUuid,
+                  source: 's3',
+                  path: 'images/category.png',
+                  fileName: 'category.png',
+                  sortOrder: 0,
+                },
+              ];
 
               if (path.startsWith('/invalid-code-'))
                 tree.nodes[0].children[0].code = invalidCodes[Number(path.slice('/invalid-code-'.length))];
@@ -150,7 +158,7 @@ for (const path of [
         assert.ok(restored.nodes[0] instanceof CategoryNodeEntity);
         assert.equal(restored.nodes[0].images[0].imageUuid, categoryImageUuid);
         assert.equal(restored.nodes[0].images[0].fileName, 'category.png');
-        assert.equal(restored.nodes[0].images[0].imageUrl, 'http://image.test/' + categoryImageUuid);
+        assert.equal(restored.nodes[0].images[0].imageUrl, 'http://image.test/images/category.png');
       }
 
       if (path === '/dom/kruzhki') assert.equal(reads[1].searchParams.get('categoryUuid'), leafUuid);
