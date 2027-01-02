@@ -1,0 +1,10 @@
+replicas: 1
+ingress:
+  host: stage.sellgar.ru
+  tlsSecretName: sellgar-stage-tls
+environmentFile:
+  data: |
+    CLIENT_GATEWAY_URL=http://client-gateway:8080
+    PUBLIC_CLIENT_GATEWAY_URL=https://stage.sellgar.ru/api/client
+    PUBLIC_SOCKET_GATEWAY_URL=https://stage.sellgar.ru
+    PUBLIC_CDN_IMAGES_URL=https://cdn.stage.sellgar.ru/images
